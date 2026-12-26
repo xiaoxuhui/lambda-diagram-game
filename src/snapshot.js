@@ -4,6 +4,7 @@
   const Palette=root.LambdaPalette||require('./palette.js');
   const Trace=root.LambdaTrace||require('./trace.js');
   const F=root.LambdaFunctionReduction||require('./function-reduction.js');
+  const Custom=root.LambdaCustomReduction||require('./custom-reduction.js');
   const Guard=root.LambdaRunGuard||require('./run-guard.js');
   const LEVEL_IDS=new Set(P.levels.map(l=>l.id));
   const MAX_BYTES=2*1024*1024;
@@ -47,7 +48,7 @@
     const encodingEditing=encodingDraft.editing??null;
     if(encodingEditing!==null&&!dataEncodings.some(entry=>entry.name===encodingEditing))fail('正在编辑的数据编码不存在。');
     if(!Array.isArray(raw.completed)||raw.completed.length>P.levels.length||raw.completed.some(i=>!LEVEL_IDS.has(i)))fail('通关进度不合法。');
-    if(!['free','challenge','guide','library'].includes(raw.mode))fail('游戏模式不合法。');
+    if(!['free','challenge','guide','library','combinators'].includes(raw.mode))fail('游戏模式不合法。');
     if(!Number.isInteger(raw.level)||raw.level<0||raw.level>=P.levels.length)fail('关卡编号不合法。');
     const s=raw.session;if(!object(s)||!Number.isSafeInteger(s.steps)||s.steps<0||typeof s.dirty!=='boolean')fail('归约状态不合法。');
     const original=s.original===null?null:ast(s.original);if(!original&&s.steps!==0)fail('没有起始表达式，无法恢复归约。');
@@ -85,16 +86,22 @@
     if(functions.some(fn=>fn.named))version=6;
     if(typeof s.halt!=='string'||s.halt.length>500)fail('暂停信息不合法。');
     const v=raw.view;if(!object(v)||!Number.isInteger(v.speed)||v.speed<1||v.speed>60000||!Number.isFinite(v.scale)||v.scale<.02||v.scale>16)fail('视图设置不合法。');
+    const pageView={};for(const key of ['pageX','pageY','windowWidth','windowHeight']){if(v[key]===undefined)continue;const value=v[key],size=key.startsWith('window');if(!Number.isFinite(value)||value<0||size&&(!Number.isSafeInteger(value)||value<1))fail('页面滚动位置或窗口大小不合法。');pageView[key]=value;}
     const growthWindowMs=v.growthWindowMs??Guard.DEFAULT_MS;if(![0,1000,3000,10000,30000].includes(growthWindowMs))fail('运行增长观察窗口不合法。');
-    const strategy=v.strategy===undefined?'normal':v.strategy;if(!C.STRATEGIES.includes(strategy))fail('归约顺序不合法。');
+    const strategy=v.strategy===undefined?'normal':v.strategy;if(![...C.STRATEGIES,'mixed','random'].includes(strategy))fail('归约顺序不合法。');
     const direction=v.direction===undefined?'left':v.direction;if(!C.DIRECTIONS.includes(direction))fail('归约方向不合法。');
     const unfoldFunctions=v.unfoldFunctions??false;if(typeof unfoldFunctions!=='boolean')fail('函数展开开关不合法。');
+    const reductionAnimation=v.reductionAnimation??true;if(typeof reductionAnimation!=='boolean')fail('归约动画开关不合法。');
     const dataAsFunctions=v.dataAsFunctions??true;if(typeof dataAsFunctions!=='boolean')fail('数字和列表函数开关不合法。');
+    const customReduction=v.customReduction??false;if(typeof customReduction!=='boolean')fail('自定义归约开关不合法。');
+    const customReductions=Custom.validate(raw.customReductions??[]);
     const compilerSpecial=v.compilerSpecial===undefined?true:v.compilerSpecial;if(typeof compilerSpecial!=='boolean')fail('特殊化简开关不合法。');
     const functionCollision=v.functionCollision===undefined?'skip':v.functionCollision;if(!L.COLLISIONS.includes(functionCollision))fail('函数重名处理方式不合法。');
     const numberEncoding=v.numberEncoding===undefined?'decimal':v.numberEncoding;if(!E.isBuiltin(numberEncoding)&&!dataEncodings.some(entry=>numberEncoding===`custom:${entry.name}`))fail('数字编码不合法。');
     const numberFormats=v.numberFormats??{};E.validateFormats(dataEncodings,numberFormats);
     const inputFormatDraft=v.inputFormatDraft;
+    const recurrenceDraft=v.recurrenceDraft;
+    if(recurrenceDraft!==undefined&&(!object(recurrenceDraft)||!['collatz','goodstein','gijs'].includes(recurrenceDraft.kind)||!['church','binary','digits','list'].includes(recurrenceDraft.encoding)||!['full','prefix'].includes(recurrenceDraft.mode)||['start','base','count'].some(key=>typeof recurrenceDraft[key]!=='string')||typeof recurrenceDraft.open!=='boolean'))fail('递推数列草稿不合法。');
     const sequenceDraft=v.sequenceDraft;
     if(sequenceDraft!==undefined&&(!object(sequenceDraft)||['id','start','count','source'].some(key=>typeof sequenceDraft[key]!=='string')||typeof sequenceDraft.open!=='boolean'))fail('数列生成规则草稿不合法。');
     if(v.guideExample!==undefined&&typeof v.guideExample!=='string')fail('讲解示例不合法。');
@@ -117,8 +124,8 @@
     const draftFunction=raw.functions.find(fn=>fn.name===editing);
     const functionSource=functionDraft.syntax==='math'&&draftFunction?.sourceSyntax==='math'&&functionDraft.source===draftFunction.source?C.format(functions.find(fn=>fn.name===editing).term):functionDraft.source;
     return {version,savedAt:typeof raw.savedAt==='string'&&Number.isFinite(Date.parse(raw.savedAt))?raw.savedAt:new Date().toISOString(),draft,
-      functions,dataEncodings,encodingDraft:{name:encodingDraft.name,source:encodingDraft.source,...(encodingDraft.reductionSteps===undefined?{}:{reductionSteps:encodingDraft.reductionSteps}),...(encodingDraft.reduceInput===undefined?{}:{reduceInput:encodingDraft.reduceInput}),...(encodingEditing===null?{}:{editing:encodingEditing})},completed:[...new Set(raw.completed)],mode:raw.mode,level:raw.level,
-      session:{original,...(functionDefinitions===undefined?{}:{functionDefinitions}),steps:s.steps,dirty:s.dirty,halt:s.halt,...(s.encodings===undefined?{}:{encodings:[...new Set(encodings)]}),...(paths===undefined?{}:{paths}),...(choices===undefined?{}:{choices})},view:{...(sequenceDraft===undefined?{}:{sequenceDraft:{id:sequenceDraft.id,start:sequenceDraft.start,count:sequenceDraft.count,source:sequenceDraft.source,open:sequenceDraft.open}}),growthWindowMs,speed:v.speed,strategy,direction,unfoldFunctions,dataAsFunctions,compilerSpecial,functionCollision,numberEncoding,decimalPlaces,decimalDigitsOrder,...(v.guideExample===undefined?{}:{guideExample:v.guideExample}),...(v.numberFormats===undefined?{}:{numberFormats:{...numberFormats}}),...(inputFormatDraft===undefined?{}:{inputFormatDraft:{encoding:inputFormatDraft.encoding,text:inputFormatDraft.text}}),...(palette===undefined?{}:{palette}),scale:v.scale,autoFit:v.autoFit,panX,panY,historyOpen:v.historyOpen,helpOpen:v.helpOpen,hintOpen:v.hintOpen},
+      functions,dataEncodings,...(customReductions.length?{customReductions}:{}),encodingDraft:{name:encodingDraft.name,source:encodingDraft.source,...(encodingDraft.reductionSteps===undefined?{}:{reductionSteps:encodingDraft.reductionSteps}),...(encodingDraft.reduceInput===undefined?{}:{reduceInput:encodingDraft.reduceInput}),...(encodingEditing===null?{}:{editing:encodingEditing})},completed:[...new Set(raw.completed)],mode:raw.mode,level:raw.level,
+      session:{original,...(functionDefinitions===undefined?{}:{functionDefinitions}),steps:s.steps,dirty:s.dirty,halt:s.halt,...(s.encodings===undefined?{}:{encodings:[...new Set(encodings)]}),...(paths===undefined?{}:{paths}),...(choices===undefined?{}:{choices})},view:{...pageView,...(recurrenceDraft===undefined?{}:{recurrenceDraft:{kind:recurrenceDraft.kind,encoding:recurrenceDraft.encoding,mode:recurrenceDraft.mode,start:recurrenceDraft.start,base:recurrenceDraft.base,count:recurrenceDraft.count,open:recurrenceDraft.open}}),...(sequenceDraft===undefined?{}:{sequenceDraft:{id:sequenceDraft.id,start:sequenceDraft.start,count:sequenceDraft.count,source:sequenceDraft.source,open:sequenceDraft.open}}),growthWindowMs,speed:v.speed,strategy,direction,unfoldFunctions,dataAsFunctions,reductionAnimation,customReduction,compilerSpecial,functionCollision,numberEncoding,decimalPlaces,decimalDigitsOrder,...(v.guideExample===undefined?{}:{guideExample:v.guideExample}),...(v.numberFormats===undefined?{}:{numberFormats:{...numberFormats}}),...(inputFormatDraft===undefined?{}:{inputFormatDraft:{encoding:inputFormatDraft.encoding,text:inputFormatDraft.text}}),...(palette===undefined?{}:{palette}),scale:v.scale,autoFit:v.autoFit,panX,panY,historyOpen:v.historyOpen,helpOpen:v.helpOpen,hintOpen:v.hintOpen},
       selection:{start:Math.min(selection.start,draft.length),end:Math.min(selection.end,draft.length)},error:raw.error||(unconverted?'数学写法已移除。原草稿已保留，请改写为 λ 表达式。':''),functionDraft:{name:functionDraft.name,source:functionSource,...(editing===null?{}:{editing})}};
   }
   function* replay(s,compact) {
@@ -148,8 +155,8 @@
     return text;
   }
   function parseArchive(text) {
-    if(typeof text!=='string'||text.length>MAX_BYTES||new TextEncoder().encode(text).length>MAX_BYTES)fail('文件超过 2 MiB 上限。');
-    let raw;try{raw=JSON.parse(text);}catch{fail('不是有效的 JSON 文件。');}
+    if(typeof text!=='string')fail('不是有效的 JSON 文件。');
+    let raw;try{raw=JSON.parse(text);}catch{if(new TextEncoder().encode(text).length>MAX_BYTES)fail('文件超过 2 MiB 上限。');fail('不是有效的 JSON 文件。');}
     if(object(raw)&&raw.version===1) {
       const draft=typeof raw.draft==='string'?raw.draft:'(λx.x) (λy.y)';
       const migrated={version:2,savedAt:new Date().toISOString(),draft,functions:[],completed:Array.isArray(raw.completed)?[...new Set(raw.completed.filter(i=>Number.isInteger(i)&&i>0&&i<6))]:[],
@@ -157,7 +164,12 @@
         session:{original:null,steps:0,dirty:true,halt:''},view:{numberEncoding:'church',speed:600,scale:1,autoFit:true,historyOpen:false,helpOpen:false,hintOpen:false},selection:{start:0,end:0},error:''};
       return {snapshot:validate(migrated),legacy:true};
     }
+    if(!object(raw))fail('存档内容不完整。');
+    const {recordingTimeline,...base}=raw;
+    if(recordingTimeline===undefined&&new TextEncoder().encode(text).length>MAX_BYTES)fail('文件超过 2 MiB 上限。');
+    if(new TextEncoder().encode(JSON.stringify(base)).length>MAX_BYTES)fail('当前状态超过 2 MiB 上限。');
     const snapshot=validate(raw),archive={snapshot,legacy:false};
+    if(recordingTimeline!==undefined)snapshot.recordingTimeline=(root.LambdaSaveTimeline||require('./save-timeline.js')).validate(recordingTimeline);
     if(Object.prototype.hasOwnProperty.call(raw,'checkpoint')) {
       archive.checkpoint=raw.checkpoint===null?null:validate(raw.checkpoint);
     }
@@ -219,6 +231,6 @@
     if(unresolved)projected.error='这个会话含有尚未展开的函数，请在支持 v5 存档的新版中继续。';
     return projected;
   }
-  const API={MAX_BYTES,ast,validate,encode,encodeBackup,decode,decodeAsync,decodeStartingState,legacyMirror};root.LambdaSnapshot=API;
+  const API={MAX_BYTES,ast,validate,encode,encodeBackup,decode,decodeAsync,decodeStartingState,readArchive:text=>parseArchive(text).snapshot,legacyMirror};root.LambdaSnapshot=API;
   if(typeof module!=='undefined'&&module.exports)module.exports=API;
 })(typeof globalThis!=='undefined'?globalThis:window);

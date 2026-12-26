@@ -24,20 +24,46 @@
         card('取出第一项','完整写出选择前项的 λa b.a；它接收到3和5后丢掉第二项。',C.A(value,yes),number(3),'丘奇数3'),
         card('取出第二项','完整写出选择后项的 λa b.b；它接收到3和5后丢掉第一项。',C.A(value,no),number(5),'丘奇数5')
       );
-      const update=C.parse('λp.(λa b k.k a b) (p (λa b.b)) ((λm n f x.m f (n f x)) (p (λa b.a)) (p (λa b.b)))');
-      cards.push(card('读旧值，构造新序对','这个更新把 (a,b) 变为 (b,a+b)。它先从同一个旧序对读出两项，再构造 (5,8)。',C.A(update,value),numbers([5,8]),'(5,8)'));
-      cards.push(card('把更新重复两次','最左边的丘奇数2把更新调用两次：(3,5) → (5,8) → (8,13)。更新之间传递的是整个序对。',C.A(C.A(number(2),update),value),numbers([8,13]),'(8,13)'));
-      const compact=['PAIR 3 5','(PAIR 3 5) TRUE','(PAIR 3 5) FALSE','pairstep (PAIR 3 5)','2 pairstep (PAIR 3 5)'];
+      const compact=['PAIR 3 5','FIRST (PAIR 3 5)','SECOND (PAIR 3 5)'];
       cards.forEach((item,i)=>item.compactSource=compact[i]);
       return {...doc,compact:'SECOND (PAIR 3 5)',core:'PAIR = λa b selector.selector a b\nFIRST = λp.p TRUE\nSECOND = λp.p FALSE',
-        walkthrough:'PAIR 3 5 → (λb k.k 3 b) 5 → λk.k 3 5\n(λk.k 3 5) TRUE → TRUE 3 5 → (λb.3) 5 → 3\n(λk.k 3 5) FALSE → FALSE 3 5 → (λb.b) 5 → 5',
+        symbols:doc.symbols.filter(symbol=>['TRUE','FALSE','PAIR','FIRST','SECOND'].includes(symbol.name)),
+        basics:['序对保存两个值，并等待一个接收这两个值的函数。','真选择第一项，假选择第二项；读取不会改变原序对。'],
+        foundation:'TRUE = λa b.a\nFALSE = λa b.b\nPAIR = λa b k.k a b\nFIRST = λp.p TRUE\nSECOND = λp.p FALSE',
+        principle:['把a、b交给PAIR后，得到λk.k a b。两个值保存在这个函数中，直到调用者提供k。','FIRST和SECOND分别传入真、假，取出原有的第一项、第二项。'],
+        boundaries:['序对保存两个元素，不要求元素是数字。','读取只选择已有元素，不执行加法，也不修改序对。'],
+        exercise:'把序对中的3和5换成其他值，分别读取第一项和第二项。',
+        walkthrough:'PAIR 3 5 → (λb k.k 3 b) 5 → λk.k 3 5\nFIRST (PAIR 3 5) → (PAIR 3 5) TRUE → TRUE 3 5 → 3\nSECOND (PAIR 3 5) → (PAIR 3 5) FALSE → FALSE 3 5 → 5',
         steps:[
           ['把两个值封装成函数','把3代入a、5代入b后，留下等待选择器的 λk.k 3 5。k 尚未传入，所以此时两个值都保留。','(λa b k.k a b) 3 5 → λk.k 3 5'],
-          ['第一项由选择前项的函数读出','k 接收 TRUE，于是先得到 TRUE 3 5，再按照 TRUE 的函数体选择3。','(λk.k 3 5) (λa b.a) → (λa b.a) 3 5 → (λb.3) 5 → 3'],
-          ['第二项由选择后项的函数读出','k 接收 FALSE，于是先得到 FALSE 3 5，再按照 FALSE 的函数体选择5。','(λk.k 3 5) (λa b.b) → (λa b.b) 3 5 → (λb.b) 5 → 5'],
-          ['更新会构造一个新的序对','序对没有可修改的内存格。pairstep 先读旧序对，再把算出的两个新值交给 PAIR。后面的阶乘、求和和除法都按这个方式传递状态。','pairstep = λp.PAIR (p FALSE) (ADD (p TRUE) (p FALSE))'],
-          ['把新序对继续交给下一轮','丘奇数 n 接收更新函数和初始序对后，产生 n 次函数应用。每轮得到的整个序对成为下一轮的参数。','2 pairstep (PAIR 3 5) → pairstep (pairstep (PAIR 3 5))']
+          ['用 FIRST 读取第一项','FIRST p 就是 p TRUE：把序对交给已有的首项读取函数，不再另造一个包装。','FIRST = λp.p TRUE\nFIRST (PAIR 3 5) → (PAIR 3 5) TRUE → TRUE 3 5 → 3'],
+          ['用 SECOND 读取第二项','SECOND p 就是 p FALSE。FIRST 与 SECOND 是同一组序对读取函数；TRUE、FALSE 是它们内部使用的选择器。','SECOND = λp.p FALSE\nSECOND (PAIR 3 5) → (PAIR 3 5) FALSE → FALSE 3 5 → 5']
         ],pairExamples:cards};
+    }
+    if(example.pairUpdate){
+      const value=numbers([3,5]),update=C.parse('λp.(λa b k.k a b) (p (λa b.b)) ((λm n f x.m f (n f x)) (p (λa b.a)) (p (λa b.b)))');
+      const symbols=[
+        ['TRUE','λa b.a','真选择第一项。'],['FALSE','λa b.b','假选择第二项。'],['PAIR','λa b k.k a b','保存两个值。'],
+        ['FIRST','λp.p TRUE','读取第一项。'],['SECOND','λp.p FALSE','读取第二项。'],['ADD','λm n f x.m f (n f x)','把两段丘奇迭代串联。'],
+        ['pairstep','λp.PAIR (SECOND p) (ADD (FIRST p) (SECOND p))','读取旧两项，构造(b,a+b)。']
+      ].map(([name,source,meaning])=>({name,source,meaning}));
+      return {symbols,core:symbols.map(symbol=>symbol.name+' = '+symbol.source).join('\n'),compact:'pairstep (PAIR 3 5)',
+        inputs:[{name:'p',value:'PAIR 3 5',encoding:'丘奇序对',role:'保存旧值a、b的序对'}],
+        basics:['本节先决内容是序对读取和丘奇加法。','序对负责保存状态；ADD负责计算两个旧值之和。'],
+        foundation:'旧状态：(a,b)\n新状态：(b,a+b)',
+        principle:['先读取同一个旧序对的两项，第二项作为新第一项，两项之和作为新第二项。','PAIR构造新的函数，原序对仍保存原来的两个值。'],
+        steps:[
+          ['读取旧值','FIRST和SECOND都读取旧p，因此a=3、b=5。','FIRST (PAIR 3 5) → 3\nSECOND (PAIR 3 5) → 5'],
+          ['计算新第二项','调用前一节的ADD，计算3+5。','ADD 3 5 → 8'],
+          ['构造新状态','新第一项取旧第二项5，新第二项取加法结果8。','pairstep (PAIR 3 5) → PAIR 5 8'],
+          ['继续使用同一个更新函数','再更新时，输入已经是新的(5,8)。丘奇数2表示把整轮更新执行两次。','2 pairstep (PAIR 3 5) → pairstep (pairstep (PAIR 3 5)) → PAIR 8 13']
+        ],walkthrough:'(3,5) → (5,8) → (8,13)',
+        pairExamples:[card('初始序对','先保存输入的两个旧值。',value,numbers([3,5]),'(3,5)','PAIR 3 5'),
+          card('执行一次更新','从同一个旧序对读取两项，计算和并构造新序对。',C.A(update,value),numbers([5,8]),'(5,8)','pairstep (PAIR 3 5)'),
+          card('把更新重复两次','每次输出的整个序对成为下一次输入。',C.A(C.A(number(2),update),value),numbers([8,13]),'(8,13)','2 pairstep (PAIR 3 5)')],
+        encodingText:'两个字段均使用丘奇自然数；序对本身只保存字段，不执行加法。',
+        boundaries:['本节需要先学过序对和加法。','一次更新同时读取旧两项，不将新第一项误当作旧第一项。','重复零次返回原序对。','所有更新均构造新的序对，不修改原值。'],
+        exercise:'将初始状态换成(1,1)，分别执行一次和两次更新，核对(1,2)与(2,3)。'};
     }
     let spec;
     if(example.name.startsWith('阶乘 · 迭代'))spec={program:P.advanced.factorial,values:{n:3},count:3,states:[[0,1],[1,1],[2,2],[3,6]],fields:'第一项为当前数字，第二项为累计乘积',rule:'新数字等于旧数字加1；新乘积使用这个新数字乘旧乘积'};
@@ -95,7 +121,7 @@
         steps:[
           ['主函数先检查除数，再调用其他函数','pairdiv 调用 ISZERO。除数为零选择 divzero；除数为正选择 divresult (divstate m n)。正规序先选择分支，不计算未选中的分支。','pairdiv 7 2 → ISZERO 2 divzero (divresult (divstate 7 2))\n→ divresult (divstate 7 2)'],
           ['构造序对，传入一个读取函数','divstate 从 PAIR 7 0 开始。quotstep 将 λr.λq.… 传给旧序对，让剩余量进入 r、商进入 q。单独取项时也可以调用 FIRST、SECOND；内部一次读取两项避免重复计算。','(PAIR 7 0) (λr.λq.body) → body[r←7,q←0]\nFIRST (PAIR 7 0) → 7\nSECOND (PAIR 7 0) → 0'],
-          ['把整个旧序对交给更新函数','quotstep 的第一个参数是除数，第二个参数是旧序对；本例先固定除数2，得到一个只接收序对的更新函数。判断2≤7为真后，用减法、后继和序对构造器得到新状态。','quotstep 2 (PAIR 7 0)\n→ ATMOST 2 7 (PAIR (SUB 7 2) (SUCC 0)) (PAIR 7 0)\n→ PAIR 5 1'],
+          ['把整个旧序对交给更新函数','quotstep 的第一个参数是除数，第二个参数是旧序对；本例先固定除数2，得到一个只接收序对的更新函数。判断2≤7为真后，用减法、后继和序对构造器得到新状态。','quotstep 2 (PAIR 7 0)\n→ LE 2 7 (PAIR (SUB 7 2) (SUCC 0)) (PAIR 7 0)\n→ PAIR 5 1'],
           ['每轮都调用同一个函数，不够减就返回原序对','丘奇7调用 quotstep 2 共7次。到(1,3)后，条件2≤1为假，选择原序对 p，所以剩下4轮不会再增加商。循环中没有把状态改成别的编码。','divstate 7 2 = 7 (quotstep 2) (PAIR 7 0)\nquotstep 2 (PAIR 1 3) → PAIR 1 3',trace],
           ['最后读取序对，封装页面识别记录','divresult 一次读取最终序对的余数1、商3。TRUE 标记仅为兼容结果显示；需要继续操作普通序对时，直接调用 divstate。','divresult (PAIR 1 3) → λk.k TRUE 1 3\nFIRST (divstate 7 2) → 1\nSECOND (divstate 7 2) → 3']
         ],encodingText:'输入为丘奇自然数。divstate 返回 PAIR 余数 商；pairdiv 在最终序对外加页面识别标记，输出 λk.k TRUE 余数 商。',

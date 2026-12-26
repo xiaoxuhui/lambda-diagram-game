@@ -70,24 +70,20 @@
     }
     const hints=new WeakMap(dataTerms.map(entry=>[entry.term,entry.kind])),numbers=new Map(),rewritten=new WeakMap(),virtual=[];let listIndex=0;
     function reserve(base){let name=base,index=2;while(occupied.has(name))name=base+'_'+index++;occupied.add(name);return name;}
-    function isList(node){
-      if(node.type!=='abs'||node.body.type!=='abs'||node.param===node.body.param)return false;
-      const cons=node.param,nil=node.body.param;let body=node.body.body;
-      while(body.type==='app'&&body.fn.type==='app'&&body.fn.fn.type==='var'&&body.fn.fn.name===cons)body=body.arg;
-      return body.type==='var'&&body.name===nil;
-    }
     function walk(root){
       const work=[{node:root}];
       while(work.length){
         const entry=work.pop(),node=entry.node;if(rewritten.has(node))continue;
         if(!entry.finish){
-          const hint=hints.get(node),number=hint==='list'?null:C.churchNumber(node);
+          // Only explicit input literals carry a data hint. A lambda with the
+          // same shape may be a boolean or an ordinary function, not a number.
+          const hint=hints.get(node),number=hint==='church'?C.churchNumber(node):null;
           if(number!==null){
             if(!numbers.has(number)){const name=reserve('n'+number);numbers.set(number,name);virtual.push({name,term:node});}
             rewritten.set(node,C.V(numbers.get(number)));continue;
           }
           let deferred=null;
-          if(hint==='list'||isList(node)){
+          if(hint==='list'){
             const name=reserve('list'+(++listIndex)),parameters=[...C.freeVars(node)],definition={name,term:null};
             virtual.push(definition);deferred={definition,parameters,reference:parameters.reduce((value,name)=>C.A(value,C.V(name)),C.V(name))};
           }

@@ -44,7 +44,7 @@ process.env.PORT='0';const server=require('../scripts/serve.cjs');
     });
     await check('s, c and w are visible shorthand calls and are actually called by the runnable examples',async()=>{
       const C=require('../src/core.js');
-      for(const [name,helper,short,expected] of [['S K K','s','skkid','λx.x'],['组合子 C','c','swappick 2 3','3'],['组合子 W','w','square 3','9']]){
+      for(const [name,helper,short,expected] of [['S K K','s','s true true','λx.x'],['组合子 C','c','c true 2 3','3'],['组合子 W','w','w mul 3','9']]){
         const index=P.examples.findIndex(e=>e.name.startsWith(name));
         await page.locator('#guide-example').selectOption(String(index));
         assert.equal(await page.locator('#guide-expression-short').textContent(),short);
@@ -98,7 +98,6 @@ process.env.PORT='0';const server=require('../scripts/serve.cjs');
       await page.locator('#guide-example').selectOption(String(derivative));
       assert.match(await page.locator('#guide-steps').textContent(),/\[2\/1,3\/1\]/);
       assert.match(await page.locator('#guide-inputs').textContent(),/接收丘奇数/);
-      await page.locator('#guide-all-symbols > summary').click();
       const encoderName=G.lesson(P.examples[derivative]).symbols.find(symbol=>symbol.uses.includes('encodepoly')).name;
       const encoder=page.locator('#guide-symbols details').filter({has:page.locator('summary',{hasText:new RegExp('^'+encoderName+'：')})}).last();
       await encoder.locator('summary').click();assert.match(await encoder.locator('code').textContent(),new RegExp('^'+encoderName+' = λ'));

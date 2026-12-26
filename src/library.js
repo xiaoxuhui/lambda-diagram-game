@@ -9,9 +9,7 @@
   function helperBinding(name,body,value){const term=C.A(C.L(name,body),value);generatedBindings.add(term);return term;}
   function availableName(base,functions=[],reserved=[]){const used=new Set([...functions.map(fn=>fn.name),...reserved]);let index=2n,name=base;while(used.has(name)){name=base+index;index++;}return name;}
   function names(t,out=new Set()) {
-    if(t.type==='var')out.add(t.name);
-    else if(t.type==='abs'){out.add(t.param);names(t.body,out);}
-    else{names(t.fn,out);names(t.arg,out);}return out;
+    const stack=[t],seen=new WeakSet();while(stack.length){const node=stack.pop();if(seen.has(node))continue;seen.add(node);if(node.type==='var')out.add(node.name);else if(node.type==='abs'){out.add(node.param);stack.push(node.body);}else stack.push(node.fn,node.arg);}return out;
   }
   function validate(functions) {
     if(!Array.isArray(functions))throw new C.LambdaError('函数库格式不合法。');
@@ -49,18 +47,32 @@
   }
   function functionValue(fn,functions){
     if(!fn.named)return fn.term;
-    const registry=new Map(functions.map(entry=>[entry.name,entry])),ordered=[],seen=new Set(),active=new Set();
-    function visit(entry){if(seen.has(entry.name))return;if(active.has(entry.name))throw new C.LambdaError('函数定义存在循环引用：'+entry.name+'；递归请使用显式不动点组合子。');active.add(entry.name);if(entry.named)for(const name of C.freeVars(entry.term)){const dependency=registry.get(name);if(dependency)visit(dependency);}active.delete(entry.name);seen.add(entry.name);ordered.push(entry);}
-    visit(fn);const dependencies=ordered.filter(entry=>entry!==fn),used=new Set(),external=new Set();
-    const pending=ordered.map(entry=>entry.term);while(pending.length){const node=pending.pop();if(node.type==='var')used.add(node.name);else if(node.type==='abs'){used.add(node.param);pending.push(node.body);}else pending.push(node.fn,node.arg);}
-    for(const entry of ordered)for(const name of C.freeVars(entry.term))if(!entry.named||!registry.has(name))external.add(name);
-    const locals=new Map(),fresh=base=>{let name=base;do{name+="'";}while(used.has(name)||external.has(name));used.add(name);return name;};
-    for(const entry of dependencies)if(external.has(entry.name))locals.set(entry.name,fresh(entry.name));
-    const protect=new Set([...dependencies.map(entry=>entry.name),...external]),parameters=[];let body=fn.term;
-    while(body.type==='abs'){let name=body.param,next=body.body;if(protect.has(name)){const renamed=fresh(name);next=C.substitute(next,name,C.V(renamed));name=renamed;}parameters.push(name);body=next;}
-    const local=term=>{for(const [name,renamed]of locals)term=C.substitute(term,name,C.V(renamed));return term;};body=local(body);
-    for(const entry of dependencies.reverse())body=helperBinding(locals.get(entry.name)??entry.name,body,entry.named?local(entry.term):entry.term);
-    for(const name of parameters.reverse())body=C.L(name,body);return body;
+    const values=new Map(),registry=new Map(functions.map(entry=>[entry.name,entry])),active=new Set(),stack=[{entry:fn}];
+    while(stack.length){const {entry,exit}=stack.pop();if(values.has(entry))continue;
+      if(!entry.named){values.set(entry,entry.term);continue;}
+      const dependencies=[...C.freeVars(entry.term)].map(name=>registry.get(name)).filter(Boolean);
+      if(exit){
+        // Macro expansion substitutes existing definitions at their references.
+        // It must not invent lambda binders or beta applications to initialize
+        // helpers before the player's actual computation.
+        values.set(entry,expand(entry.term,dependencies.map(dependency=>({name:dependency.name,term:values.get(dependency)}))));active.delete(entry);continue;
+      }
+      if(active.has(entry))throw new C.LambdaError('函数定义存在循环引用：'+entry.name+'；递归请使用显式不动点组合子。');
+      active.add(entry);stack.push({entry,exit:true});for(const dependency of dependencies.slice().reverse())if(!values.has(dependency))stack.push({entry:dependency});
+    }return values.get(fn);
+  }
+  function dependencies(definitions,roots){
+    const registry=new Map(definitions.map(entry=>[entry.name,entry])),nodes=new Map(),active=new Set(),done=new Set(),ordered=[];
+    const starts=[...new Set(roots)],stack=starts.slice().reverse().map(name=>({name,exit:false}));
+    while(stack.length){
+      const {name,exit}=stack.pop();if(exit){active.delete(name);done.add(name);ordered.push(registry.get(name));continue;}if(done.has(name))continue;
+      if(active.has(name))throw new C.LambdaError('函数依赖循环：'+name);
+      const entry=registry.get(name);if(!entry)throw new C.LambdaError('缺少函数定义：'+name);
+      const children=[...C.freeVars(entry.body??C.parse(entry.source,Infinity))].filter(dependency=>registry.has(dependency));
+      nodes.set(name,{name,children});active.add(name);stack.push({name,exit:true});
+      for(const dependency of children.slice().reverse())stack.push({name:dependency,exit:false});
+    }
+    return {roots:starts,nodes:ordered.map(entry=>nodes.get(entry.name)),definitions:ordered};
   }
   function importExact(functions,definitions,selected,collision){
     const registry=new Map(),next=functions.slice(),added=[],ready=[],replaced=[],bindings=Object.create(null);
@@ -187,7 +199,8 @@
       if(fn.type==='abs'&&(declaredOnly?generatedBindings.has(node):candidates?.some(value=>C.equal(value,node.arg)))){
         const count=occurrences(fn.body,fn.param);
         if(!count){values.push(fn.body);continue;}
-        if(count===1){values.push(C.substitute(fn.body,fn.param,arg));continue;}
+        if(!declaredOnly&&count>1){values.push(fn===node.fn&&arg===node.arg?node:C.A(fn,arg));continue;}
+        values.push(C.substitute(fn.body,fn.param,arg));continue;
       }
       values.push(fn===node.fn&&arg===node.arg?node:C.A(fn,arg));
     }
@@ -221,7 +234,6 @@
         if(C.equal(existing.term,intended(name))||C.equal(existing.term,bundle(name))){ready.add(name);bindings[name]=name;resolved.set(name,existing);return existing;}
         if(collision==='skip'){skipped.add(name);bindings[name]=name;resolved.set(name,existing);return existing;}
       }
-      intended(name); // Validate this dependency graph before creating entries.
       const body=bundle(name);let actual=name;
       if(existing&&collision==='rename'){
         const prefix=name,numbered=next.find(fn=>fn.name.startsWith(prefix)&&/^[0-9]+$/.test(fn.name.slice(prefix.length))&&(C.equal(fn.term,intended(name))||C.equal(fn.term,body)));
@@ -270,6 +282,6 @@
     if(result.exact)text+=' 已逐字核对'+result.verified.length+'个函数定义；名称和原始表达式与示例一致。';else if(result.added.length)text+=' 所需辅助定义已封装在入口函数内部。';
     return text;
   }
-  const API={LIMITS,COLLISIONS,availableName,validName,validate,expand,functionValue,encodingsFor,captureHelpers,closeHelpers,linkHelpersInPlace,add,update,remove,importDefinitions,importFeedback};root.LambdaLibrary=API;
+  const API={LIMITS,COLLISIONS,availableName,validName,validate,expand,functionValue,encodingsFor,captureHelpers,closeHelpers,linkHelpersInPlace,add,update,remove,importDefinitions,importFeedback,dependencies};root.LambdaLibrary=API;
   if(typeof module!=='undefined'&&module.exports)module.exports=API;
 })(typeof globalThis!=='undefined'?globalThis:window);

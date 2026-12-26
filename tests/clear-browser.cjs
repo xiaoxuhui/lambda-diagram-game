@@ -10,6 +10,7 @@ const artifacts=path.join(__dirname,'artifacts');fs.mkdirSync(artifacts,{recursi
   const page=await context.newPage();page.on('pageerror',error=>errors.push(error.message));
   const base=`http://127.0.0.1:${server.address().port}/`;
   const check=async(name,run)=>{await run();console.log(`PASS C${++count} ${name}`);};
+  const clickAndWaitClear=async(p)=>{await p.locator('#clear-all').click();await p.waitForFunction(()=>!document.getElementById('clear-all').disabled);};
   const source=async(text)=>{await page.locator('#number-encoding').selectOption('church');await page.locator('#expression').fill(text);await page.locator('#convert').click();};
   const empty=async(p)=>{
     assert.equal(await p.locator('#expression').inputValue(),'');assert.equal(await p.locator('.function-item').count(),0);
@@ -24,7 +25,7 @@ const artifacts=path.join(__dirname,'artifacts');fs.mkdirSync(artifacts,{recursi
     assert.equal(await p.evaluate(()=>localStorage.getItem('lambda-lab-v1')),null);
   };
   const downloadClear=async(p)=>{
-    const waiting=p.waitForEvent('download');await p.locator('#clear-all').click();const download=await waiting;
+    const waiting=p.waitForEvent('download');await clickAndWaitClear(p);const download=await waiting;
     const file=path.join(artifacts,`clear-save-${count}.json`);await download.saveAs(file);return {file,data:JSON.parse(fs.readFileSync(file,'utf8'))};
   };
   try{
@@ -32,7 +33,7 @@ const artifacts=path.join(__dirname,'artifacts');fs.mkdirSync(artifacts,{recursi
     await check('backup is downloadable before all content and saved checkpoints are cleared',async()=>{
       await page.locator('#function-name').fill('ID');await page.locator('#function-source').fill('λx.x');await page.locator('#function-add').click();
       await source('λq.q');await page.locator('#save-state').click();
-      await page.locator('#mode-challenge').click();await page.locator('#step').click();await page.locator('#check-answer').click();
+      await page.locator('#mode-challenge').click();await source('(λx.x) (λy.y)');await page.locator('#step').click();await page.locator('#check-answer').click();
       await source('(λx.x) ((λy.y) z)');await page.locator('#step').click();await page.locator('#speed').selectOption('1200');await page.locator('#zoom-in').click();
       await page.locator('[aria-label="编辑函数 ID"]').click();await page.locator('#function-name').fill('RENAMED');await page.locator('#function-source').fill('λx.');
       await page.evaluate(()=>{localStorage.setItem('unrelated-tool','keep');localStorage.setItem('lambda-lab-v1','legacy');});
@@ -55,14 +56,14 @@ const artifacts=path.join(__dirname,'artifacts');fs.mkdirSync(artifacts,{recursi
       assert.ok(running.data.session.steps>0);await empty(page);await page.waitForTimeout(250);await empty(page);
     });
     await check('desktop and mobile repeated empty clears download importable backups and fit',async()=>{
-      await page.setViewportSize({width:390,height:844});const waiting=page.waitForEvent('download');await page.locator('#clear-all').tap();const file=path.join(artifacts,'clear-empty.json');await (await waiting).saveAs(file);
+      await page.setViewportSize({width:390,height:844});const waiting=page.waitForEvent('download');await page.locator('#clear-all').tap();await page.waitForFunction(()=>!document.getElementById('clear-all').disabled);const file=path.join(artifacts,'clear-empty.json');await (await waiting).saveAs(file);
       const saved=JSON.parse(fs.readFileSync(file,'utf8'));assert.equal(saved.draft,'');assert.equal(saved.checkpoint,null);await empty(page);
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));await page.screenshot({path:path.join(artifacts,'clear-mobile.png'),fullPage:true});
     });
     await check('failed export leaves current content and manual checkpoint untouched',async()=>{
       await source('(λx.x) y');await page.locator('#save-state').click();
       await page.evaluate(()=>{window.originalBackup=LambdaDownload.saveBackup;LambdaDownload.saveBackup=()=>{throw Error('injected download failure');};});
-      const before=await page.evaluate(()=>localStorage.getItem('lambda-lab-checkpoint-v2'));await page.locator('#clear-all').click();
+      const before=await page.evaluate(()=>localStorage.getItem('lambda-lab-checkpoint-v2'));await clickAndWaitClear(page);
       assert.equal(await page.locator('#expression').inputValue(),'(λx.x) y');assert.equal(await page.evaluate(()=>localStorage.getItem('lambda-lab-checkpoint-v2')),before);
       assert.match(await page.locator('#save-feedback').textContent(),/injected download failure/);await page.evaluate(()=>LambdaDownload.saveBackup=originalBackup);
     });
@@ -73,16 +74,16 @@ const artifacts=path.join(__dirname,'artifacts');fs.mkdirSync(artifacts,{recursi
       assert.match(await page.locator('#save-feedback').textContent(),/injected storage failure/);await page.evaluate(()=>Storage.prototype.removeItem=originalRemove);
     });
     await check('native write failure and legacy bridges cannot clear content',async()=>{
-      await page.evaluate(()=>window.LambdaAndroid={saveFile(){},saveFileConfirmed(){return false;}});await page.locator('#clear-all').click();
+      await page.evaluate(()=>window.LambdaAndroid={saveFile(){},saveFileConfirmed(){return false;}});await clickAndWaitClear(page);await page.waitForFunction(()=>document.getElementById('save-feedback').textContent.includes('保存失败'));
       assert.equal(await page.locator('#expression').inputValue(),'(λx.x) y');assert.match(await page.locator('#save-feedback').textContent(),/保存失败/);
-      await page.evaluate(()=>delete LambdaAndroid.saveFileConfirmed);await page.locator('#clear-all').click();assert.equal(await page.locator('#expression').inputValue(),'(λx.x) y');
+      await page.evaluate(()=>delete LambdaAndroid.saveFileConfirmed);await clickAndWaitClear(page);await page.waitForFunction(()=>document.getElementById('save-feedback').textContent.includes('更新安卓版'));assert.equal(await page.locator('#expression').inputValue(),'(λx.x) y');
       assert.match(await page.locator('#save-feedback').textContent(),/更新安卓版/);
     });
     await check('native success receives complete JSON before clearing',async()=>{
       await page.evaluate(()=>window.LambdaAndroid={saveFile(){},saveFileConfirmed(name,content,mime){window.nativeBackup={name,content,mime,expression:document.getElementById('expression').value};return true;}});
-      await page.locator('#clear-all').click();const native=await page.evaluate(()=>nativeBackup);
+      await clickAndWaitClear(page);await page.waitForFunction(()=>window.nativeBackup&&document.getElementById('expression').value==='');const native=await page.evaluate(()=>nativeBackup);
       assert.equal(native.expression,'(λx.x) y');assert.equal(JSON.parse(native.content).draft,native.expression);assert.equal(native.mime,'application/json');assert.match(native.name,/\.json$/);
-      await empty(page);assert.match(await page.locator('#save-feedback').textContent(),/已保存/);
+      await empty(page);await page.waitForFunction(()=>document.getElementById('save-feedback').textContent.includes('已保存'));assert.match(await page.locator('#save-feedback').textContent(),/已保存/);
     });
     await check('invalid checkpoint import cannot replace current workspace',async()=>{
       await source('λz.z');const bad=structuredClone(backup.data);bad.checkpoint.session.steps=99;

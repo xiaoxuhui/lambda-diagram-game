@@ -27,8 +27,13 @@ test('polynomial explanations use actual internal encoder, rational and calculus
     const example=P.examples.find(e=>e.name.startsWith(prefix)),doc=G.rawLesson(example),actual=A.unpack(M.churchProgram(operation));
     assert.equal(doc.core.split('\n')[0],'主函数 = '+C.format(actual.main));
     for(const binding of actual.bindings){const symbol=doc.symbols.find(s=>s.name===binding.name);assert.ok(symbol?.meaning);assert.ok(C.equal(C.parse(symbol.source),binding.term));}
-    assert.ok(doc.steps.some(step=>step[0].includes('抽出系数')));
-    assert.ok(doc.steps.some(step=>step[0].includes('有理数')));
+    if(operation==='EVAL'){
+      assert.equal(actual.bindings.length,0);assert.ok(doc.steps.some(step=>step[0].includes('只应用原函数')));
+      assert.ok(!/encodepoly|evalpoly|divmod/.test(JSON.stringify(doc)));
+    }else{
+      assert.ok(doc.steps.some(step=>step[0].includes('抽出系数')));
+      assert.ok(doc.steps.some(step=>step[0].includes('有理数')));
+    }
   }
   const derivative=G.lesson(P.examples.find(e=>e.name.startsWith('符号求导'))).steps.map(s=>s.join('\n')).join('\n');
   assert.match(derivative,/\[2\/1,3\/1\]/);assert.match(derivative,/2×2\+3=7/);
@@ -43,13 +48,13 @@ test('polynomial teaching tables match actual Lambda division, derivative and in
   const normal=term=>Lazy.normalize(term,{signal:AbortSignal.timeout(5000),onPause:()=>true});
   const pairFields=term=>[term.body.fn.arg,term.body.arg];
   const listText=term=>'['+M.readPolynomial(term).map(([a,b])=>a+'/'+b).join(',')+']';
-  for(const prefix of ['多项式','符号求导','定积分','生成导函数','生成原函数']){
+  for(const prefix of ['符号求导','定积分','生成导函数','生成原函数']){
     const doc=G.lesson(P.examples.find(e=>e.name.startsWith(prefix)));
     assert.ok(doc.flow.rows.length>=3);assert.match(doc.overview,/输入/);
     const rowStep=doc.steps.find(step=>step[0].includes('抽出系数'));
-    const base=prefix==='多项式'?7:['定积分','生成原函数'].includes(prefix)?3:5;
+    const base=['定积分','生成原函数'].includes(prefix)?3:5;
     for(const row of rowStep[3].rows){
-      const fn=expand('EVAL','divmod');
+      const fn=expand('ENCODE','divmod');
       const result=await normal(C.A(C.A(C.A(fn,C.parse(row[0])),C.parse(String(base))),C.parse('λq r.λk.k q r')));
       const fields=pairFields(result);assert.deepEqual(fields.map(term=>String(C.churchNumber(term))),row.slice(1,3));
     }

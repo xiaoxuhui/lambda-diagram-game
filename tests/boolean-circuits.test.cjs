@@ -3,8 +3,8 @@ const C=require('../src/core.js'),B=require('../src/boolean-circuits.js'),P=requ
 const truth=b=>b?'(λa.λb.a)':'(λa.λb.b)',normal=source=>{const r=C.normalize(C.parse(source),100000);assert.equal(r.status,'normal');return r.term;};
 const run=(name,args)=>normal(B.program(name,args.map(value=>typeof value==='boolean'?truth(value):String(value))));
 test('all single and two-input gates match their complete truth tables',()=>{
-  for(const [name,fn] of Object.entries({andgate:(a,b)=>a&&b,orgate:(a,b)=>a||b,nand:(a,b)=>!(a&&b),nor:(a,b)=>!(a||b),xorgate:(a,b)=>a!==b,xnor:(a,b)=>a===b,implies:(a,b)=>!a||b}))for(const a of [false,true])for(const b of [false,true])assert.ok(C.equal(run(name,[a,b]),C.parse(truth(fn(a,b)))),name);
-  for(const b of [false,true])assert.ok(C.equal(run('notgate',[b]),C.parse(truth(!b))));
+  for(const [name,fn] of Object.entries({and:(a,b)=>a&&b,or:(a,b)=>a||b,nand:(a,b)=>!(a&&b),nor:(a,b)=>!(a||b),xor:(a,b)=>a!==b,xnor:(a,b)=>a===b,implies:(a,b)=>!a||b}))for(const a of [false,true])for(const b of [false,true])assert.ok(C.equal(run(name,[a,b]),C.parse(truth(fn(a,b)))),name);
+  for(const b of [false,true])assert.ok(C.equal(run('not',[b]),C.parse(truth(!b))));
 });
 test('half and full adders produce sum/carry pairs for every input combination',()=>{
   for(const a of [false,true])for(const b of [false,true])for(const c of [false,true]){

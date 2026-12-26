@@ -1,0 +1,3529 @@
+{
+  "id": {
+    "source": "λx.x",
+    "call": "id 3_church",
+    "result": "3_church",
+    "context": "具体输入示例。",
+    "requires": [],
+    "standaloneCall": "id 3_church"
+  },
+  "true": {
+    "source": "λa.λb.a",
+    "call": "true 2_church 3_church",
+    "result": "2_church",
+    "context": "具体输入示例。",
+    "requires": [],
+    "standaloneCall": "true 2_church 3_church"
+  },
+  "snd": {
+    "source": "λp.p false",
+    "call": "snd (λk.k 2_church 3_church)",
+    "result": "3_church",
+    "context": "具体输入示例。",
+    "requires": [],
+    "standaloneCall": "snd (λk.k 2_church 3_church)"
+  },
+  "pair": {
+    "source": "λa.λb.λf.f a b",
+    "call": "pair 2_church 3_church",
+    "result": "λv0.v0 2_church 3_church",
+    "context": "具体输入示例。",
+    "requires": [],
+    "standaloneCall": "pair 2_church 3_church"
+  },
+  "fst": {
+    "source": "λp.p true",
+    "call": "fst (λk.k 2_church 3_church)",
+    "result": "2_church",
+    "context": "具体输入示例。",
+    "requires": [],
+    "standaloneCall": "fst (λk.k 2_church 3_church)"
+  },
+  "succ": {
+    "source": "λn.λf.λx.f (n f x)",
+    "call": "succ 2_church",
+    "result": "3_church",
+    "context": "具体输入示例。",
+    "requires": [],
+    "standaloneCall": "succ 2_church"
+  },
+  "mul": {
+    "source": "λm.λn.λf.m (n f)",
+    "call": "mul 2_church 3_church",
+    "result": "6_church",
+    "context": "具体输入示例。",
+    "requires": [],
+    "standaloneCall": "mul 2_church 3_church"
+  },
+  "iszero": {
+    "source": "λn.n (λx.false) true",
+    "call": "iszero 0_church",
+    "result": "λv0.λv1.v0",
+    "context": "具体输入示例。",
+    "requires": [],
+    "standaloneCall": "iszero (λf.λx.x)"
+  },
+  "pred": {
+    "source": "λn.λf.λx.n (λg.λh.h (g f)) (λu.x) id",
+    "call": "pred 3_church",
+    "result": "2_church",
+    "context": "具体输入示例。",
+    "requires": [],
+    "standaloneCall": "pred 3_church"
+  },
+  "sub": {
+    "source": "λm.λn.n pred m",
+    "call": "sub 5_church 2_church",
+    "result": "3_church",
+    "context": "具体输入示例。",
+    "requires": [],
+    "standaloneCall": "sub 5_church 2_church"
+  },
+  "leq": {
+    "source": "λm.λn.iszero (sub m n)",
+    "call": "leq 2_church 3_church",
+    "result": "λv0.λv1.v0",
+    "context": "具体输入示例。",
+    "requires": [],
+    "standaloneCall": "leq 2_church 3_church"
+  },
+  "y": {
+    "source": "λf.(λx.f (x x)) (λx.f (x x))",
+    "call": "y (λr.λx.x)",
+    "result": "λv0.v0",
+    "context": "具体输入示例。",
+    "requires": [],
+    "standaloneCall": "y (λr.λx.x)"
+  },
+  "not": {
+    "source": "λb.b false true",
+    "call": "not true",
+    "result": "λv0.λv1.v1",
+    "context": "具体输入示例。",
+    "requires": [
+      "true"
+    ],
+    "standaloneCall": "not (λa.λb.a)"
+  },
+  "samesign": {
+    "source": "λa.λb.a b (not b)",
+    "call": "samesign true false",
+    "result": "λv0.λv1.v1",
+    "context": "具体输入示例。",
+    "requires": [
+      "true",
+      "false"
+    ],
+    "standaloneCall": "samesign (λa.λb.a) (λa.λb.b)"
+  },
+  "qmake": {
+    "source": "λs.λn.λd.iszero d (numerror 0) (iszero n (pair (imake true 0) 1) ((λg.pair (imake s (natquot n g)) (natquot d g)) (natgcd n d)))",
+    "call": "qmake true 2_church 4_church",
+    "result": "λv0.v0 (λv1.v1 (λv2.λv3.v2) 1_church) 2_church",
+    "context": "具体输入示例。",
+    "requires": [
+      "true"
+    ],
+    "standaloneCall": "qmake (λa.λb.a) 2_church 4_church"
+  },
+  "pick": {
+    "source": "λa.λb.a true b",
+    "call": "pick (λa.λb.b) true",
+    "result": "λv0.λv1.v0",
+    "context": "具体输入示例。",
+    "requires": [
+      "true"
+    ],
+    "standaloneCall": "pick (λa.λb.b) (λa.λb.a)"
+  },
+  "tailstep": {
+    "source": "λh.λp.pair (cons h (p true)) (p true)",
+    "call": "tailstep 2_church (λk.k (λc.λn.c 3_church n) (λc.λn.n))",
+    "result": "λv0.v0 (λv1.λv2.v1 2_church (v1 3_church v2)) (λv7.λv8.v7 3_church v8)",
+    "context": "具体输入示例。",
+    "requires": [],
+    "standaloneCall": "tailstep 2_church (λk.k (λc.λn.c 3_church n) (λc.λn.n))"
+  },
+  "nonzero": {
+    "source": "λh.iszero h false true",
+    "call": "nonzero 2_church",
+    "result": "λv0.λv1.v0",
+    "context": "具体输入示例。",
+    "requires": [],
+    "standaloneCall": "nonzero 2_church"
+  },
+  "and": {
+    "source": "λa.λb.a b false",
+    "call": "and (λa.λb.a) false",
+    "result": "λv0.λv1.v1",
+    "context": "具体输入示例。",
+    "requires": [
+      "false"
+    ],
+    "standaloneCall": "and (λa.λb.a) (λa.λb.b)"
+  },
+  "nand": {
+    "source": "λa.λb.not (and a b)",
+    "call": "nand true true",
+    "result": "λv0.λv1.v1",
+    "context": "具体输入示例。",
+    "requires": [
+      "true"
+    ],
+    "standaloneCall": "nand (λa.λb.a) (λa.λb.a)"
+  },
+  "nor": {
+    "source": "λa.λb.not (pick a b)",
+    "call": "nor false false",
+    "result": "λv0.λv1.v0",
+    "context": "具体输入示例。",
+    "requires": [
+      "false"
+    ],
+    "standaloneCall": "nor (λa.λb.b) (λa.λb.b)"
+  },
+  "xor": {
+    "source": "λa.λb.a (not b) b",
+    "call": "xor true true",
+    "result": "λv0.λv1.v1",
+    "context": "具体输入示例。",
+    "requires": [
+      "true"
+    ],
+    "standaloneCall": "xor (λa.λb.a) (λa.λb.a)"
+  },
+  "xnor": {
+    "source": "λa.λb.not (xor a b)",
+    "call": "xnor true false",
+    "result": "λv0.λv1.v1",
+    "context": "具体输入示例。",
+    "requires": [
+      "true",
+      "false"
+    ],
+    "standaloneCall": "xnor (λa.λb.a) (λa.λb.b)"
+  },
+  "digit0": {
+    "source": "λx.λf.λg.λh.λy.λz.λa.λb.λc.λd.x",
+    "call": "digit0 2_church 3_church 4_church 5_church 6_church 7_church 8_church 9_church 10_church 11_church",
+    "result": "2_church",
+    "context": "具体输入示例。",
+    "requires": [],
+    "standaloneCall": "digit0 2_church 3_church 4_church 5_church 6_church 7_church 8_church 9_church 10_church 11_church"
+  },
+  "bnless": {
+    "source": "λl.λe.λg.l",
+    "call": "bnless 2_church 3_church 4_church",
+    "result": "2_church",
+    "context": "具体输入示例。",
+    "requires": [],
+    "standaloneCall": "bnless 2_church 3_church 4_church"
+  },
+  "bnequal": {
+    "source": "λl.λe.λg.e",
+    "call": "bnequal 2_church 3_church 4_church",
+    "result": "3_church",
+    "context": "具体输入示例。",
+    "requires": [],
+    "standaloneCall": "bnequal 2_church 3_church 4_church"
+  },
+  "bngreater": {
+    "source": "λl.λe.λg.g",
+    "call": "bngreater 2_church 3_church 4_church",
+    "result": "4_church",
+    "context": "具体输入示例。",
+    "requires": [],
+    "standaloneCall": "bngreater 2_church 3_church 4_church"
+  },
+  "bn1": {
+    "source": "λc.λn.c true false",
+    "call": "bn1 (λh.λt.h) false",
+    "result": "λv0.λv1.v0",
+    "context": "具体输入示例。",
+    "requires": [
+      "false"
+    ],
+    "standaloneCall": "bn1 (λh.λt.h) (λa.λb.b)"
+  },
+  "bn2": {
+    "source": "λc.λn.c false bn1",
+    "call": "bn2 (λh.λt.h) false",
+    "result": "λv0.λv1.v1",
+    "context": "具体输入示例。",
+    "requires": [
+      "false"
+    ],
+    "standaloneCall": "bn2 (λh.λt.h) (λa.λb.b)"
+  },
+  "bn5": {
+    "source": "λc.λn.c true bn2",
+    "call": "bn5 (λh.λt.h) false",
+    "result": "λv0.λv1.v0",
+    "context": "具体输入示例。",
+    "requires": [
+      "false"
+    ],
+    "standaloneCall": "bn5 (λh.λt.h) (λa.λb.b)"
+  },
+  "bn10": {
+    "source": "λc.λn.c false bn5",
+    "call": "bn10 (λh.λt.h) false",
+    "result": "λv0.λv1.v1",
+    "context": "具体输入示例。",
+    "requires": [
+      "false"
+    ],
+    "standaloneCall": "bn10 (λh.λt.h) (λa.λb.b)"
+  },
+  "bn3": {
+    "source": "λc.λn.c true bn1",
+    "call": "bn3 (λh.λt.h) false",
+    "result": "λv0.λv1.v0",
+    "context": "具体输入示例。",
+    "requires": [
+      "false"
+    ],
+    "standaloneCall": "bn3 (λh.λt.h) (λa.λb.b)"
+  },
+  "bn4": {
+    "source": "λc.λn.c false bn2",
+    "call": "bn4 (λh.λt.h) false",
+    "result": "λv0.λv1.v1",
+    "context": "具体输入示例。",
+    "requires": [
+      "false"
+    ],
+    "standaloneCall": "bn4 (λh.λt.h) (λa.λb.b)"
+  },
+  "bn6": {
+    "source": "λc.λn.c false bn3",
+    "call": "bn6 (λh.λt.h) false",
+    "result": "λv0.λv1.v1",
+    "context": "具体输入示例。",
+    "requires": [
+      "false"
+    ],
+    "standaloneCall": "bn6 (λh.λt.h) (λa.λb.b)"
+  },
+  "bn7": {
+    "source": "λc.λn.c true bn3",
+    "call": "bn7 (λh.λt.h) false",
+    "result": "λv0.λv1.v0",
+    "context": "具体输入示例。",
+    "requires": [
+      "false"
+    ],
+    "standaloneCall": "bn7 (λh.λt.h) (λa.λb.b)"
+  },
+  "bn8": {
+    "source": "λc.λn.c false bn4",
+    "call": "bn8 (λh.λt.h) false",
+    "result": "λv0.λv1.v1",
+    "context": "具体输入示例。",
+    "requires": [
+      "false"
+    ],
+    "standaloneCall": "bn8 (λh.λt.h) (λa.λb.b)"
+  },
+  "bn9": {
+    "source": "λc.λn.c true bn4",
+    "call": "bn9 (λh.λt.h) false",
+    "result": "λv0.λv1.v0",
+    "context": "具体输入示例。",
+    "requires": [
+      "false"
+    ],
+    "standaloneCall": "bn9 (λh.λt.h) (λa.λb.b)"
+  },
+  "facstep": {
+    "source": "λp.pair (succ (p true)) (mul (succ (p true)) (p false))",
+    "call": "facstep (λk.k 2_church 2_church)",
+    "result": "λv0.v0 3_church 6_church",
+    "context": "具体输入示例。",
+    "requires": [],
+    "standaloneCall": "facstep (λk.k 2_church 2_church)"
+  },
+  "forcedigits": {
+    "source": "λd.λe.d (λh.λr.λk.r (λt.k (cons h t))) (λk.k false) e",
+    "call": "forcedigits (λc.λn.c 1_church (c 2_church n)) (λx.x)",
+    "result": "λv0.λv1.v0 1_church (v0 2_church v1)",
+    "context": "具体输入示例。",
+    "requires": [],
+    "standaloneCall": "forcedigits (λc.λn.c 1_church (c 2_church n)) (λx.x)"
+  },
+  "trimdigits": {
+    "source": "λd.d (λh.λn.λs.pick s (not (iszero h)) (cons h (n true)) (n false)) (λs.false) false",
+    "call": "trimdigits (λc.λn.c 0_church (c 0_church (c 3_church (c 0_church n))))",
+    "result": "λv0.λv1.v0 3_church (v0 (λv4.λv5.v5) v1)",
+    "context": "具体输入示例。",
+    "requires": [],
+    "standaloneCall": "trimdigits (λc.λn.c (λf.λx.x) (c (λf.λx.x) (c 3_church (c (λf.λx.x) n))))"
+  },
+  "leftpad": {
+    "source": "λn.λd.n (cons false) d",
+    "call": "leftpad 2_church (λc.λn.c 3_church n)",
+    "result": "λv0.λv1.v0 (λv2.λv3.v3) (v0 (λv2.λv3.v3) (v0 3_church v1))",
+    "context": "具体输入示例。",
+    "requires": [],
+    "standaloneCall": "leftpad 2_church (λc.λn.c 3_church n)"
+  },
+  "makedecimal": {
+    "source": "λs.λf.λp.forcedigits (trimdigits f) (λd.λk.k (empty d true s) (leftpad (sub (succ p) (length d)) d) p)",
+    "call": "makedecimal true (λc.λn.c 6_church n) 2_church",
+    "result": "λv0.v0 (λv1.λv2.v1) (λv3.λv4.v3 (λv5.λv6.v6) (v3 (λv5.λv6.v6) (v3 6_church v4))) 2_church",
+    "context": "具体输入示例。",
+    "requires": [
+      "true"
+    ],
+    "standaloneCall": "makedecimal (λa.λb.a) (λc.λn.c 6_church n) 2_church"
+  },
+  "canonicaldigit": {
+    "source": "λn.λy.n (λs.λa.λb.λc.λd.λe.λf.λg.λh.λi.λj.s b c d e f g h i j a) (λa.λb.λc.λd.λe.λf.λg.λh.λi.λj.a) (y false) (y (λf.λx.f x)) (y (λf.λx.f (f x))) (y (λf.λx.f (f (f x)))) (y (λf.λx.f (f (f (f x))))) (y (λf.λx.f (f (f (f (f x)))))) (y (λf.λx.f (f (f (f (f (f x))))))) (y (λf.λx.f (f (f (f (f (f (f x)))))))) (y (λf.λx.f (f (f (f (f (f (f (f x))))))))) (y (λf.λx.f (f (f (f (f (f (f (f (f x))))))))))",
+    "call": "canonicaldigit 3_church (λx.x)",
+    "result": "3_church",
+    "context": "具体输入示例。",
+    "requires": [],
+    "standaloneCall": "canonicaldigit 3_church (λx.x)"
+  },
+  "listtail": {
+    "source": "λd.d (λh.λs.s (λw.λr.pair (cons h w) w)) (pair false false) false",
+    "call": "listtail (λc.λn.c 2_church (c 3_church n))",
+    "result": "λv0.λv1.v0 3_church v1",
+    "context": "具体输入示例。",
+    "requires": [],
+    "standaloneCall": "listtail (λc.λn.c 2_church (c 3_church n))"
+  },
+  "zipdigits": {
+    "source": "λa.λb.(λw.forcedigits (leftpad (sub w (length a)) a) (λx.forcedigits (leftpad (sub w (length b)) b) (λz.x (λh.λn.λr.canonicaldigit (head r) (λj.forcedigits (listtail r) (λt.cons (pair h j) (n t)))) (λr.false) z))) (maxscale (length a) (length b))",
+    "call": "zipdigits (λc.λn.c 1_church (c 2_church n)) (λc.λn.c 3_church n)",
+    "result": "λv0.λv1.v0 (λv2.v2 1_church (λv5.λv6.v6)) (v0 (λv7.v7 2_church 3_church) v1)",
+    "context": "具体输入示例。",
+    "requires": [],
+    "standaloneCall": "zipdigits (λc.λn.c 1_church (c 2_church n)) (λc.λn.c 3_church n)"
+  },
+  "adddigits": {
+    "source": "λa.λb.empty a b (empty b a (zipdigits a b (λe.λs.s (λc.λg.e (λh.λj.(λv.lt v (λf.λx.f (f (f (f (f (f (f (f (f (f x)))))))))) (canonicaldigit v (λd.pair false (cons d g))) (canonicaldigit (sub v (λf.λx.f (f (f (f (f (f (f (f (f (f x))))))))))) (λd.pair (λf.λx.f x) (cons d g)))) (add (add h j) c)))) (pair false false) (λc.λd.iszero c d (cons c d))))",
+    "call": "adddigits (λc.λn.c 9_church (c 9_church n)) (λc.λn.c 1_church n)",
+    "result": "λv0.λv1.v0 1_church (v0 (λv4.λv5.v5) (v0 (λv6.λv7.v7) v1))",
+    "context": "具体输入示例。",
+    "requires": [],
+    "standaloneCall": "adddigits (λc.λn.c 9_church (c 9_church n)) (λc.λn.c 1_church n)"
+  },
+  "ledigits": {
+    "source": "λa.λb.empty a true (empty b false (zipdigits a b (λe.λr.e (λh.λj.eq h j r (lt h j))) true))",
+    "call": "ledigits (λc.λn.c 1_church (c 2_church n)) (λc.λn.c 1_church (c 3_church n))",
+    "result": "λv0.λv1.v0",
+    "context": "具体输入示例。",
+    "requires": [],
+    "standaloneCall": "ledigits (λc.λn.c 1_church (c 2_church n)) (λc.λn.c 1_church (c 3_church n))"
+  },
+  "subdigits": {
+    "source": "λa.λb.empty b a (zipdigits a b (λe.λs.s (λg.λy.e (λh.λj.(λv.lt h v (canonicaldigit (sub (add h (λf.λx.f (f (f (f (f (f (f (f (f (f x))))))))))) v) (λd.pair (λf.λx.f x) (cons d y))) (canonicaldigit (sub h v) (λd.pair false (cons d y)))) (add j g)))) (pair false false) false)",
+    "call": "subdigits (λc.λn.c 1_church (c 0_church (c 0_church n))) (λc.λn.c 1_church n)",
+    "result": "λv0.λv1.v0 (λv2.λv3.v3) (v0 9_church (v0 9_church v1))",
+    "context": "具体输入示例。",
+    "requires": [],
+    "standaloneCall": "subdigits (λc.λn.c 1_church (c (λf.λx.x) (c (λf.λx.x) n))) (λc.λn.c 1_church n)"
+  },
+  "flipdecimal": {
+    "source": "λa.a (λs.λd.λp.λk.k (d (λn.λr.n (λx.λu.λv.v) r) true true (s false true)) d p)",
+    "call": "flipdecimal 1.25_decimal",
+    "result": "λv0.v0 (λv1.λv2.v2) (λv3.λv4.v3 1_church (v3 2_church (v3 5_church v4))) 2_church",
+    "context": "具体输入示例。",
+    "requires": [],
+    "standaloneCall": "flipdecimal (λk.k (λx.λy.x) (λc.λn.c 1_church (c 2_church (c 5_church n))) 2_church)"
+  },
+  "digitproduct": {
+    "source": "λa.λd.d (λn.λf.forcedigits (adddigits f a) n) (λf.f) false",
+    "call": "digitproduct (λc.λn.c 1_church (c 2_church n)) 3_church",
+    "result": "λv0.λv1.v0 3_church (v0 6_church v1)",
+    "context": "具体输入示例。",
+    "requires": [],
+    "standaloneCall": "digitproduct (λc.λn.c 1_church (c 2_church n)) 3_church"
+  },
+  "timesdigits": {
+    "source": "λa.λb.forcedigits (trimdigits a) (λx.forcedigits (trimdigits b) (λz.empty x false (empty z false (z (λd.λn.λf.forcedigits (digitproduct x d) (λp.forcedigits (trimdigits (adddigits (add f (cons false false)) p)) n)) (λf.f) false))))",
+    "call": "timesdigits (λc.λn.c 1_church (c 2_church n)) (λc.λn.c 1_church (c 3_church n))",
+    "result": "λv0.λv1.v0 1_church (v0 5_church (v0 6_church v1))",
+    "context": "具体输入示例。",
+    "requires": [],
+    "standaloneCall": "timesdigits (λc.λn.c 1_church (c 2_church n)) (λc.λn.c 1_church (c 3_church n))"
+  },
+  "quotdigit": {
+    "source": "λa.λb.(λf.λx.f (f (f (f (f (f (f (f (f x))))))))) (λs.s (λf.λq.λr.f (ledigits b r (forcedigits (trimdigits (subdigits r b)) (λg.canonicaldigit (succ q) (λd.λe.e true d g))) (λe.e false q r)) (λe.e false q r))) (λe.e true false a) (λf.λq.λr.pair q r)",
+    "call": "quotdigit (λc.λn.c 2_church (c 0_church n)) (λc.λn.c 8_church n)",
+    "result": "λv0.v0 2_church (λv3.λv4.v3 4_church v4)",
+    "context": "具体输入示例。",
+    "requires": [],
+    "standaloneCall": "quotdigit (λc.λn.c 2_church (c (λf.λx.x) n)) (λc.λn.c 8_church n)"
+  },
+  "quotdigits": {
+    "source": "λa.λb.fold (λs.λh.s (λr.λd.quotdigit (trimdigits (add r (cons h false))) b (λf.λg.pair g (add d (cons f false))))) (pair false false) a false",
+    "call": "quotdigits (λc.λn.c 1_church (c 0_church (c 0_church (c 0_church n)))) (λc.λn.c 8_church n)",
+    "result": "λv0.λv1.v0 (λv2.λv3.v3) (v0 1_church (v0 2_church (v0 5_church v1)))",
+    "context": "具体输入示例。",
+    "requires": [],
+    "standaloneCall": "quotdigits (λc.λn.c 1_church (c (λf.λx.x) (c (λf.λx.x) (c (λf.λx.x) n)))) (λc.λn.c 8_church n)"
+  },
+  "a000012": {
+    "source": "λn.1",
+    "call": "a000012 3_church",
+    "result": "1_church",
+    "context": "具体输入示例。",
+    "requires": [],
+    "standaloneCall": "a000012 3_church"
+  },
+  "a005843": {
+    "source": "λn.add n n",
+    "call": "a005843 3_church",
+    "result": "6_church",
+    "context": "具体输入示例。",
+    "requires": [],
+    "standaloneCall": "a005843 3_church"
+  },
+  "a000290": {
+    "source": "λn.mul n n",
+    "call": "a000290 3_church",
+    "result": "9_church",
+    "context": "具体输入示例。",
+    "requires": [],
+    "standaloneCall": "a000290 3_church"
+  },
+  "a000578": {
+    "source": "λn.mul n (mul n n)",
+    "call": "a000578 3_church",
+    "result": "27_church",
+    "context": "具体输入示例。",
+    "requires": [],
+    "standaloneCall": "a000578 3_church"
+  },
+  "a000079": {
+    "source": "λn.n (mul 2) 1",
+    "call": "a000079 3_church",
+    "result": "8_church",
+    "context": "具体输入示例。",
+    "requires": [],
+    "standaloneCall": "a000079 3_church"
+  },
+  "bnsubtract": {
+    "source": "y (λr.λa.λb.λf.a (λh.λt.b (λj.λu.bnmake (xor (xor h j) f) (r t u (pick (and (not h) (pick j f)) (and j f)))) (bnmake (xor h f) (r t false (and (not h) f)))) false)",
+    "call": "bnsubtract (λc.λn.c (λa.λb.a) (λc.λn.c (λa.λb.a) (λc.λn.n))) (λc.λn.c (λa.λb.a) (λc.λn.n)) false",
+    "result": "λv0.λv1.v0 (λv2.λv3.v3) (λv4.λv5.v4 (λv6.λv7.v6) (λv8.λv9.v9))",
+    "context": "具体输入示例；结果由普通λ归约计算。",
+    "requires": [
+      "false"
+    ],
+    "standaloneCall": "bnsubtract (λc.λn.c (λa.λb.a) (λc.λn.c (λa.λb.a) (λc.λn.n))) (λc.λn.c (λa.λb.a) (λc.λn.n)) (λa.λb.b)"
+  },
+  "bnsub": {
+    "source": "λa.λb.bnle b a (bnsubtract a b false) false",
+    "call": "bnsub (λc.λn.c (λa.λb.a) (λc.λn.c (λa.λb.a) (λc.λn.n))) (λc.λn.c (λa.λb.a) (λc.λn.n))",
+    "result": "λv0.λv1.v0 (λv2.λv3.v3) (λv4.λv5.v4 (λv6.λv7.v6) (λv8.λv9.v9))",
+    "context": "具体输入示例；结果由普通λ归约计算。",
+    "requires": [],
+    "standaloneCall": "bnsub (λc.λn.c (λa.λb.a) (λc.λn.c (λa.λb.a) (λc.λn.n))) (λc.λn.c (λa.λb.a) (λc.λn.n))"
+  },
+  "bneq": {
+    "source": "λa.λb.bncompare a b false true false",
+    "call": "bneq (λc.λn.c (λa.λb.b) (λc.λn.c (λa.λb.a) (λc.λn.n))) (λc.λn.c (λa.λb.b) (λc.λn.c (λa.λb.a) (λc.λn.n)))",
+    "result": "λv0.λv1.v0",
+    "context": "具体输入示例；结果由普通λ归约计算。",
+    "requires": [],
+    "standaloneCall": "bneq (λc.λn.c (λa.λb.b) (λc.λn.c (λa.λb.a) (λc.λn.n))) (λc.λn.c (λa.λb.b) (λc.λn.c (λa.λb.a) (λc.λn.n)))"
+  },
+  "seqerror": {
+    "source": "λf.λk.k (λa.λb.λc.λd.λe.e) f",
+    "call": "seqerror 0_church",
+    "result": "λv0.v0 (λv1.λv2.λv3.λv4.λv5.v5) (λv6.λv7.v7)",
+    "context": "具体输入示例；结果由普通λ归约计算。",
+    "requires": [],
+    "standaloneCall": "seqerror (λf.λx.x)"
+  },
+  "blockmatch": {
+    "source": "y (λr.λp.λd.p (λh.λt.d (λj.λu.bneq h j (r t u) (pair false d)) (pair false d)) (pair true d))",
+    "call": "blockmatch (λc.λn.c (λc.λn.c (λa.λb.a) (λc.λn.n)) (λc.λn.n)) (λc.λn.c (λc.λn.c (λa.λb.a) (λc.λn.n)) (λc.λn.c (λc.λn.c (λa.λb.b) (λc.λn.c (λa.λb.a) (λc.λn.n))) (λc.λn.n)))",
+    "result": "λv0.v0 (λv1.λv2.v1) (λv3.λv4.v3 (λv5.λv6.v5 (λv7.λv8.v8) (λv9.λv10.v9 (λv11.λv12.v11) (λv13.λv14.v14))) (λv15.λv16.v16))",
+    "context": "具体输入示例；结果由普通λ归约计算。",
+    "requires": [],
+    "standaloneCall": "blockmatch (λc.λn.c (λc.λn.c (λa.λb.a) (λc.λn.n)) (λc.λn.n)) (λc.λn.c (λc.λn.c (λa.λb.a) (λc.λn.n)) (λc.λn.c (λc.λn.c (λa.λb.b) (λc.λn.c (λa.λb.a) (λc.λn.n))) (λc.λn.n)))"
+  },
+  "blockrepeat": {
+    "source": "y (λr.λp.λd.blockmatch p d (λs.λf.s (incbits (r p f)) false))",
+    "call": "blockrepeat (λc.λn.c (λc.λn.c (λa.λb.a) (λc.λn.n)) (λc.λn.n)) (λc.λn.c (λc.λn.c (λa.λb.a) (λc.λn.n)) (λc.λn.c (λc.λn.c (λa.λb.a) (λc.λn.n)) (λc.λn.c (λc.λn.c (λa.λb.b) (λc.λn.c (λa.λb.a) (λc.λn.n))) (λc.λn.n))))",
+    "result": "λv0.λv1.v0 (λv2.λv3.v3) (λv4.λv5.v4 (λv6.λv7.v6) (λv8.λv9.v9))",
+    "context": "具体输入示例；结果由普通λ归约计算。",
+    "requires": [],
+    "standaloneCall": "blockrepeat (λc.λn.c (λc.λn.c (λa.λb.a) (λc.λn.n)) (λc.λn.n)) (λc.λn.c (λc.λn.c (λa.λb.a) (λc.λn.n)) (λc.λn.c (λc.λn.c (λa.λb.a) (λc.λn.n)) (λc.λn.c (λc.λn.c (λa.λb.b) (λc.λn.c (λa.λb.a) (λc.λn.n))) (λc.λn.n))))"
+  },
+  "stake": {
+    "source": "y (λr.λc.λl.empty c false (l (λh.λt.node h (r (bndec c) t)) false))",
+    "call": "stake (λc.λn.c (λa.λb.b) (λc.λn.c (λa.λb.a) (λc.λn.n))) (λc.λn.c true (λc.λn.c false (λc.λn.c true (λc.λn.n))))",
+    "result": "λv0.λv1.v0 (λv2.λv3.v2) (λv4.λv5.v4 (λv6.λv7.v7) (λv8.λv9.v9))",
+    "context": "具体输入示例；结果由普通λ归约计算。",
+    "requires": [
+      "true",
+      "false"
+    ],
+    "standaloneCall": "stake (λc.λn.c (λa.λb.b) (λc.λn.c (λa.λb.a) (λc.λn.n))) (λc.λn.c (λa.λb.a) (λc.λn.c (λa.λb.b) (λc.λn.c (λa.λb.a) (λc.λn.n))))"
+  },
+  "bnpow": {
+    "source": "y (λr.λb.λe.e (λh.λt.(λp.h (bnmul b p) p) (r (bnmul b b) t)) (node true false))",
+    "call": "bnpow (λc.λn.c (λa.λb.b) (λc.λn.c (λa.λb.a) (λc.λn.n))) (λc.λn.c (λa.λb.a) (λc.λn.c (λa.λb.a) (λc.λn.n)))",
+    "result": "λv0.λv1.v0 (λv2.λv3.v3) (λv4.λv5.v4 (λv6.λv7.v7) (λv8.λv9.v8 (λv10.λv11.v11) (λv12.λv13.v12 (λv14.λv15.v14) (λv16.λv17.v17))))",
+    "context": "具体输入示例；结果由普通λ归约计算。",
+    "requires": [],
+    "standaloneCall": "bnpow (λc.λn.c (λa.λb.b) (λc.λn.c (λa.λb.a) (λc.λn.n))) (λc.λn.c (λa.λb.a) (λc.λn.c (λa.λb.a) (λc.λn.n)))"
+  },
+  "rmul": {
+    "source": "λa.λn.iszero n (pair false (λf.λx.f x)) (pair (mul (a true) n) (a false))",
+    "call": "rmul (λk.k 2_church 1_church) 3_church",
+    "result": "λv0.v0 6_church 1_church",
+    "context": "具体输入示例；结果由普通λ归约计算。",
+    "requires": [],
+    "standaloneCall": "rmul (λk.k 2_church 1_church) 3_church"
+  },
+  "lookup": {
+    "source": "λi.λe.i (λx.x false false) e (λv.λr.v) false",
+    "call": "lookup 0_church (λc.λn.c (λf.λx.f (f x)) (λc.λn.c (λf.λx.f (f (f x))) (λc.λn.n)))",
+    "result": "2_church",
+    "context": "具体输入示例；结果由普通λ归约计算。",
+    "requires": [],
+    "standaloneCall": "lookup (λf.λx.x) (λc.λn.c 2_church (λc.λn.c 3_church (λc.λn.n)))"
+  },
+  "boundterm": {
+    "source": "λi.λb.λf.λl.λa.b i",
+    "call": "boundterm 0_church",
+    "result": "λv0.λv1.λv2.λv3.v0 (λv4.λv5.v5)",
+    "context": "具体输入示例；结果由普通λ归约计算。",
+    "requires": [],
+    "standaloneCall": "boundterm (λf.λx.x)"
+  },
+  "freeterm": {
+    "source": "λn.λb.λf.λl.λa.f n",
+    "call": "freeterm 0_church",
+    "result": "λv0.λv1.λv2.λv3.v1 (λv4.λv5.v5)",
+    "context": "具体输入示例；结果由普通λ归约计算。",
+    "requires": [],
+    "standaloneCall": "freeterm (λf.λx.x)"
+  },
+  "lambdaterm": {
+    "source": "λt.λb.λf.λl.λa.l t",
+    "call": "lambdaterm (boundterm 0_church)",
+    "result": "λv0.λv1.λv2.λv3.v2 (λv4.λv5.λv6.λv7.v4 (λv8.λv9.v9))",
+    "context": "具体输入示例；结果由普通λ归约计算。",
+    "requires": [
+      "boundterm"
+    ],
+    "standaloneCall": "lambdaterm ((λi.λb.λf.λl.λa.b i) (λf.λx.x))"
+  },
+  "applyterm": {
+    "source": "λp.λq.λb.λf.λl.λa.a p q",
+    "call": "applyterm (freeterm 0_church) (freeterm 0_church)",
+    "result": "λv0.λv1.λv2.λv3.v3 (λv4.λv5.λv6.λv7.v5 (λv8.λv9.v9)) (λv10.λv11.λv12.λv13.v11 (λv14.λv15.v15))",
+    "context": "具体输入示例；结果由普通λ归约计算。",
+    "requires": [
+      "freeterm"
+    ],
+    "standaloneCall": "applyterm ((λn.λb.λf.λl.λa.f n) (λf.λx.x)) ((λn.λb.λf.λl.λa.f n) (λf.λx.x))"
+  },
+  "closure": {
+    "source": "λb.λl.λn.l b",
+    "call": "closure (λx.x)",
+    "result": "λv0.λv1.v0 (λv2.v2)",
+    "context": "具体输入示例；结果由普通λ归约计算。",
+    "requires": [],
+    "standaloneCall": "closure (λx.x)"
+  },
+  "neutral": {
+    "source": "λt.λl.λn.n t",
+    "call": "neutral (λd.freeterm 0_church)",
+    "result": "λv0.λv1.v1 (λv2.λv3.λv4.λv5.λv6.v4 (λv7.λv8.v8))",
+    "context": "具体输入示例；结果由普通λ归约计算。",
+    "requires": [
+      "freeterm"
+    ],
+    "standaloneCall": "neutral (λd.(λn.λb.λf.λl.λa.f n) (λf.λx.x))"
+  },
+  "evalterm": {
+    "source": "y (λe.λf.λt.t lookup (λn.λg.neutral (λd.freeterm n)) (λb.λg.closure (λv.e (node v g) b)) (λp.λq.λg.e g p (λb.b) (λf.λa.neutral (λd.applyterm (f d) (reify a d))) (e g q)) f)",
+    "call": "evalterm (λc.λn.n) (freeterm 0_church)",
+    "result": "λv0.λv1.v1 (λv2.λv3.λv4.λv5.λv6.v4 (λv7.λv8.v8))",
+    "context": "具体输入示例；结果由普通λ归约计算。",
+    "requires": [
+      "freeterm"
+    ],
+    "standaloneCall": "evalterm (λc.λn.n) ((λn.λb.λf.λl.λa.f n) (λf.λx.x))"
+  },
+  "reify": {
+    "source": "y (λq.λv.λf.v (λb.λg.lambdaterm (q (b (neutral (λd.boundterm (pred (g pred d))))) (succ g))) (λt.t) f)",
+    "call": "reify (neutral (λd.freeterm 0_church)) 0_church",
+    "result": "λv0.λv1.λv2.λv3.v1 (λv4.λv5.v5)",
+    "context": "具体输入示例；结果由普通λ归约计算。",
+    "requires": [
+      "neutral",
+      "freeterm"
+    ],
+    "standaloneCall": "reify ((λt.λl.λn.n t) (λd.(λn.λb.λf.λl.λa.f n) (λf.λx.x))) (λf.λx.x)"
+  },
+  "normalize": {
+    "source": "λt.reify (evalterm false t) 0",
+    "call": "normalize (applyterm (lambdaterm (boundterm 0_church)) (freeterm 0_church))",
+    "result": "λv0.λv1.λv2.λv3.v1 (λv4.λv5.v5)",
+    "context": "具体输入示例；结果由普通λ归约计算。",
+    "requires": [
+      "applyterm",
+      "lambdaterm",
+      "boundterm",
+      "freeterm"
+    ],
+    "standaloneCall": "normalize ((λp.λq.λb.λf.λl.λa.a p q) ((λt.λb.λf.λl.λa.l t) ((λi.λb.λf.λl.λa.b i) (λf.λx.x))) ((λn.λb.λf.λl.λa.f n) (λf.λx.x)))"
+  },
+  "decodeterm": {
+    "source": "λf.y (λd.λe.λt.t (λi.lookup i e) (λi.lookup i f) (λb.λx.d (node x e) b) (λp.λq.d e p (d e q)))",
+    "call": "decodeterm (λc.λn.c (λf.λx.f (f (f x))) (λc.λn.n)) (λc.λn.n) (freeterm 0_church)",
+    "result": "3_church",
+    "context": "具体输入示例；结果由普通λ归约计算。",
+    "requires": [
+      "freeterm"
+    ],
+    "standaloneCall": "decodeterm (λc.λn.c 3_church (λc.λn.n)) (λc.λn.n) ((λn.λb.λf.λl.λa.f n) (λf.λx.x))"
+  },
+  "interpret": {
+    "source": "λi.i (λf.λs.decodeterm f false (normalize s))",
+    "call": "interpret (λk.k (λc.λn.c (λf.λx.f (f (f x))) (λc.λn.n)) (freeterm 0_church))",
+    "result": "3_church",
+    "context": "具体输入示例；结果由普通λ归约计算。",
+    "requires": [
+      "freeterm"
+    ],
+    "standaloneCall": "interpret (λk.k (λc.λn.c 3_church (λc.λn.n)) ((λn.λb.λf.λl.λa.f n) (λf.λx.x)))"
+  },
+  "churchdigits": {
+    "source": "λd.λc.λn.y (λr.λx.x (λh.λf.c h (r f)) n) d",
+    "call": "churchdigits (λc.λn.c (λf.λx.f x) (λc.λn.c (λf.λx.f (f x)) (λc.λn.n)))",
+    "result": "λv0.λv1.v0 1_church (v0 2_church v1)",
+    "context": "具体输入示例；结果由普通λ归约计算。",
+    "requires": [],
+    "standaloneCall": "churchdigits (λc.λn.c 1_church (λc.λn.c 2_church (λc.λn.n)))"
+  },
+  "forwarddigits": {
+    "source": "λd.λp.y (λw.λx.λm.λa.x (λh.λr.w r (m id false) (node h a)) (y (λf.λn.λz.n (λt.f t (node false z)) (churchdigits z)) m a)) d (succ p (λt.λc.λn.c t) false) false",
+    "call": "forwarddigits (λc.λn.c (λf.λx.f x) (λc.λn.n)) 2_church",
+    "result": "λv0.λv1.v0 (λv2.λv3.v3) (v0 (λv4.λv5.v5) (v0 1_church v1))",
+    "context": "具体输入示例；结果由普通λ归约计算。",
+    "requires": [],
+    "standaloneCall": "forwarddigits (λc.λn.c 1_church (λc.λn.n)) 2_church"
+  },
+  "toexternal": {
+    "source": "λa.a (λt.λv.t true false id (λk.k t v) (λd.λp.λe.λk.k (not v) (forwarddigits d p) p))",
+    "call": "toexternal (λk.k (λx.x) (λx.λy.y) (λc.λn.c (λf.λx.f (f (f (f (f x))))) (λc.λn.c (λf.λx.f (f x)) (λc.λn.c (λf.λx.f x) (λc.λn.n)))) (λf.λx.f (f x)) (λx.λy.y))",
+    "result": "λv0.v0 (λv1.λv2.v1) (λv3.λv4.v3 1_church (v3 2_church (v3 5_church v4))) 2_church",
+    "context": "具体输入示例；结果由普通λ归约计算。",
+    "requires": [],
+    "standaloneCall": "toexternal (λk.k (λx.x) (λx.λy.y) (λc.λn.c 5_church (λc.λn.c 2_church (λc.λn.c 1_church (λc.λn.n)))) 2_church (λx.λy.y))"
+  },
+  "trim": {
+    "source": "y (λr.λa.a (λh.λx.(λy.and (iszero h) (empty y) false (node h y)) (r x)) false)",
+    "call": "trim (λc.λn.c (λf.λx.f (f (f x))) (λc.λn.c (λf.λx.x) (λc.λn.c (λf.λx.x) (λc.λn.n))))",
+    "result": "λv0.λv1.v0 3_church (λv4.λv5.v5)",
+    "context": "具体输入示例；结果由普通λ归约计算。",
+    "requires": [],
+    "standaloneCall": "trim (λc.λn.c 3_church (λc.λn.c (λf.λx.x) (λc.λn.c (λf.λx.x) (λc.λn.n))))"
+  },
+  "make": {
+    "source": "λs.λf.λp.λe.(λd.λk.k id (and s (not (empty d))) d p e) (trim f)",
+    "call": "make false (λc.λn.c (λf.λx.f (f x)) (λc.λn.c (λf.λx.f x) (λc.λn.n))) 0_church false",
+    "result": "λv0.v0 (λv1.v1) (λv2.λv3.v3) (λv4.λv5.v4 2_church (λv8.λv9.v8 1_church (λv12.λv13.v13))) (λv14.λv15.v15) (λv16.λv17.v17)",
+    "context": "具体输入示例；结果由普通λ归约计算。",
+    "requires": [
+      "false"
+    ],
+    "standaloneCall": "make (λa.λb.b) (λc.λn.c 2_church (λc.λn.c 1_church (λc.λn.n))) (λf.λx.x) (λa.λb.b)"
+  },
+  "cut": {
+    "source": "λp.λa.(λc.make (sign a) (c rest (digits a)) (sub (scale a) c) (approx a)) (sub (scale a) p)",
+    "call": "cut 0_church (λk.k (λx.x) (λx.λy.y) (λc.λn.c (λf.λx.f (f (f (f (f x))))) (λc.λn.c (λf.λx.f (f x)) (λc.λn.c (λf.λx.f x) (λc.λn.n)))) (λf.λx.f (f x)) (λx.λy.y))",
+    "result": "λv0.v0 (λv1.v1) (λv2.λv3.v3) (λv4.λv5.v4 1_church (λv8.λv9.v9)) (λv10.λv11.v11) (λv12.λv13.v13)",
+    "context": "具体输入示例；结果由普通λ归约计算。",
+    "requires": [],
+    "standaloneCall": "cut (λf.λx.x) (λk.k (λx.x) (λx.λy.y) (λc.λn.c 5_church (λc.λn.c 2_church (λc.λn.c 1_church (λc.λn.n)))) 2_church (λx.λy.y))"
+  },
+  "estimate": {
+    "source": "λr.λa.cut r a (λt.λs.λd.λp.λe.λk.k t s d p true)",
+    "call": "estimate 1_church (λk.k (λx.x) (λx.λy.y) (λc.λn.c (λf.λx.f (f (f (f (f x))))) (λc.λn.c (λf.λx.f (f x)) (λc.λn.c (λf.λx.f x) (λc.λn.n)))) (λf.λx.f (f x)) (λx.λy.y))",
+    "result": "λv0.v0 (λv1.v1) (λv2.λv3.v3) (λv4.λv5.v4 2_church (λv8.λv9.v8 1_church (λv12.λv13.v13))) 1_church (λv16.λv17.v16)",
+    "context": "具体输入示例；结果由普通λ归约计算。",
+    "requires": [],
+    "standaloneCall": "estimate 1_church (λk.k (λx.x) (λx.λy.y) (λc.λn.c 5_church (λc.λn.c 2_church (λc.λn.c 1_church (λc.λn.n)))) 2_church (λx.λy.y))"
+  },
+  "table": {
+    "source": "node false (node (λf.λx.f x) (node (λf.λx.f (f x)) (node (λf.λx.f (f (f x))) (node (λf.λx.f (f (f (f x)))) (node (λf.λx.f (f (f (f (f x))))) (node (λf.λx.f (f (f (f (f (f x)))))) (node (λf.λx.f (f (f (f (f (f (f x))))))) (node (λf.λx.f (f (f (f (f (f (f (f x)))))))) (node (λf.λx.f (f (f (f (f (f (f (f (f x))))))))) false)))))))))",
+    "call": "table (λh.λt.h) 0_church",
+    "result": "λv0.λv1.v1",
+    "context": "具体输入示例；结果由普通λ归约计算。",
+    "requires": [],
+    "standaloneCall": "table (λh.λt.h) (λf.λx.x)"
+  },
+  "forcedigit": {
+    "source": "λn.λk.n rest table (λh.λr.k h) (k false)",
+    "call": "forcedigit 3_church (λx.x)",
+    "result": "3_church",
+    "context": "具体输入示例；结果由普通λ归约计算。",
+    "requires": [],
+    "standaloneCall": "forcedigit 3_church (λx.x)"
+  },
+  "forcelist": {
+    "source": "y (λr.λx.λk.x (λh.λf.forcedigit h (λv.r f (λz.k (node v z)))) (k false))",
+    "call": "forcelist (λc.λn.c (λf.λx.f (f x)) (λc.λn.c (λf.λx.f x) (λc.λn.n))) (λx.x)",
+    "result": "λv0.λv1.v0 2_church (λv4.λv5.v4 1_church (λv8.λv9.v9))",
+    "context": "具体输入示例；结果由普通λ归约计算。",
+    "requires": [],
+    "standaloneCall": "forcelist (λc.λn.c 2_church (λc.λn.c 1_church (λc.λn.n))) (λx.x)"
+  },
+  "forcenat": {
+    "source": "λn.λk.n (λs.λv.s (λf.λx.f (v f x))) k false",
+    "call": "forcenat 3_church (λx.x)",
+    "result": "3_church",
+    "context": "具体输入示例；结果由普通λ归约计算。",
+    "requires": [],
+    "standaloneCall": "forcenat 3_church (λx.x)"
+  },
+  "force": {
+    "source": "λa.λk.a (λt.λs.λd.λp.λe.s (λn.n true) (λn.n false) (λf.forcelist d (λg.forcenat p (λh.e (k (λr.r id f g h true)) (k (λr.r id f g h false))))))",
+    "call": "force (λk.k (λx.x) (λx.λy.y) (λc.λn.c (λf.λx.f (f (f (f (f x))))) (λc.λn.c (λf.λx.f (f x)) (λc.λn.c (λf.λx.f x) (λc.λn.n)))) (λf.λx.f (f x)) (λx.λy.y)) (λx.x)",
+    "result": "λv0.v0 (λv1.v1) (λv2.λv3.v3) (λv4.λv5.v4 5_church (λv8.λv9.v8 2_church (λv12.λv13.v12 1_church (λv16.λv17.v17)))) 2_church (λv20.λv21.v21)",
+    "context": "具体输入示例；结果由普通λ归约计算。",
+    "requires": [],
+    "standaloneCall": "force (λk.k (λx.x) (λx.λy.y) (λc.λn.c 5_church (λc.λn.c 2_church (λc.λn.c 1_church (λc.λn.n)))) 2_church (λx.λy.y)) (λx.x)"
+  },
+  "pad": {
+    "source": "λa.λn.n (node false) a",
+    "call": "pad (λc.λn.c (λf.λx.f x) (λc.λn.n)) 2_church",
+    "result": "λv0.λv1.v0 (λv2.λv3.v3) (λv4.λv5.v4 (λv2.λv3.v3) (λv6.λv7.v6 1_church (λv10.λv11.v11)))",
+    "context": "具体输入示例；结果由普通λ归约计算。",
+    "requires": [],
+    "standaloneCall": "pad (λc.λn.c 1_church (λc.λn.n)) 2_church"
+  },
+  "alignat": {
+    "source": "λa.λb.λp.λk.k (pad (digits a) (sub p (scale a))) (pad (digits b) (sub p (scale b))) p",
+    "call": "alignat (λk.k (λx.x) (λx.λy.y) (λc.λn.c (λf.λx.f (f x)) (λc.λn.c (λf.λx.f x) (λc.λn.n))) (λf.λx.f x) (λx.λy.y)) (λk.k (λx.x) (λx.λy.y) (λc.λn.c (λf.λx.f (f (f x))) (λc.λn.n)) (λf.λx.f (f x)) (λx.λy.y)) 2_church (λx.λz.λp.λk.k x z p)",
+    "result": "λv0.v0 (λv1.λv2.v1 (λv3.λv4.v4) (λv5.λv6.v5 2_church (λv9.λv10.v9 1_church (λv13.λv14.v14)))) (λv15.λv16.v15 3_church (λv19.λv20.v20)) 2_church",
+    "context": "具体输入示例；结果由普通λ归约计算。",
+    "requires": [],
+    "standaloneCall": "alignat (λk.k (λx.x) (λx.λy.y) (λc.λn.c 2_church (λc.λn.c 1_church (λc.λn.n))) 1_church (λx.λy.y)) (λk.k (λx.x) (λx.λy.y) (λc.λn.c 3_church (λc.λn.n)) 2_church (λx.λy.y)) 2_church (λx.λz.λp.λk.k x z p)"
+  },
+  "align": {
+    "source": "λa.λb.mul (alignat a b) (maxscale (scale a)) (scale b)",
+    "call": "align (λk.k (λx.x) (λx.λy.y) (λc.λn.c (λf.λx.f (f x)) (λc.λn.c (λf.λx.f x) (λc.λn.n))) (λf.λx.f x) (λx.λy.y)) (λk.k (λx.x) (λx.λy.y) (λc.λn.c (λf.λx.f (f (f x))) (λc.λn.n)) (λf.λx.f (f x)) (λx.λy.y)) (λx.λz.λp.λk.k x z p)",
+    "result": "λv0.v0 (λv1.λv2.v1 (λv3.λv4.v4) (λv5.λv6.v5 2_church (λv9.λv10.v9 1_church (λv13.λv14.v14)))) (λv15.λv16.v15 3_church (λv19.λv20.v20)) 2_church",
+    "context": "具体输入示例；结果由普通λ归约计算。",
+    "requires": [],
+    "standaloneCall": "align (λk.k (λx.x) (λx.λy.y) (λc.λn.c 2_church (λc.λn.c 1_church (λc.λn.n))) 1_church (λx.λy.y)) (λk.k (λx.x) (λx.λy.y) (λc.λn.c 3_church (λc.λn.n)) 2_church (λx.λy.y)) (λx.λz.λp.λk.k x z p)"
+  },
+  "cmp": {
+    "source": "y (λr.λa.λb.a (λh.λg.b (λz.λy.(λv.iszero v (lt h z (λf.λx.f x) (lt z h (λf.λx.f (f x)) false)) v) (r g y)) (λf.λx.f (f x))) (b (λz.λg.λf.λx.f x) false))",
+    "call": "cmp (λc.λn.c (λf.λx.f (f x)) (λc.λn.n)) (λc.λn.c (λf.λx.f (f (f x))) (λc.λn.n))",
+    "result": "1_church",
+    "context": "具体输入示例；结果由普通λ归约计算。",
+    "requires": [],
+    "standaloneCall": "cmp (λc.λn.c 2_church (λc.λn.n)) (λc.λn.c 3_church (λc.λn.n))"
+  },
+  "minus": {
+    "source": "y (λr.λa.λb.λc.a (λh.λg.(λv.lt h v (node (sub (add h (λf.λx.f (f (f (f (f (f (f (f (f (f x))))))))))) v) (r g (rest b) (λf.λx.f x))) (node (sub h v) (r g (rest b) false))) (add (head b) c)) false)",
+    "call": "minus (λc.λn.c (λf.λx.f (f (f x))) (λc.λn.n)) (λc.λn.c (λf.λx.f x) (λc.λn.n)) 0_church",
+    "result": "λv0.λv1.v0 2_church (λv4.λv5.v5)",
+    "context": "具体输入示例；结果由普通λ归约计算。",
+    "requires": [],
+    "standaloneCall": "minus (λc.λn.c 3_church (λc.λn.n)) (λc.λn.c 1_church (λc.λn.n)) (λf.λx.x)"
+  },
+  "divstep": {
+    "source": "y (λr.λa.λb.eq (cmp a b) (λf.λx.f x) (pair false a) (forcelist (trim (minus a b false)) (λn.r n b (λq.λf.pair (succ q) f))))",
+    "call": "divstep (λc.λn.c (λf.λx.f (f (f (f (f (f (f x))))))) (λc.λn.n)) (λc.λn.c (λf.λx.f (f x)) (λc.λn.n))",
+    "result": "λv0.v0 3_church (λv3.λv4.v3 1_church (λv7.λv8.v8))",
+    "context": "具体输入示例；结果由普通λ归约计算。",
+    "requires": [],
+    "standaloneCall": "divstep (λc.λn.c 7_church (λc.λn.n)) (λc.λn.c 2_church (λc.λn.n))"
+  },
+  "longdiv": {
+    "source": "y (λr.λx.λb.λq.λf.x (λh.λg.divstep (trim (node h f)) b (λy.λz.forcedigit y (λd.forcelist z (λa.r g b (node d q) a)))) (pair (trim q) f))",
+    "call": "longdiv (λc.λn.c (λf.λx.f x) (λc.λn.c (λf.λx.x) (λc.λn.n))) (λc.λn.c (λf.λx.f (f x)) (λc.λn.n)) (λc.λn.n) (λc.λn.n)",
+    "result": "λv0.v0 (λv1.λv2.v1 5_church (λv5.λv6.v6)) (λv7.λv8.v8)",
+    "context": "具体输入示例；结果由普通λ归约计算。",
+    "requires": [],
+    "standaloneCall": "longdiv (λc.λn.c 1_church (λc.λn.c (λf.λx.x) (λc.λn.n))) (λc.λn.c 2_church (λc.λn.n)) (λc.λn.n) (λc.λn.n)"
+  },
+  "rev": {
+    "source": "λa.y (λr.λx.λf.x (λh.λg.r g (node h f)) f) a false",
+    "call": "rev (λc.λn.c (λf.λx.f x) (λc.λn.c (λf.λx.f (f x)) (λc.λn.n)))",
+    "result": "λv0.λv1.v0 2_church (λv4.λv5.v4 1_church (λv8.λv9.v9))",
+    "context": "具体输入示例；结果由普通λ归约计算。",
+    "requires": [],
+    "standaloneCall": "rev (λc.λn.c 1_church (λc.λn.c 2_church (λc.λn.n)))"
+  },
+  "ddiv": {
+    "source": "λf.λa.λb.empty (digits b) diverror (align a b (λx.λz.λp.longdiv (rev (pad x f)) z false false (λq.λr.make (xor (sign a) (sign b)) q f (pick (pick (approx a) (approx b)) (not (empty r))))))",
+    "call": "ddiv 2_church (λk.k (λx.x) (λx.λy.y) (λc.λn.c (λf.λx.f x) (λc.λn.n)) (λf.λx.x) (λx.λy.y)) (λk.k (λx.x) (λx.λy.y) (λc.λn.c (λf.λx.f (f (f (f (f (f (f (f x)))))))) (λc.λn.n)) (λf.λx.x) (λx.λy.y))",
+    "result": "λv0.v0 (λv1.v1) (λv2.λv3.v3) (λv4.λv5.v4 2_church (λv8.λv9.v8 1_church (λv12.λv13.v13))) 2_church (λv16.λv17.v16)",
+    "context": "具体输入示例；结果由普通λ归约计算。",
+    "requires": [],
+    "standaloneCall": "ddiv 2_church (λk.k (λx.x) (λx.λy.y) (λc.λn.c 1_church (λc.λn.n)) (λf.λx.x) (λx.λy.y)) (λk.k (λx.x) (λx.λy.y) (λc.λn.c 8_church (λc.λn.n)) (λf.λx.x) (λx.λy.y))"
+  },
+  "workplaces": {
+    "source": "λr.add r (λf.λx.f (f (f (f (f (f x))))))",
+    "call": "workplaces 0_church",
+    "result": "6_church",
+    "context": "具体输入示例；结果由普通λ归约计算。",
+    "requires": [],
+    "standaloneCall": "workplaces (λf.λx.x)"
+  },
+  "work": {
+    "source": "λr.λa.λk.force a (λv.force (cut (workplaces r) v) k)",
+    "call": "work 0_church (λk.k (λx.x) (λx.λy.y) (λc.λn.n) (λf.λx.x) (λx.λy.y)) (λx.x)",
+    "result": "λv0.v0 (λv1.v1) (λv2.λv3.v3) (λv4.λv5.v5) (λv6.λv7.v7) (λv8.λv9.v9)",
+    "context": "具体输入示例；结果由普通λ归约计算。",
+    "requires": [],
+    "standaloneCall": "work (λf.λx.x) (λk.k (λx.x) (λx.λy.y) (λc.λn.n) (λf.λx.x) (λx.λy.y)) (λx.x)"
+  },
+  "plus": {
+    "source": "y (λr.λa.λb.λc.and (empty a) (empty b) (iszero c false (node c false)) ((λv.lt v (λf.λx.f (f (f (f (f (f (f (f (f (f x)))))))))) (node v (r (rest a) (rest b) false)) (node (sub v (λf.λx.f (f (f (f (f (f (f (f (f (f x))))))))))) (r (rest a) (rest b) (λf.λx.f x)))) (add (add (head a) (head b)) c)))",
+    "call": "plus (λc.λn.c (λf.λx.f (f x)) (λc.λn.n)) (λc.λn.c (λf.λx.f (f (f x))) (λc.λn.n)) 0_church",
+    "result": "λv0.λv1.v0 5_church (λv4.λv5.v5)",
+    "context": "具体输入示例；结果由普通λ归约计算。",
+    "requires": [],
+    "standaloneCall": "plus (λc.λn.c 2_church (λc.λn.n)) (λc.λn.c 3_church (λc.λn.n)) (λf.λx.x)"
+  },
+  "split": {
+    "source": "y (λr.λn.lt n (λf.λx.f (f (f (f (f (f (f (f (f (f x)))))))))) (pair false n) (r (sub n (λf.λx.f (f (f (f (f (f (f (f (f (f x))))))))))) (λq.λf.pair (succ q) f)))",
+    "call": "split 13_church",
+    "result": "λv0.v0 1_church 3_church",
+    "context": "具体输入示例；结果由普通λ归约计算。",
+    "requires": [],
+    "standaloneCall": "split 13_church"
+  },
+  "timesdigit": {
+    "source": "y (λr.λa.λb.λc.a (λh.λx.split (add (mul h b) c) (λq.λf.node f (r x b q))) (iszero c false (node c false)))",
+    "call": "timesdigit (λc.λn.c (λf.λx.f (f x)) (λc.λn.n)) 3_church 0_church",
+    "result": "λv0.λv1.v0 6_church (λv4.λv5.v5)",
+    "context": "具体输入示例；结果由普通λ归约计算。",
+    "requires": [],
+    "standaloneCall": "timesdigit (λc.λn.c 2_church (λc.λn.n)) 3_church (λf.λx.x)"
+  },
+  "times": {
+    "source": "y (λr.λa.λb.b (λh.λx.plus (timesdigit a h false) (node false (r a x)) false) false)",
+    "call": "times (λc.λn.c (λf.λx.f (f x)) (λc.λn.n)) (λc.λn.c (λf.λx.f (f (f x))) (λc.λn.n))",
+    "result": "λv0.λv1.v0 6_church (λv4.λv5.v5)",
+    "context": "具体输入示例；结果由普通λ归约计算。",
+    "requires": [],
+    "standaloneCall": "times (λc.λn.c 2_church (λc.λn.n)) (λc.λn.c 3_church (λc.λn.n))"
+  },
+  "dmul": {
+    "source": "λa.λb.make (xor (sign a) (sign b)) (times (digits a) (digits b)) (add (scale a) (scale b)) (pick (approx a) (approx b))",
+    "call": "dmul (λk.k (λx.x) (λx.λy.y) (λc.λn.c (λf.λx.f (f x)) (λc.λn.n)) (λf.λx.f x) (λx.λy.y)) (λk.k (λx.x) (λx.λy.y) (λc.λn.c (λf.λx.f (f (f x))) (λc.λn.n)) (λf.λx.f x) (λx.λy.y))",
+    "result": "λv0.v0 (λv1.v1) (λv2.λv3.v3) (λv4.λv5.v4 6_church (λv8.λv9.v9)) 2_church (λv12.λv13.v13)",
+    "context": "具体输入示例；结果由普通λ归约计算。",
+    "requires": [],
+    "standaloneCall": "dmul (λk.k (λx.x) (λx.λy.y) (λc.λn.c 2_church (λc.λn.n)) 1_church (λx.λy.y)) (λk.k (λx.x) (λx.λy.y) (λc.λn.c 3_church (λc.λn.n)) 1_church (λx.λy.y))"
+  },
+  "sumaligned": {
+    "source": "λg.λh.λe.λx.λz.λp.(λy.xor g h (eq (cmp x z) (λf.λa.f a) (y h (minus z x false)) (y g (minus x z false))) (y g (plus x z false))) (λs.λd.make s d p e)",
+    "call": "sumaligned false false false (λc.λn.c (λf.λx.f x) (λc.λn.n)) (λc.λn.c (λf.λx.f (f x)) (λc.λn.n)) 1_church",
+    "result": "λv0.v0 (λv1.v1) (λv2.λv3.v3) (λv4.λv5.v4 3_church (λv8.λv9.v9)) 1_church (λv12.λv13.v13)",
+    "context": "具体输入示例；结果由普通λ归约计算。",
+    "requires": [
+      "false"
+    ],
+    "standaloneCall": "sumaligned (λa.λb.b) (λa.λb.b) (λa.λb.b) (λc.λn.c 1_church (λc.λn.n)) (λc.λn.c 2_church (λc.λn.n)) 1_church"
+  },
+  "dadd": {
+    "source": "λa.λb.align a b (sumaligned (sign a) (sign b) (pick (approx a) (approx b)))",
+    "call": "dadd (λk.k (λx.x) (λx.λy.y) (λc.λn.c (λf.λx.f x) (λc.λn.n)) (λf.λx.f x) (λx.λy.y)) (λk.k (λx.x) (λx.λy.y) (λc.λn.c (λf.λx.f (f x)) (λc.λn.n)) (λf.λx.f x) (λx.λy.y))",
+    "result": "λv0.v0 (λv1.v1) (λv2.λv3.v3) (λv4.λv5.v4 3_church (λv8.λv9.v9)) 1_church (λv12.λv13.v13)",
+    "context": "具体输入示例；结果由普通λ归约计算。",
+    "requires": [],
+    "standaloneCall": "dadd (λk.k (λx.x) (λx.λy.y) (λc.λn.c 1_church (λc.λn.n)) 1_church (λx.λy.y)) (λk.k (λx.x) (λx.λy.y) (λc.λn.c 2_church (λc.λn.n)) 1_church (λx.λy.y))"
+  },
+  "less": {
+    "source": "λa.λb.align a b (λx.λz.λp.eq (cmp x z) (λf.λg.f g))",
+    "call": "less (λk.k (λx.x) (λx.λy.y) (λc.λn.c (λf.λx.f x) (λc.λn.n)) (λf.λx.x) (λx.λy.y)) (λk.k (λx.x) (λx.λy.y) (λc.λn.c (λf.λx.f (f x)) (λc.λn.n)) (λf.λx.x) (λx.λy.y))",
+    "result": "λv0.λv1.v0",
+    "context": "具体输入示例；结果由普通λ归约计算。",
+    "requires": [],
+    "standaloneCall": "less (λk.k (λx.x) (λx.λy.y) (λc.λn.c 1_church (λc.λn.n)) (λf.λx.x) (λx.λy.y)) (λk.k (λx.x) (λx.λy.y) (λc.λn.c 2_church (λc.λn.n)) (λf.λx.x) (λx.λy.y))"
+  },
+  "sqrt": {
+    "source": "λf.λa.sign a rooterror (empty (digits a) a (estimate f (y (λr.λc.force (ddiv (workplaces f) a c) (λg.work f (dmul half (dadd c g)) (λn.empty (digits n) n (less n c (r n) c)))) (less a one one a))))",
+    "call": "sqrt 0_church (λk.k (λx.x) (λx.λy.y) (λc.λn.n) (λf.λx.x) (λx.λy.y))",
+    "result": "λv0.v0 (λv1.v1) (λv2.λv3.v3) (λv4.λv5.v5) (λv6.λv7.v7) (λv8.λv9.v9)",
+    "context": "具体输入示例；结果由普通λ归约计算。",
+    "requires": [],
+    "standaloneCall": "sqrt (λf.λx.x) (λk.k (λx.x) (λx.λy.y) (λc.λn.n) (λf.λx.x) (λx.λy.y))"
+  },
+  "fromexternal": {
+    "source": "λa.a (λf.λs.f true true id (f true false id (λk.k f s) (λd.λp.λe.make s d p e)) (λp.make (not f) (rev (s node false)) p false))",
+    "call": "fromexternal 0.1_decimal",
+    "result": "λv0.v0 (λv1.v1) (λv2.λv3.v3) (λv4.λv5.v4 1_church (λv8.λv9.v9)) 1_church (λv12.λv13.v13)",
+    "context": "具体输入示例；结果由普通λ归约计算。",
+    "requires": [],
+    "standaloneCall": "fromexternal (λk.k (λx.λy.x) (λc.λn.c (λf.λx.x) (c 1_church n)) 1_church)"
+  },
+  "decimalsqrt": {
+    "source": "λr.λa.toexternal (sqrt r (fromexternal a))",
+    "call": "decimalsqrt 0_church 0_decimal",
+    "result": "λv0.v0 (λv1.λv2.v1) (λv3.λv4.v3 (λv5.λv6.v6) v4) (λv7.λv8.v8)",
+    "context": "具体输入示例；结果由普通λ归约计算。",
+    "requires": [],
+    "standaloneCall": "decimalsqrt (λf.λx.x) (λk.k (λx.λy.x) (λc.λn.c (λf.λx.x) n) (λf.λx.x))"
+  },
+  "abs": {
+    "source": "λa.make false (digits a) (scale a) (approx a)",
+    "call": "abs (λk.k (λx.x) (λx.λy.x) (λc.λn.c (λf.λx.f x) (λc.λn.n)) (λf.λx.x) (λx.λy.y))",
+    "result": "λv0.v0 (λv1.v1) (λv2.λv3.v3) (λv4.λv5.v4 1_church (λv8.λv9.v9)) (λv10.λv11.v11) (λv12.λv13.v13)",
+    "context": "具体输入示例；结果由普通λ归约计算。",
+    "requires": [],
+    "standaloneCall": "abs (λk.k (λx.x) (λx.λy.x) (λc.λn.c 1_church (λc.λn.n)) (λf.λx.x) (λx.λy.y))"
+  },
+  "withinangle": {
+    "source": "λo.λx.less (λk.k id false (λc.λn.c false (λg.λh.g false (λc.λn.c false (λg.λh.g (λf.λy.f y) false)))) false false) (abs x) angleerror (o x)",
+    "call": "withinangle (λx.x) (λk.k (λx.x) (λx.λy.y) (λc.λn.n) (λf.λx.x) (λx.λy.y))",
+    "result": "λv0.v0 (λv1.v1) (λv2.λv3.v3) (λv4.λv5.v5) (λv6.λv7.v7) (λv8.λv9.v9)",
+    "context": "具体输入示例；结果由普通λ归约计算。",
+    "requires": [],
+    "standaloneCall": "withinangle (λx.x) (λk.k (λx.x) (λx.λy.y) (λc.λn.n) (λf.λx.x) (λx.λy.y))"
+  },
+  "neg": {
+    "source": "λa.make (not (sign a)) (digits a) (scale a) (approx a)",
+    "call": "neg (λk.k (λx.x) (λx.λy.y) (λc.λn.c (λf.λx.f x) (λc.λn.n)) (λf.λx.x) (λx.λy.y))",
+    "result": "λv0.v0 (λv1.v1) (λv2.λv3.v2) (λv4.λv5.v4 1_church (λv8.λv9.v9)) (λv10.λv11.v11) (λv12.λv13.v13)",
+    "context": "具体输入示例；结果由普通λ归约计算。",
+    "requires": [],
+    "standaloneCall": "neg (λk.k (λx.x) (λx.λy.y) (λc.λn.c 1_church (λc.λn.n)) (λf.λx.x) (λx.λy.y))"
+  },
+  "digitnext": {
+    "source": "y (λr.λd.d (λh.λg.eq h (λf.λx.f (f (f (f (f (f (f (f (f x))))))))) (node false (r g)) (node (succ h) g)) (node (λf.λx.f x) false))",
+    "call": "digitnext (λc.λn.c (λf.λx.f (f (f (f (f (f (f (f (f x))))))))) (λc.λn.n))",
+    "result": "λv0.λv1.v0 (λv2.λv3.v3) (λv4.λv5.v4 1_church (λv8.λv9.v9))",
+    "context": "具体输入示例；结果由普通λ归约计算。",
+    "requires": [],
+    "standaloneCall": "digitnext (λc.λn.c 9_church (λc.λn.n))"
+  },
+  "fromnat": {
+    "source": "λn.make false (n digitnext false) false false",
+    "call": "fromnat 2_church",
+    "result": "λv0.v0 (λv1.v1) (λv2.λv3.v3) (λv4.λv5.v4 2_church (λv8.λv9.v9)) (λv10.λv11.v11) (λv12.λv13.v13)",
+    "context": "具体输入示例；结果由普通λ归约计算。",
+    "requires": [],
+    "standaloneCall": "fromnat 2_church"
+  },
+  "sinseries": {
+    "source": "λr.λx.work r (dmul x x) (λz.add r (λf.λg.f (f (f g))) (λs.s (λi.λt.λg.empty (digits t) s ((λk.work r (ddiv (workplaces r) (dmul t z) (fromnat (mul (mul (λf.λh.f (f h)) k) (succ (mul (λf.λh.f (f h)) k))))) (λn.(λv.work r (dadd g v) (λf.λe.e k v f)) (neg n))) (succ i)))) (λe.e false x x) (λi.λt.λf.f))",
+    "call": "sinseries 0_church (λk.k (λx.x) (λx.λy.y) (λc.λn.n) (λf.λx.x) (λx.λy.y))",
+    "result": "λv0.v0 (λv1.v1) (λv2.λv3.v3) (λv4.λv5.v5) (λv6.λv7.v7) (λv8.λv9.v9)",
+    "context": "具体输入示例；结果由普通λ归约计算。",
+    "requires": [],
+    "standaloneCall": "sinseries (λf.λx.x) (λk.k (λx.x) (λx.λy.y) (λc.λn.n) (λf.λx.x) (λx.λy.y))"
+  },
+  "dsub": {
+    "source": "λa.λb.dadd a (neg b)",
+    "call": "dsub (λk.k (λx.x) (λx.λy.y) (λc.λn.c (λf.λx.f x) (λc.λn.n)) (λf.λx.x) (λx.λy.y)) (λk.k (λx.x) (λx.λy.y) (λc.λn.c (λf.λx.f (f x)) (λc.λn.n)) (λf.λx.x) (λx.λy.y))",
+    "result": "λv0.v0 (λv1.v1) (λv2.λv3.v2) (λv4.λv5.v4 1_church (λv8.λv9.v9)) (λv10.λv11.v11) (λv12.λv13.v13)",
+    "context": "具体输入示例；结果由普通λ归约计算。",
+    "requires": [],
+    "standaloneCall": "dsub (λk.k (λx.x) (λx.λy.y) (λc.λn.c 1_church (λc.λn.n)) (λf.λx.x) (λx.λy.y)) (λk.k (λx.x) (λx.λy.y) (λc.λn.c 2_church (λc.λn.n)) (λf.λx.x) (λx.λy.y))"
+  },
+  "atansmall": {
+    "source": "λr.λx.work r (dmul x x) (λz.workplaces r (λs.s (λi.λp.λt.empty (digits p) s ((λk.work r (dmul p z) (λn.work r (ddiv (workplaces r) n (fromnat (succ (mul (λf.λg.f (f g)) k)))) (λf.work r (dsub t f) (λg.λe.e k (neg n) g)))) (succ i)))) (λe.e false x x) (λi.λp.λt.t))",
+    "call": "atansmall 0_church (λk.k (λx.x) (λx.λy.y) (λc.λn.n) (λf.λx.x) (λx.λy.y))",
+    "result": "λv0.v0 (λv1.v1) (λv2.λv3.v3) (λv4.λv5.v5) (λv6.λv7.v7) (λv8.λv9.v9)",
+    "context": "具体输入示例；结果由普通λ归约计算。",
+    "requires": [],
+    "standaloneCall": "atansmall (λf.λx.x) (λk.k (λx.x) (λx.λy.y) (λc.λn.n) (λf.λx.x) (λx.λy.y))"
+  },
+  "pi": {
+    "source": "λr.dsub (dmul (λk.k id false (λc.λn.c (λf.λx.f (f (f (f (f (f x)))))) (λg.λh.g (λf.λx.f x) false)) false false) (atansmall r (λk.k id false (λc.λn.c (λf.λx.f (f x)) false) (λf.λx.f x) false))) (dmul (λk.k id false (λc.λn.c (λf.λx.f (f (f (f x)))) false) false false) (atansmall r (ddiv (workplaces r) one (λk.k id false (λc.λn.c (λf.λx.f (f (f (f (f (f (f (f (f x))))))))) (λg.λh.g (λf.λx.f (f (f x))) (λc.λn.c (λf.λx.f (f x)) false))) false false))))",
+    "call": "pi 0_church",
+    "result": "λv0.v0 (λv1.v1) (λv2.λv3.v3) (λv4.λv5.v4 6_church (λv8.λv9.v8 1_church (λv12.λv13.v12 6_church (λv16.λv17.v16 1_church (λv20.λv21.v20 4_church (λv24.λv25.v24 1_church (λv28.λv29.v28 3_church (λv32.λv33.v33)))))))) 6_church (λv36.λv37.v36)",
+    "context": "具体输入示例；结果由普通λ归约计算。",
+    "requires": [],
+    "standaloneCall": "pi (λf.λx.x)"
+  },
+  "period": {
+    "source": "λr.dmul (pi r) (λk.k id false (λc.λn.c (λf.λx.f (f x)) false) false false)",
+    "call": "period 0_church",
+    "result": "λv0.v0 (λv1.v1) (λv2.λv3.v3) (λv4.λv5.v4 2_church (λv8.λv9.v8 3_church (λv12.λv13.v12 2_church (λv16.λv17.v16 3_church (λv20.λv21.v20 8_church (λv24.λv25.v24 2_church (λv28.λv29.v28 6_church (λv32.λv33.v33)))))))) 6_church (λv36.λv37.v36)",
+    "context": "具体输入示例；结果由普通λ归约计算。",
+    "requires": [],
+    "standaloneCall": "period (λf.λx.x)"
+  },
+  "halfpi": {
+    "source": "λr.ddiv (workplaces r) (pi r) (λk.k id false (λc.λn.c (λf.λx.f (f x)) false) false false)",
+    "call": "halfpi 0_church",
+    "result": "λv0.v0 (λv1.v1) (λv2.λv3.v3) (λv4.λv5.v4 8_church (λv8.λv9.v8 (λv10.λv11.v11) (λv12.λv13.v12 8_church (λv16.λv17.v16 (λv18.λv19.v19) (λv20.λv21.v20 7_church (λv24.λv25.v24 5_church (λv28.λv29.v28 1_church (λv32.λv33.v33)))))))) 6_church (λv36.λv37.v36)",
+    "context": "具体输入示例；结果由普通λ归约计算。",
+    "requires": [],
+    "standaloneCall": "halfpi (λf.λx.x)"
+  },
+  "quarterpi": {
+    "source": "λr.ddiv (workplaces r) (pi r) (λk.k id false (λc.λn.c (λf.λx.f (f (f (f x)))) false) false false)",
+    "call": "quarterpi 0_church",
+    "result": "λv0.v0 (λv1.v1) (λv2.λv3.v3) (λv4.λv5.v4 4_church (λv8.λv9.v8 (λv10.λv11.v11) (λv12.λv13.v12 4_church (λv16.λv17.v16 5_church (λv20.λv21.v20 8_church (λv24.λv25.v24 7_church (λv28.λv29.v29))))))) 6_church (λv32.λv33.v32)",
+    "context": "具体输入示例；结果由普通λ归约计算。",
+    "requires": [],
+    "standaloneCall": "quarterpi (λf.λx.x)"
+  },
+  "cosseries": {
+    "source": "λr.λx.work r (dmul x x) (λz.add r (λf.λg.f (f (f g))) (λs.s (λi.λt.λg.empty (digits t) s ((λk.work r (ddiv (workplaces r) (dmul t z) (fromnat (mul (pred (mul (λf.λh.f (f h)) k)) (mul (λf.λh.f (f h)) k)))) (λn.(λv.work r (dadd g v) (λf.λe.e k v f)) (neg n))) (succ i)))) (λe.e false one one) (λi.λt.λf.f))",
+    "call": "cosseries 0_church (λk.k (λx.x) (λx.λy.y) (λc.λn.n) (λf.λx.x) (λx.λy.y))",
+    "result": "λv0.v0 (λv1.v1) (λv2.λv3.v3) (λv4.λv5.v4 (λv6.λv7.v7) (λv8.λv9.v8 (λv10.λv11.v11) (λv12.λv13.v12 (λv14.λv15.v15) (λv16.λv17.v16 (λv18.λv19.v19) (λv20.λv21.v20 (λv22.λv23.v23) (λv24.λv25.v24 (λv26.λv27.v27) (λv28.λv29.v28 1_church (λv32.λv33.v33)))))))) 6_church (λv36.λv37.v37)",
+    "context": "具体输入示例；结果由普通λ归约计算。",
+    "requires": [],
+    "standaloneCall": "cosseries (λf.λx.x) (λk.k (λx.x) (λx.λy.y) (λc.λn.n) (λf.λx.x) (λx.λy.y))"
+  },
+  "smallsin": {
+    "source": "λr.λx.less (quarterpi r) x (cosseries r (dsub (halfpi r) x)) (sinseries r x)",
+    "call": "smallsin 0_church (λk.k (λx.x) (λx.λy.y) (λc.λn.n) (λf.λx.x) (λx.λy.y))",
+    "result": "λv0.v0 (λv1.v1) (λv2.λv3.v3) (λv4.λv5.v5) (λv6.λv7.v7) (λv8.λv9.v9)",
+    "context": "具体输入示例；结果由普通λ归约计算。",
+    "requires": [],
+    "standaloneCall": "smallsin (λf.λx.x) (λk.k (λx.x) (λx.λy.y) (λc.λn.n) (λf.λx.x) (λx.λy.y))"
+  },
+  "halfwave": {
+    "source": "λr.λx.less (halfpi r) x (smallsin r (dsub (pi r) x)) (smallsin r x)",
+    "call": "halfwave 0_church (λk.k (λx.x) (λx.λy.y) (λc.λn.n) (λf.λx.x) (λx.λy.y))",
+    "result": "λv0.v0 (λv1.v1) (λv2.λv3.v3) (λv4.λv5.v5) (λv6.λv7.v7) (λv8.λv9.v9)",
+    "context": "具体输入示例；结果由普通λ归约计算。",
+    "requires": [],
+    "standaloneCall": "halfwave (λf.λx.x) (λk.k (λx.x) (λx.λy.y) (λc.λn.n) (λf.λx.x) (λx.λy.y))"
+  },
+  "fullwave": {
+    "source": "λr.λx.less (pi r) x (neg (halfwave r (dsub x (pi r)))) (halfwave r x)",
+    "call": "fullwave 0_church (λk.k (λx.x) (λx.λy.y) (λc.λn.n) (λf.λx.x) (λx.λy.y))",
+    "result": "λv0.v0 (λv1.v1) (λv2.λv3.v3) (λv4.λv5.v5) (λv6.λv7.v7) (λv8.λv9.v9)",
+    "context": "具体输入示例；结果由普通λ归约计算。",
+    "requires": [],
+    "standaloneCall": "fullwave (λf.λx.x) (λk.k (λx.x) (λx.λy.y) (λc.λn.n) (λf.λx.x) (λx.λy.y))"
+  },
+  "sinangle": {
+    "source": "λr.λx.(λa.(λv.sign x (neg v) v) (less a (λk.k id false (λc.λn.c (λf.λg.f (f (f (f (f g))))) (λg.λh.g (λf.λy.f (f (f (f (f (f (f y))))))) false)) (λf.λg.f (f g)) false) (sinseries r a) (less a (period r) (fullwave r a) (force (ddiv false a (period r)) (λt.force (dmul t (period r)) (λc.fullwave r (dsub a c))))))) (abs x)",
+    "call": "sinangle 0_church (λk.k (λx.x) (λx.λy.y) (λc.λn.n) (λf.λx.x) (λx.λy.y))",
+    "result": "λv0.v0 (λv1.v1) (λv2.λv3.v3) (λv4.λv5.v5) (λv6.λv7.v7) (λv8.λv9.v9)",
+    "context": "具体输入示例；结果由普通λ归约计算。",
+    "requires": [],
+    "standaloneCall": "sinangle (λf.λx.x) (λk.k (λx.x) (λx.λy.y) (λc.λn.n) (λf.λx.x) (λx.λy.y))"
+  },
+  "sin": {
+    "source": "λr.withinangle (λx.estimate r (sinangle r x))",
+    "call": "sin 0_church (λk.k (λx.x) (λx.λy.y) (λc.λn.n) (λf.λx.x) (λx.λy.y))",
+    "result": "λv0.v0 (λv1.v1) (λv2.λv3.v3) (λv4.λv5.v5) (λv6.λv7.v7) (λv8.λv9.v8)",
+    "context": "具体输入示例；结果由普通λ归约计算。",
+    "requires": [],
+    "standaloneCall": "sin (λf.λx.x) (λk.k (λx.x) (λx.λy.y) (λc.λn.n) (λf.λx.x) (λx.λy.y))"
+  },
+  "decimalsin": {
+    "source": "λr.λa.toexternal (sin r (fromexternal a))",
+    "call": "decimalsin 0_church 0_decimal",
+    "result": "λv0.v0 (λv1.λv2.v1) (λv3.λv4.v3 (λv5.λv6.v6) v4) (λv7.λv8.v8)",
+    "context": "具体输入示例；结果由普通λ归约计算。",
+    "requires": [],
+    "standaloneCall": "decimalsin (λf.λx.x) (λk.k (λx.λy.x) (λc.λn.c (λf.λx.x) n) (λf.λx.x))"
+  },
+  "cosangle": {
+    "source": "λr.λx.less (abs x) (λk.k id false (λc.λn.c (λf.λg.f (f (f (f (f g))))) (λg.λh.g (λf.λy.f (f (f (f (f (f (f y))))))) false)) (λf.λg.f (f g)) false) (cosseries r x) (force (dadd x (halfpi r)) (sinangle r))",
+    "call": "cosangle 0_church (λk.k (λx.x) (λx.λy.y) (λc.λn.n) (λf.λx.x) (λx.λy.y))",
+    "result": "λv0.v0 (λv1.v1) (λv2.λv3.v3) (λv4.λv5.v4 (λv6.λv7.v7) (λv8.λv9.v8 (λv10.λv11.v11) (λv12.λv13.v12 (λv14.λv15.v15) (λv16.λv17.v16 (λv18.λv19.v19) (λv20.λv21.v20 (λv22.λv23.v23) (λv24.λv25.v24 (λv26.λv27.v27) (λv28.λv29.v28 1_church (λv32.λv33.v33)))))))) 6_church (λv36.λv37.v37)",
+    "context": "具体输入示例；结果由普通λ归约计算。",
+    "requires": [],
+    "standaloneCall": "cosangle (λf.λx.x) (λk.k (λx.x) (λx.λy.y) (λc.λn.n) (λf.λx.x) (λx.λy.y))"
+  },
+  "cos": {
+    "source": "λr.withinangle (λx.estimate r (cosangle r x))",
+    "call": "cos 0_church (λk.k (λx.x) (λx.λy.y) (λc.λn.n) (λf.λx.x) (λx.λy.y))",
+    "result": "λv0.v0 (λv1.v1) (λv2.λv3.v3) (λv4.λv5.v4 1_church (λv8.λv9.v9)) (λv10.λv11.v11) (λv12.λv13.v12)",
+    "context": "具体输入示例；结果由普通λ归约计算。",
+    "requires": [],
+    "standaloneCall": "cos (λf.λx.x) (λk.k (λx.x) (λx.λy.y) (λc.λn.n) (λf.λx.x) (λx.λy.y))"
+  },
+  "decimalcos": {
+    "source": "λr.λa.toexternal (cos r (fromexternal a))",
+    "call": "decimalcos 0_church 0_decimal",
+    "result": "λv0.v0 (λv1.λv2.v1) (λv3.λv4.v3 1_church v4) (λv7.λv8.v8)",
+    "context": "具体输入示例；结果由普通λ归约计算。",
+    "requires": [],
+    "standaloneCall": "decimalcos (λf.λx.x) (λk.k (λx.λy.x) (λc.λn.c (λf.λx.x) n) (λf.λx.x))"
+  },
+  "tan": {
+    "source": "λr.withinangle (λx.force (sinangle r x) (λs.force (cosangle r x) (λc.(λv.empty (digits v) diverror (estimate r (ddiv (workplaces r) s c))) (cut (workplaces r) c))))",
+    "call": "tan 0_church (λk.k (λx.x) (λx.λy.y) (λc.λn.n) (λf.λx.x) (λx.λy.y))",
+    "result": "λv0.v0 (λv1.v1) (λv2.λv3.v3) (λv4.λv5.v5) (λv6.λv7.v7) (λv8.λv9.v8)",
+    "context": "具体输入示例；结果由普通λ归约计算。",
+    "requires": [],
+    "standaloneCall": "tan (λf.λx.x) (λk.k (λx.x) (λx.λy.y) (λc.λn.n) (λf.λx.x) (λx.λy.y))"
+  },
+  "decimaltan": {
+    "source": "λr.λa.toexternal (tan r (fromexternal a))",
+    "call": "decimaltan 0_church 0_decimal",
+    "result": "λv0.v0 (λv1.λv2.v1) (λv3.λv4.v3 (λv5.λv6.v6) v4) (λv7.λv8.v8)",
+    "context": "具体输入示例；结果由普通λ归约计算。",
+    "requires": [],
+    "standaloneCall": "decimaltan (λf.λx.x) (λk.k (λx.λy.x) (λc.λn.c (λf.λx.x) n) (λf.λx.x))"
+  },
+  "withinrange": {
+    "source": "λo.λx.less one (abs x) rangeerror (o x)",
+    "call": "withinrange (λx.x) (λk.k (λx.x) (λx.λy.y) (λc.λn.n) (λf.λx.x) (λx.λy.y))",
+    "result": "λv0.v0 (λv1.v1) (λv2.λv3.v3) (λv4.λv5.v5) (λv6.λv7.v7) (λv8.λv9.v9)",
+    "context": "具体输入示例；结果由普通λ归约计算。",
+    "requires": [],
+    "standaloneCall": "withinrange (λx.x) (λk.k (λx.x) (λx.λy.y) (λc.λn.n) (λf.λx.x) (λx.λy.y))"
+  },
+  "sinhseries": {
+    "source": "λr.λx.work r (dmul x x) (λz.add r (λf.λg.f (f (f g))) (λs.s (λi.λt.λg.empty (digits t) s ((λk.work r (ddiv (workplaces r) (dmul t z) (fromnat (mul (mul (λf.λh.f (f h)) k) (succ (mul (λf.λh.f (f h)) k))))) (λn.(λv.work r (dadd g v) (λf.λe.e k v f)) n)) (succ i)))) (λe.e false x x) (λi.λt.λf.f))",
+    "call": "sinhseries 0_church (λk.k (λx.x) (λx.λy.y) (λc.λn.n) (λf.λx.x) (λx.λy.y))",
+    "result": "λv0.v0 (λv1.v1) (λv2.λv3.v3) (λv4.λv5.v5) (λv6.λv7.v7) (λv8.λv9.v9)",
+    "context": "具体输入示例；结果由普通λ归约计算。",
+    "requires": [],
+    "standaloneCall": "sinhseries (λf.λx.x) (λk.k (λx.x) (λx.λy.y) (λc.λn.n) (λf.λx.x) (λx.λy.y))"
+  },
+  "sinh": {
+    "source": "λr.withinrange (λx.estimate r (sinhseries r x))",
+    "call": "sinh 0_church (λk.k (λx.x) (λx.λy.y) (λc.λn.n) (λf.λx.x) (λx.λy.y))",
+    "result": "λv0.v0 (λv1.v1) (λv2.λv3.v3) (λv4.λv5.v5) (λv6.λv7.v7) (λv8.λv9.v8)",
+    "context": "具体输入示例；结果由普通λ归约计算。",
+    "requires": [],
+    "standaloneCall": "sinh (λf.λx.x) (λk.k (λx.x) (λx.λy.y) (λc.λn.n) (λf.λx.x) (λx.λy.y))"
+  },
+  "decimalsinh": {
+    "source": "λr.λa.toexternal (sinh r (fromexternal a))",
+    "call": "decimalsinh 0_church 0_decimal",
+    "result": "λv0.v0 (λv1.λv2.v1) (λv3.λv4.v3 (λv5.λv6.v6) v4) (λv7.λv8.v8)",
+    "context": "具体输入示例；结果由普通λ归约计算。",
+    "requires": [],
+    "standaloneCall": "decimalsinh (λf.λx.x) (λk.k (λx.λy.x) (λc.λn.c (λf.λx.x) n) (λf.λx.x))"
+  },
+  "coshseries": {
+    "source": "λr.λx.work r (dmul x x) (λz.add r (λf.λg.f (f (f g))) (λs.s (λi.λt.λg.empty (digits t) s ((λk.work r (ddiv (workplaces r) (dmul t z) (fromnat (mul (pred (mul (λf.λh.f (f h)) k)) (mul (λf.λh.f (f h)) k)))) (λn.(λv.work r (dadd g v) (λf.λe.e k v f)) n)) (succ i)))) (λe.e false one one) (λi.λt.λf.f))",
+    "call": "coshseries 0_church (λk.k (λx.x) (λx.λy.y) (λc.λn.n) (λf.λx.x) (λx.λy.y))",
+    "result": "λv0.v0 (λv1.v1) (λv2.λv3.v3) (λv4.λv5.v4 (λv6.λv7.v7) (λv8.λv9.v8 (λv10.λv11.v11) (λv12.λv13.v12 (λv14.λv15.v15) (λv16.λv17.v16 (λv18.λv19.v19) (λv20.λv21.v20 (λv22.λv23.v23) (λv24.λv25.v24 (λv26.λv27.v27) (λv28.λv29.v28 1_church (λv32.λv33.v33)))))))) 6_church (λv36.λv37.v37)",
+    "context": "具体输入示例；结果由普通λ归约计算。",
+    "requires": [],
+    "standaloneCall": "coshseries (λf.λx.x) (λk.k (λx.x) (λx.λy.y) (λc.λn.n) (λf.λx.x) (λx.λy.y))"
+  },
+  "cosh": {
+    "source": "λr.withinrange (λx.estimate r (coshseries r x))",
+    "call": "cosh 0_church (λk.k (λx.x) (λx.λy.y) (λc.λn.n) (λf.λx.x) (λx.λy.y))",
+    "result": "λv0.v0 (λv1.v1) (λv2.λv3.v3) (λv4.λv5.v4 1_church (λv8.λv9.v9)) (λv10.λv11.v11) (λv12.λv13.v12)",
+    "context": "具体输入示例；结果由普通λ归约计算。",
+    "requires": [],
+    "standaloneCall": "cosh (λf.λx.x) (λk.k (λx.x) (λx.λy.y) (λc.λn.n) (λf.λx.x) (λx.λy.y))"
+  },
+  "decimalcosh": {
+    "source": "λr.λa.toexternal (cosh r (fromexternal a))",
+    "call": "decimalcosh 0_church 0_decimal",
+    "result": "λv0.v0 (λv1.λv2.v1) (λv3.λv4.v3 1_church v4) (λv7.λv8.v8)",
+    "context": "具体输入示例；结果由普通λ归约计算。",
+    "requires": [],
+    "standaloneCall": "decimalcosh (λf.λx.x) (λk.k (λx.λy.x) (λc.λn.c (λf.λx.x) n) (λf.λx.x))"
+  },
+  "tanh": {
+    "source": "λr.withinrange (λx.force (sinhseries r x) (λs.force (coshseries r x) (λc.estimate r (ddiv (workplaces r) s c))))",
+    "call": "tanh 0_church (λk.k (λx.x) (λx.λy.y) (λc.λn.n) (λf.λx.x) (λx.λy.y))",
+    "result": "λv0.v0 (λv1.v1) (λv2.λv3.v3) (λv4.λv5.v5) (λv6.λv7.v7) (λv8.λv9.v8)",
+    "context": "具体输入示例；结果由普通λ归约计算。",
+    "requires": [],
+    "standaloneCall": "tanh (λf.λx.x) (λk.k (λx.x) (λx.λy.y) (λc.λn.n) (λf.λx.x) (λx.λy.y))"
+  },
+  "decimaltanh": {
+    "source": "λr.λa.toexternal (tanh r (fromexternal a))",
+    "call": "decimaltanh 0_church 0_decimal",
+    "result": "λv0.v0 (λv1.λv2.v1) (λv3.λv4.v3 (λv5.λv6.v6) v4) (λv7.λv8.v8)",
+    "context": "具体输入示例；结果由普通λ归约计算。",
+    "requires": [],
+    "standaloneCall": "decimaltanh (λf.λx.x) (λk.k (λx.λy.x) (λc.λn.c (λf.λx.x) n) (λf.λx.x))"
+  },
+  "omega": {
+    "source": "(λx.x x) (λx.x x)",
+    "call": "(λunused.3_church) omega",
+    "result": "3_church",
+    "context": "这个函数不使用传入的发散项，因此正规序直接返回3。",
+    "requires": [],
+    "standaloneCall": "(λunused.3_church) omega"
+  },
+  "diverror": {
+    "source": "λk.k (λa.λb.λc.a) 0",
+    "call": "diverror (λtag.λcode.λk.k tag code)",
+    "result": "λv0.v0 (λv1.λv2.λv3.v1) (λv4.λv5.v5)",
+    "context": "读取除零错误记录的全部字段：错误类别和代码0。",
+    "requires": [],
+    "standaloneCall": "diverror (λtag.λcode.λk.k tag code)"
+  },
+  "divresult": {
+    "source": "λp.p (λr.λq.λk.k true r q)",
+    "call": "divresult (λk.k 1_church 2_church)",
+    "result": "λv0.v0 (λv1.λv2.v1) 1_church 2_church",
+    "context": "把余数1、商2的序对封装为成功记录。",
+    "requires": [],
+    "standaloneCall": "divresult (λk.k 1_church 2_church)"
+  },
+  "ineg": {
+    "source": "λa.a (λs.λm.imake (not s) m)",
+    "call": "ineg 3_int",
+    "result": "λv0.v0 (λv1.λv2.v2) 3_church",
+    "context": "将整数3取相反数，得到−3。",
+    "requires": [],
+    "standaloneCall": "ineg (λk.k (λx.λy.x) 3_church)"
+  },
+  "iabs": {
+    "source": "λa.a (λs.λm.imake true m)",
+    "call": "iabs -3_int",
+    "result": "λv0.v0 (λv1.λv2.v1) 3_church",
+    "context": "取−3的绝对值，得到3。",
+    "requires": [],
+    "standaloneCall": "iabs (λk.k (λx.λy.y) 3_church)"
+  },
+  "natfac": {
+    "source": "λn.n (λp.p (λi.λa.pair (succ i) (mul (succ i) a))) (pair 0 1) false",
+    "call": "natfac 3_church",
+    "result": "6_church",
+    "context": "迭代三次，计算3! = 6。",
+    "requires": [],
+    "standaloneCall": "natfac 3_church"
+  },
+  "ifac": {
+    "source": "λa.a (λs.λm.s (imake true (natfac m)) (numerror 1))",
+    "call": "ifac 3_int",
+    "result": "λv0.v0 (λv1.λv2.v1) 6_church",
+    "context": "非负整数3的阶乘，得到整数6。",
+    "requires": [],
+    "standaloneCall": "ifac (λk.k (λx.λy.x) 3_church)"
+  },
+  "digitsnat": {
+    "source": "λd.d (λh.λr.λa.r (add (mul a 10) h)) id 0",
+    "call": "digitsnat [1_church,2_church]",
+    "result": "12_church",
+    "context": "按书写顺序读取数位1、2，得到丘奇数12。",
+    "requires": [],
+    "standaloneCall": "digitsnat (λc.λn.c 1_church (c 2_church n))"
+  },
+  "empty": {
+    "source": "λn.n (λh.λt.false) true",
+    "call": "empty [2_church]",
+    "result": "λv0.λv1.v1",
+    "context": "非空列表返回假。",
+    "requires": [],
+    "standaloneCall": "empty (λc.λn.c 2_church n)"
+  },
+  "length": {
+    "source": "λd.d (λh.λn.succ n) false",
+    "call": "length [2_church,4_church,6_church]",
+    "result": "3_church",
+    "context": "三个元素的列表长度为3。",
+    "requires": [],
+    "standaloneCall": "length (λc.λn.c 2_church (c 4_church (c 6_church n)))"
+  },
+  "last": {
+    "source": "λl.l (λh.λr.λd.r h) id 0",
+    "call": "last [2_church,4_church,6_church]",
+    "result": "6_church",
+    "context": "读取末项6。",
+    "requires": [],
+    "standaloneCall": "last (λc.λn.c 2_church (c 4_church (c 6_church n)))"
+  },
+  "init": {
+    "source": "λl.l (λh.λp.p (λs.λr.pair true (s (cons h r) r))) (pair false false) false",
+    "call": "init [2_church,4_church,6_church]",
+    "result": "λv0.λv1.v0 2_church (v0 4_church v1)",
+    "context": "删除末项6，保留[2,4]。",
+    "requires": [],
+    "standaloneCall": "init (λc.λn.c 2_church (c 4_church (c 6_church n)))"
+  },
+  "tail": {
+    "source": "λl.l tailstep (pair false false) false",
+    "call": "tail [2_church,4_church,6_church]",
+    "result": "λv0.λv1.v0 4_church (v0 6_church v1)",
+    "context": "删除首项2，保留[4,6]。",
+    "requires": [],
+    "standaloneCall": "tail (λc.λn.c 2_church (c 4_church (c 6_church n)))"
+  },
+  "reverse": {
+    "source": "λl.l (λh.λr.λa.r (cons h a)) id false",
+    "call": "reverse [2_church,4_church]",
+    "result": "λv0.λv1.v0 4_church (v0 2_church v1)",
+    "context": "反转两项列表，得到[4,2]。",
+    "requires": [],
+    "standaloneCall": "reverse (λc.λn.c 2_church (c 4_church n))"
+  },
+  "bits": {
+    "source": "λn.n (λr.λo.λb.r (λt.o (cons b t))) (λo.o false) id",
+    "call": "bits 3_church 1_bool 0_bool 1_bool",
+    "result": "λv0.λv1.v0 (λv2.λv3.v2) (v0 (λv4.λv5.v5) (v0 (λv6.λv7.v6) v1))",
+    "context": "先给项数3，再给三个布尔输入，组成[真,假,真]。",
+    "requires": [],
+    "standaloneCall": "bits 3_church (λx.λy.x) (λx.λy.y) (λx.λy.x)"
+  },
+  "allbits": {
+    "source": "λn.n (λr.λa.λb.r (and a b)) (λa.a) true",
+    "call": "allbits 3_church 1_bool 0_bool 1_bool",
+    "result": "λv0.λv1.v1",
+    "context": "三个输入中有假，因此结果为假。",
+    "requires": [],
+    "standaloneCall": "allbits 3_church (λx.λy.x) (λx.λy.y) (λx.λy.x)"
+  },
+  "anybits": {
+    "source": "λn.n (λr.λa.λb.r (pick a b)) (λa.a) false",
+    "call": "anybits 3_church 0_bool 1_bool 0_bool",
+    "result": "λv0.λv1.v0",
+    "context": "三个输入中有真，因此结果为真。",
+    "requires": [],
+    "standaloneCall": "anybits 3_church (λx.λy.y) (λx.λy.x) (λx.λy.y)"
+  },
+  "parity": {
+    "source": "λn.n (λr.λa.λb.r (xor a b)) (λa.a) false",
+    "call": "parity 3_church 1_bool 0_bool 1_bool",
+    "result": "λv0.λv1.v1",
+    "context": "两个真输入，奇偶校验为假。",
+    "requires": [],
+    "standaloneCall": "parity 3_church (λx.λy.x) (λx.λy.y) (λx.λy.x)"
+  },
+  "toscott": {
+    "source": "λl.l node false",
+    "call": "toscott [2_church,3_church]",
+    "result": "λv0.λv1.v0 2_church (λv4.λv5.v4 3_church (λv8.λv9.v9))",
+    "context": "将两项丘奇列表改成可逐项拆解的Scott列表。",
+    "requires": [],
+    "standaloneCall": "toscott (λc.λn.c 2_church (c 3_church n))"
+  },
+  "frombits": {
+    "source": "λl.l (λh.λr.λa.r (h succ id (a succ (a succ 0)))) id 0",
+    "call": "frombits [1_bool,0_bool,1_bool]",
+    "result": "5_church",
+    "context": "高位在前的二进制101转为丘奇数5。",
+    "requires": [],
+    "standaloneCall": "frombits (λc.λn.c (λx.λy.x) (c (λx.λy.y) (c (λx.λy.x) n)))"
+  },
+  "bnfrombinary": {
+    "source": "λl.l (λh.λr.λa.r (bnmake h a)) id false",
+    "call": "bnfrombinary 3_binary",
+    "result": "λv0.λv1.v0 (λv2.λv3.v2) (λv4.λv5.v4 (λv6.λv7.v6) (λv8.λv9.v9))",
+    "context": "二进制布尔列表11转为内部低位在前的Scott列表。",
+    "requires": [],
+    "standaloneCall": "bnfrombinary (λc.λn.c (λa.λb.a) (c (λa.λb.a) n))"
+  },
+  "bnfromdigits": {
+    "source": "λl.l (λh.λr.λa.r (bnadd (bnmul a bn10) (h false bn1 bn2 bn3 bn4 bn5 bn6 bn7 bn8 bn9))) id false",
+    "call": "bnfromdigits 3_digits",
+    "result": "λv0.λv1.v0 (λv2.λv3.v2) (λv4.λv5.v4 (λv6.λv7.v6) (λv8.λv9.v9))",
+    "context": "十选一数位3直接转为内部二进制11。",
+    "requires": [],
+    "standaloneCall": "bnfromdigits (λc.λn.c (λx0.λx1.λx2.λx3.λx4.λx5.λx6.λx7.λx8.λx9.x3) n)"
+  },
+  "bnfromchurch": {
+    "source": "λn.n incbits false",
+    "call": "bnfromchurch 3_church",
+    "result": "λv0.λv1.v0 (λv2.λv3.v2) (λv4.λv5.v4 (λv6.λv7.v6) (λv8.λv9.v9))",
+    "context": "丘奇数3转为内部二进制11。",
+    "requires": [],
+    "standaloneCall": "bnfromchurch 3_church"
+  },
+  "fac": {
+    "source": "λn.n facstep (pair 0 1) false",
+    "call": "fac 4_church",
+    "result": "24_church",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "fac 4_church"
+  },
+  "head": {
+    "source": "λd.d true false",
+    "call": "head [2_church,4_church]",
+    "result": "2_church",
+    "context": "读取列表首项2。",
+    "requires": [],
+    "standaloneCall": "head (λc.λn.c 2_church (c 4_church n))"
+  },
+  "digitsany": {
+    "source": "λd.d (λf.λr.iszero f r true) false",
+    "call": "digitsany [0_church,2_church]",
+    "result": "λv0.λv1.v0",
+    "context": "数位表中有非零数位2，因此返回真。",
+    "requires": [],
+    "standaloneCall": "digitsany (λc.λn.c (λf.λx.x) (c 2_church n))"
+  },
+  "incrementrev": {
+    "source": "λd.d (λh.λr.λc.iszero c (cons h (r 0)) (leq h 8 (cons (succ h) (r 0)) (cons 0 (r 1)))) (λc.iszero c false (cons 1 false)) 1",
+    "call": "incrementrev [9_church,1_church]",
+    "result": "λv0.λv1.v0 (λv2.λv3.v3) (v0 2_church v1)",
+    "context": "低位在前的[9,1]表示19；加一得到[0,2]，表示20。",
+    "requires": [],
+    "standaloneCall": "incrementrev (λc.λn.c 9_church (c 1_church n))"
+  },
+  "decimaltoint": {
+    "source": "λa.a (λs.λd.λp.dtrimparts 0 d p (λr.λf.imake s (digitsnat (reverse r))))",
+    "call": "decimaltoint -1.25_decimal",
+    "result": "λv0.v0 (λv1.λv2.v2) 1_church",
+    "context": "截去小数部分，−1.25转为整数−1。",
+    "requires": [],
+    "standaloneCall": "decimaltoint (λk.k (λx.λy.y) (λc.λn.c 1_church (c 2_church (c 5_church n))) 2_church)"
+  },
+  "collatznext": {
+    "source": "λn.n (λh.λt.h (incbits (bnadd n (bnmake false n))) t) false",
+    "call": "collatznext (λc.λn.c 1_bool (λc.λn.n))",
+    "result": "λv0.λv1.v0 (λv2.λv3.v3) (λv4.λv5.v4 (λv6.λv7.v7) (λv8.λv9.v8 (λv10.λv11.v10) (λv12.λv13.v13)))",
+    "context": "内部二进制1为奇数，下一项是3×1+1=4。",
+    "requires": [],
+    "standaloneCall": "collatznext (λc.λn.c (λx.λy.x) (λc.λn.n))"
+  },
+  "bnfromchurchdigits": {
+    "source": "λl.l (λh.λr.λa.r (bnadd (bnmul a bn10) (bnfromchurch h))) id false",
+    "call": "bnfromchurchdigits [3_church]",
+    "result": "λv0.λv1.v0 (λv2.λv3.v2) (λv4.λv5.v4 (λv6.λv7.v6) (λv8.λv9.v9))",
+    "context": "小丘奇数位列表[3]转为内部二进制11。",
+    "requires": [],
+    "standaloneCall": "bnfromchurchdigits (λc.λn.c 3_church n)"
+  },
+  "a000217": {
+    "source": "λn.n (λp.pair (succ (fst p)) (add (succ (fst p)) (snd p))) (pair 0 0) false",
+    "call": "a000217 3_church",
+    "result": "6_church",
+    "context": "前三个正整数相加：1+2+3=6。",
+    "requires": [],
+    "standaloneCall": "a000217 3_church"
+  },
+  "a000142": {
+    "source": "λn.n (λp.pair (succ (fst p)) (mul (succ (fst p)) (snd p))) (pair 0 1) false",
+    "call": "a000142 3_church",
+    "result": "6_church",
+    "context": "第三项为3! = 6。",
+    "requires": [],
+    "standaloneCall": "a000142 3_church"
+  },
+  "a000045": {
+    "source": "λn.n (λp.pair (snd p) (add (fst p) (snd p))) (pair 0 1) true",
+    "call": "a000045 4_church",
+    "result": "3_church",
+    "context": "从F₀=0、F₁=1开始，F₄=3。",
+    "requires": [],
+    "standaloneCall": "a000045 4_church"
+  },
+  "sum": {
+    "source": "λn.n (λp.(λi.pair i (add (p false) (pow i 1))) (succ (p true))) (pair 0 0) false",
+    "call": "sum 3_church",
+    "result": "6_church",
+    "context": "计算1+2+3=6。",
+    "requires": [],
+    "standaloneCall": "sum 3_church"
+  },
+  "sum2": {
+    "source": "λn.n (λp.(λi.pair i (add (p false) (pow i 2))) (succ (p true))) (pair 0 0) false",
+    "call": "sum2 2_church",
+    "result": "5_church",
+    "context": "计算1²+2²=5。",
+    "requires": [],
+    "standaloneCall": "sum2 2_church"
+  },
+  "sum3": {
+    "source": "λn.n (λp.(λi.pair i (add (p false) (pow i 3))) (succ (p true))) (pair 0 0) false",
+    "call": "sum3 2_church",
+    "result": "9_church",
+    "context": "计算1³+2³=9。",
+    "requires": [],
+    "standaloneCall": "sum3 2_church"
+  },
+  "diff": {
+    "source": "λp.p (λa.λs.(λi.λr.pair (succ i) (iszero i r (cons (rmul a i) r))) (s true) (s false)) (pair false false) false",
+    "call": "diff [(λk.k 2_church 1_church),(λk.k 3_church 1_church)]",
+    "result": "λv0.λv1.v0 (λv2.v2 2_church 1_church) v1",
+    "context": "系数按高次到常数排列：[2/1,3/1]表示2x+3，求导得到[2/1]。",
+    "requires": [],
+    "standaloneCall": "diff (λc.λn.c (λk.k 2_church 1_church) (c (λk.k 3_church 1_church) n))"
+  },
+  "integ": {
+    "source": "λp.p (λa.λs.(λi.λr.pair (succ i) (cons (rdiv a (succ i)) r)) (s true) (s false)) (pair false (cons (pair false (λf.λx.f x)) false)) false",
+    "call": "integ [(λk.k 2_church 1_church)]",
+    "result": "λv0.λv1.v0 (λv2.v2 2_church 1_church) (v0 (λv7.v7 (λv8.λv9.v9) 1_church) v1)",
+    "context": "常数2积分得到2x，积分常数取0，系数表为[2/1,0/1]。",
+    "requires": [],
+    "standaloneCall": "integ (λc.λn.c (λk.k 2_church 1_church) n)"
+  },
+  "decimalabs": {
+    "source": "λa.a (λs.λd.λp.λk.k (λu.λv.u) d p)",
+    "call": "decimalabs -1.25_decimal",
+    "result": "λv0.v0 (λv1.λv2.v1) (λv3.λv4.v3 1_church (v3 2_church (v3 5_church v4))) 2_church",
+    "context": "取列表小数−1.25的绝对值，数位和位数保持不变。",
+    "requires": [],
+    "standaloneCall": "decimalabs (λk.k (λx.λy.y) (λc.λn.c 1_church (c 2_church (c 5_church n))) 2_church)"
+  },
+  "sign": {
+    "source": "λv.v (λt.λs.λd.λp.λe.s)",
+    "call": "sign (λk.k (λx.x) 0_bool (λc.λn.c 5_church (λc.λn.c 2_church (λc.λn.c 1_church (λc.λn.n)))) 2_church 0_bool)",
+    "result": "λv0.λv1.v1",
+    "context": "内部正数1.25的符号字段为假（内部真表示负）。",
+    "requires": [],
+    "standaloneCall": "sign (λk.k (λx.x) (λx.λy.y) (λc.λn.c 5_church (λc.λn.c 2_church (λc.λn.c 1_church (λc.λn.n)))) 2_church (λx.λy.y))"
+  },
+  "rooterror": {
+    "source": "λk.k (λa.λb.λc.a) (λf.λx.f x)",
+    "call": "rooterror (λtag.λcode.λk.k tag code)",
+    "result": "λv0.v0 (λv1.λv2.λv3.v1) 1_church",
+    "context": "读取平方根定义域错误记录的全部字段，代码1。",
+    "requires": [],
+    "standaloneCall": "rooterror (λtag.λcode.λk.k tag code)"
+  },
+  "digits": {
+    "source": "λv.v (λt.λs.λd.λp.λe.d)",
+    "call": "digits (λk.k (λx.x) 0_bool (λc.λn.c 5_church (λc.λn.c 2_church (λc.λn.c 1_church (λc.λn.n)))) 2_church 0_bool)",
+    "result": "λv0.λv1.v0 5_church (λv4.λv5.v4 2_church (λv8.λv9.v8 1_church (λv12.λv13.v13)))",
+    "context": "读取内部1.25的低位在前数位[5,2,1]。",
+    "requires": [],
+    "standaloneCall": "digits (λk.k (λx.x) (λx.λy.y) (λc.λn.c 5_church (λc.λn.c 2_church (λc.λn.c 1_church (λc.λn.n)))) 2_church (λx.λy.y))"
+  },
+  "rest": {
+    "source": "λa.a false false",
+    "call": "rest (λc.λn.c 2_church (λc.λn.c 3_church (λc.λn.n)))",
+    "result": "λv0.λv1.v0 3_church (λv4.λv5.v5)",
+    "context": "Scott数位表[2,3]去掉首项，得到[3]。",
+    "requires": [],
+    "standaloneCall": "rest (λc.λn.c 2_church (λc.λn.c 3_church (λc.λn.n)))"
+  },
+  "scale": {
+    "source": "λv.v (λt.λs.λd.λp.λe.p)",
+    "call": "scale (λk.k (λx.x) 0_bool (λc.λn.c 5_church (λc.λn.c 2_church (λc.λn.c 1_church (λc.λn.n)))) 2_church 0_bool)",
+    "result": "2_church",
+    "context": "读取内部1.25的小数位数2。",
+    "requires": [],
+    "standaloneCall": "scale (λk.k (λx.x) (λx.λy.y) (λc.λn.c 5_church (λc.λn.c 2_church (λc.λn.c 1_church (λc.λn.n)))) 2_church (λx.λy.y))"
+  },
+  "approx": {
+    "source": "λv.v (λt.λs.λd.λp.λe.e)",
+    "call": "approx (λk.k (λx.x) 0_bool (λc.λn.c 5_church (λc.λn.c 2_church (λc.λn.c 1_church (λc.λn.n)))) 2_church 0_bool)",
+    "result": "λv0.λv1.v1",
+    "context": "读取精确内部1.25的近似标记，结果为假。",
+    "requires": [],
+    "standaloneCall": "approx (λk.k (λx.x) (λx.λy.y) (λc.λn.c 5_church (λc.λn.c 2_church (λc.λn.c 1_church (λc.λn.n)))) 2_church (λx.λy.y))"
+  },
+  "half": {
+    "source": "λk.k id false (λc.λn.c (λf.λx.f (f (f (f (f x))))) false) (λf.λx.f x) false",
+    "call": "half",
+    "result": "λv0.v0 (λv1.v1) (λv2.λv3.v3) (λv4.λv5.v4 5_church (λv8.λv9.v9)) 1_church (λv12.λv13.v13)",
+    "context": "常数二分之一：内部低位在前数位[5]、小数位数1；展示整个值。",
+    "requires": [],
+    "standaloneCall": "half"
+  },
+  "one": {
+    "source": "λk.k id false (λc.λn.c (λf.λx.f x) false) false false",
+    "call": "one",
+    "result": "λv0.v0 (λv1.v1) (λv2.λv3.v3) (λv4.λv5.v4 1_church (λv8.λv9.v9)) (λv10.λv11.v11) (λv12.λv13.v13)",
+    "context": "常数一：内部低位在前数位[1]、小数位数0；展示整个值。",
+    "requires": [],
+    "standaloneCall": "one"
+  },
+  "angleerror": {
+    "source": "λk.k (λa.λb.λc.a) (λf.λx.f (f (f x)))",
+    "call": "angleerror (λtag.λcode.λk.k tag code)",
+    "result": "λv0.v0 (λv1.λv2.λv3.v1) 3_church",
+    "context": "读取角度范围错误记录的全部字段，代码3。",
+    "requires": [],
+    "standaloneCall": "angleerror (λtag.λcode.λk.k tag code)"
+  },
+  "rangeerror": {
+    "source": "λk.k (λa.λb.λc.a) (λf.λx.f (f x))",
+    "call": "rangeerror (λtag.λcode.λk.k tag code)",
+    "result": "λv0.v0 (λv1.λv2.λv3.v1) 2_church",
+    "context": "读取双曲函数范围错误记录的全部字段，代码1。",
+    "requires": [],
+    "standaloneCall": "rangeerror (λtag.λcode.λk.k tag code)"
+  },
+  "false": {
+    "source": "λa.λb.b",
+    "call": "false 2_church 3_church",
+    "result": "3_church",
+    "context": "具体输入示例。",
+    "requires": [],
+    "standaloneCall": "false 2_church 3_church",
+    "listExample": {
+      "source": "λa.λb.b",
+      "call": "false (λh.λr.h) 0_church",
+      "result": "λv0.λv1.v1",
+      "context": "空列表返回给定的空表初值0。",
+      "requires": [],
+      "standaloneCall": "false (λh.λr.h) (λf.λx.x)"
+    }
+  },
+  "add": {
+    "source": "λm.λn.λf.λx.m f (n f x)",
+    "call": "add 2_church 3_church",
+    "result": "5_church",
+    "context": "具体输入示例。",
+    "requires": [],
+    "standaloneCall": "add 2_church 3_church",
+    "listExample": {
+      "source": "λm.λn.λf.λx.m f (n f x)",
+      "call": "add [1_church,2_church] [3_church]",
+      "result": "λv0.λv1.v0 1_church (v0 2_church (v0 3_church v1))",
+      "context": "将两张具体列表拼接为[1,2,3]。",
+      "requires": [],
+      "standaloneCall": "add (λc.λn.c 1_church (c 2_church n)) (λc.λn.c 3_church n)"
+    }
+  },
+  "pairstep": {
+    "source": "λp.pair (snd p) (add (fst p) (snd p))",
+    "call": "pairstep (λk.k 1_church 2_church)",
+    "result": "λv0.v0 2_church 3_church",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "pairstep (λk.k 1_church 2_church)"
+  },
+  "pow": {
+    "source": "λb.λe.λf.λx.e b f x",
+    "call": "pow 2_church 2_church",
+    "result": "4_church",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "pow 2_church 2_church"
+  },
+  "pairdiv": {
+    "source": "λm.λn.iszero n diverror (divresult (divstate m n))",
+    "call": "pairdiv 2_church 2_church",
+    "result": "λv0.v0 (λv1.λv2.v1) (λv3.λv4.v4) 1_church",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "pairdiv 2_church 2_church"
+  },
+  "quot": {
+    "source": "λn.λd.iszero d (λk.k (λa.λb.λc.a) 0) (search (mul d) n 0)",
+    "call": "quot 3_church 2_church",
+    "result": "1_church",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "quot 3_church 2_church"
+  },
+  "iadd": {
+    "source": "λa.λb.a (λs.λm.b (λt.λn.samesign s t (imake s (add m n)) (leq n m (imake s (sub m n)) (imake t (sub n m)))))",
+    "call": "iadd -2_int 3_int",
+    "result": "λv0.v0 (λv1.λv2.v1) 1_church",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "iadd (λk.k (λx.λy.y) 2_church) (λk.k (λx.λy.x) 3_church)"
+  },
+  "isub": {
+    "source": "λa.λb.iadd a (ineg b)",
+    "call": "isub -2_int 3_int",
+    "result": "λv0.v0 (λv1.λv2.v2) 5_church",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "isub (λk.k (λx.λy.y) 2_church) (λk.k (λx.λy.x) 3_church)"
+  },
+  "imul": {
+    "source": "λa.λb.a (λs.λm.b (λt.λn.imake (samesign s t) (mul m n)))",
+    "call": "imul -2_int 3_int",
+    "result": "λv0.v0 (λv1.λv2.v2) 6_church",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "imul (λk.k (λx.λy.y) 2_church) (λk.k (λx.λy.x) 3_church)"
+  },
+  "idiv": {
+    "source": "λa.λb.a (λs.λm.b (λt.λn.iszero n (numerror 0) (imake (samesign s t) (natquot m n))))",
+    "call": "idiv -2_int 3_int",
+    "result": "λv0.v0 (λv1.λv2.v1) (λv3.λv4.v4)",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "idiv (λk.k (λx.λy.y) 2_church) (λk.k (λx.λy.x) 3_church)"
+  },
+  "imod": {
+    "source": "λa.λb.a (λs.λm.b (λt.λn.iszero n (numerror 0) (imake s (natmod m n))))",
+    "call": "imod -2_int 3_int",
+    "result": "λv0.v0 (λv1.λv2.v2) 2_church",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "imod (λk.k (λx.λy.y) 2_church) (λk.k (λx.λy.x) 3_church)"
+  },
+  "ieq": {
+    "source": "λa.λb.ile a b (ile b a) false",
+    "call": "ieq -2_int 3_int",
+    "result": "λv0.λv1.v1",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "ieq (λk.k (λx.λy.y) 2_church) (λk.k (λx.λy.x) 3_church)"
+  },
+  "ile": {
+    "source": "λa.λb.a (λs.λm.b (λt.λn.samesign s t (s (leq m n) (leq n m)) (not s)))",
+    "call": "ile -2_int 3_int",
+    "result": "λv0.λv1.v0",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "ile (λk.k (λx.λy.y) 2_church) (λk.k (λx.λy.x) 3_church)"
+  },
+  "imin": {
+    "source": "λa.λb.ile a b a b",
+    "call": "imin -2_int 3_int",
+    "result": "λv0.v0 (λv1.λv2.v2) 2_church",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "imin (λk.k (λx.λy.y) 2_church) (λk.k (λx.λy.x) 3_church)"
+  },
+  "imax": {
+    "source": "λa.λb.ile a b b a",
+    "call": "imax -2_int 3_int",
+    "result": "λv0.v0 (λv1.λv2.v1) 3_church",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "imax (λk.k (λx.λy.y) 2_church) (λk.k (λx.λy.x) 3_church)"
+  },
+  "iinc": {
+    "source": "λa.iadd a (imake true 1)",
+    "call": "iinc -2_int",
+    "result": "λv0.v0 (λv1.λv2.v2) 1_church",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "iinc (λk.k (λx.λy.y) 2_church)"
+  },
+  "idec": {
+    "source": "λa.isub a (imake true 1)",
+    "call": "idec -2_int",
+    "result": "λv0.v0 (λv1.λv2.v2) 3_church",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "idec (λk.k (λx.λy.y) 2_church)"
+  },
+  "ipow": {
+    "source": "λa.λn.a (λs.λm.imake (s true (iszero (natmod n 2))) (natpow m n))",
+    "call": "ipow -2_int 2_church",
+    "result": "λv0.v0 (λv1.λv2.v1) 4_church",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "ipow (λk.k (λx.λy.y) 2_church) 2_church"
+  },
+  "igcd": {
+    "source": "λa.λb.a (λs.λm.b (λt.λn.imake true (natgcd m n)))",
+    "call": "igcd -2_int 3_int",
+    "result": "λv0.v0 (λv1.λv2.v1) 1_church",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "igcd (λk.k (λx.λy.y) 2_church) (λk.k (λx.λy.x) 3_church)"
+  },
+  "ilcm": {
+    "source": "λa.λb.a (λs.λm.b (λt.λn.iszero m (imake true 0) (iszero n (imake true 0) (imake true (natquot (mul m n) (natgcd m n))))))",
+    "call": "ilcm -2_int 3_int",
+    "result": "λv0.v0 (λv1.λv2.v1) 6_church",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "ilcm (λk.k (λx.λy.y) 2_church) (λk.k (λx.λy.x) 3_church)"
+  },
+  "qreduce": {
+    "source": "λa.qread a qmake",
+    "call": "qreduce 2/6_q",
+    "result": "λv0.v0 (λv1.v1 (λv2.λv3.v2) 1_church) 3_church",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "qreduce (λk.k (λk.k (λa.λb.a) 2_church) 6_church)"
+  },
+  "qadd": {
+    "source": "λa.λb.qread a (λs.λm.λd.qread b (λt.λn.λe.iadd (imake s (mul m e)) (imake t (mul n d)) (λu.λv.qmake u v (mul d e))))",
+    "call": "qadd 1/3_q 1/4_q",
+    "result": "λv0.v0 (λv1.v1 (λv2.λv3.v2) 7_church) 12_church",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "qadd (λk.k (λk.k (λa.λb.a) 1_church) 3_church) (λk.k (λk.k (λa.λb.a) 1_church) 4_church)"
+  },
+  "qsub": {
+    "source": "λa.λb.qadd a (qneg b)",
+    "call": "qsub 1/3_q 1/4_q",
+    "result": "λv0.v0 (λv1.v1 (λv2.λv3.v2) 1_church) 12_church",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "qsub (λk.k (λk.k (λa.λb.a) 1_church) 3_church) (λk.k (λk.k (λa.λb.a) 1_church) 4_church)"
+  },
+  "qmul": {
+    "source": "λa.λb.qread a (λs.λm.λd.qread b (λt.λn.λe.qmake (samesign s t) (mul m n) (mul d e)))",
+    "call": "qmul 1/3_q 1/4_q",
+    "result": "λv0.v0 (λv1.v1 (λv2.λv3.v2) 1_church) 12_church",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "qmul (λk.k (λk.k (λa.λb.a) 1_church) 3_church) (λk.k (λk.k (λa.λb.a) 1_church) 4_church)"
+  },
+  "qdiv": {
+    "source": "λa.λb.qread a (λs.λm.λd.qread b (λt.λn.λe.qmake (samesign s t) (mul m e) (mul d n)))",
+    "call": "qdiv 1/3_q 1/4_q",
+    "result": "λv0.v0 (λv1.v1 (λv2.λv3.v2) 4_church) 3_church",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "qdiv (λk.k (λk.k (λa.λb.a) 1_church) 3_church) (λk.k (λk.k (λa.λb.a) 1_church) 4_church)"
+  },
+  "qneg": {
+    "source": "λa.qread a (λs.λn.λd.qmake (not s) n d)",
+    "call": "qneg 1/3_q",
+    "result": "λv0.v0 (λv1.v1 (λv2.λv3.v3) 1_church) 3_church",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "qneg (λk.k (λk.k (λa.λb.a) 1_church) 3_church)"
+  },
+  "qabs": {
+    "source": "λa.qread a (λs.λn.λd.qmake true n d)",
+    "call": "qabs 1/3_q",
+    "result": "λv0.v0 (λv1.v1 (λv2.λv3.v2) 1_church) 3_church",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "qabs (λk.k (λk.k (λa.λb.a) 1_church) 3_church)"
+  },
+  "qrecip": {
+    "source": "λa.qread a (λs.λn.λd.qmake s d n)",
+    "call": "qrecip 1/3_q",
+    "result": "λv0.v0 (λv1.v1 (λv2.λv3.v2) 3_church) 1_church",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "qrecip (λk.k (λk.k (λa.λb.a) 1_church) 3_church)"
+  },
+  "qeq": {
+    "source": "λa.λb.qle a b (qle b a) false",
+    "call": "qeq 1/3_q 1/4_q",
+    "result": "λv0.λv1.v1",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "qeq (λk.k (λk.k (λa.λb.a) 1_church) 3_church) (λk.k (λk.k (λa.λb.a) 1_church) 4_church)"
+  },
+  "qle": {
+    "source": "λa.λb.qread a (λs.λm.λd.qread b (λt.λn.λe.ile (imake s (mul m e)) (imake t (mul n d))))",
+    "call": "qle 1/3_q 1/4_q",
+    "result": "λv0.λv1.v1",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "qle (λk.k (λk.k (λa.λb.a) 1_church) 3_church) (λk.k (λk.k (λa.λb.a) 1_church) 4_church)"
+  },
+  "qmin": {
+    "source": "λa.λb.qle a b a b",
+    "call": "qmin 1/3_q 1/4_q",
+    "result": "λv0.v0 (λv1.v1 (λv2.λv3.v2) 1_church) 4_church",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "qmin (λk.k (λk.k (λa.λb.a) 1_church) 3_church) (λk.k (λk.k (λa.λb.a) 1_church) 4_church)"
+  },
+  "qmax": {
+    "source": "λa.λb.qle a b b a",
+    "call": "qmax 1/3_q 1/4_q",
+    "result": "λv0.v0 (λv1.v1 (λv2.λv3.v2) 1_church) 3_church",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "qmax (λk.k (λk.k (λa.λb.a) 1_church) 3_church) (λk.k (λk.k (λa.λb.a) 1_church) 4_church)"
+  },
+  "qtrunc": {
+    "source": "λa.qread a (λs.λn.λd.imake s (natquot n d))",
+    "call": "qtrunc 1/3_q",
+    "result": "λv0.v0 (λv1.λv2.v1) (λv3.λv4.v4)",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "qtrunc (λk.k (λk.k (λa.λb.a) 1_church) 3_church)"
+  },
+  "qfloor": {
+    "source": "λa.qread a (λs.λn.λd.natdivstate n d (λr.λq.imake s (s q (iszero r q (succ q)))))",
+    "call": "qfloor 1/3_q",
+    "result": "λv0.v0 (λv1.λv2.v1) (λv3.λv4.v4)",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "qfloor (λk.k (λk.k (λa.λb.a) 1_church) 3_church)"
+  },
+  "qceil": {
+    "source": "λa.qread a (λs.λn.λd.natdivstate n d (λr.λq.imake s (s (iszero r q (succ q)) q)))",
+    "call": "qceil 1/3_q",
+    "result": "λv0.v0 (λv1.λv2.v1) 1_church",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "qceil (λk.k (λk.k (λa.λb.a) 1_church) 3_church)"
+  },
+  "qpow": {
+    "source": "λa.λe.qread a (λs.λn.λd.e (λt.λm.qmake (s true (iszero (natmod m 2))) (natpow (t n d) m) (natpow (t d n) m)))",
+    "call": "qpow 1/3_q 3_int",
+    "result": "λv0.v0 (λv1.v1 (λv2.λv3.v2) 1_church) 27_church",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "qpow (λk.k (λk.k (λa.λb.a) 1_church) 3_church) (λk.k (λx.λy.x) 3_church)"
+  },
+  "itoq": {
+    "source": "λa.a (λs.λm.qmake s m 1)",
+    "call": "itoq -2_int",
+    "result": "λv0.v0 (λv1.v1 (λv2.λv3.v3) 2_church) 1_church",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "itoq (λk.k (λx.λy.y) 2_church)"
+  },
+  "qdecimal": {
+    "source": "λp.λa.qread a (λs.λn.λd.natdivstate n d (λr.λq.p (λf.f (λg.λh.λx.natdivstate (mul g 10) d (λy.λz.λe.e y (add h (cons z false)) (x true (not (iszero z)))))) (λe.e r (decimaldigits q) (not (iszero q))) (λf.λg.λh.λk.k (h s true) g p)))",
+    "call": "qdecimal 2_church 1/4_q",
+    "result": "λv0.v0 (λv1.λv2.v1) (λv3.λv4.v3 (λv5.λv6.v6) (v3 2_church (v3 5_church v4))) 2_church",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "qdecimal 2_church (λk.k (λk.k (λa.λb.a) 1_church) 4_church)"
+  },
+  "decimaltoq": {
+    "source": "λa.a (λs.λd.λp.qmake s (digitsnat d) (natpow 10 p))",
+    "call": "decimaltoq -0.5_decimal",
+    "result": "λv0.v0 (λv1.v1 (λv2.λv3.v3) 1_church) 2_church",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "decimaltoq (λk.k (λx.λy.y) (λc.λn.c (λf.λx.x) (c 5_church n)) 1_church)"
+  },
+  "c": {
+    "source": "λf.λx.λy.f y x",
+    "call": "c 1_bool 2_church 3_church",
+    "result": "3_church",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "c (λx.λy.x) 2_church 3_church"
+  },
+  "cons": {
+    "source": "λh.λt.λc.λn.c h (t c n)",
+    "call": "cons 3_church [2_church,4_church,6_church]",
+    "result": "λv0.λv1.v0 3_church (v0 2_church (v0 4_church (v0 6_church v1)))",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "cons 3_church (λc.λn.c 2_church (c 4_church (c 6_church n)))"
+  },
+  "nth": {
+    "source": "λl.λn.iszero n 0 (l (λh.λr.λk.iszero k h (r (pred k))) (λk.0) (pred n))",
+    "call": "nth [2_church,4_church,6_church] 2_church",
+    "result": "4_church",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "nth (λc.λn.c 2_church (c 4_church (c 6_church n))) 2_church"
+  },
+  "indexof": {
+    "source": "λl.λv.l (λh.λr.same h v 1 (iszero r 0 (succ r))) 0",
+    "call": "indexof [2_church,4_church,6_church] 4_church",
+    "result": "2_church",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "indexof (λc.λn.c 2_church (c 4_church (c 6_church n))) 4_church"
+  },
+  "take": {
+    "source": "λl.λn.l (λh.λr.λk.iszero k false (cons h (r (pred k)))) (λk.false) n",
+    "call": "take [2_church,4_church,6_church] 2_church",
+    "result": "λv0.λv1.v0 2_church (v0 4_church v1)",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "take (λc.λn.c 2_church (c 4_church (c 6_church n))) 2_church"
+  },
+  "drop": {
+    "source": "λl.λn.λc.λz.l (λh.λr.λk.iszero k (c h (r 0)) (r (pred k))) (λk.z) n",
+    "call": "drop [2_church,4_church,6_church] 2_church",
+    "result": "λv0.λv1.v0 6_church v1",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "drop (λc.λn.c 2_church (c 4_church (c 6_church n))) 2_church"
+  },
+  "contains": {
+    "source": "λl.λv.l (λh.λr.same h v true r) false",
+    "call": "contains [2_church,4_church,6_church] 4_church",
+    "result": "λv0.λv1.v0",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "contains (λc.λn.c 2_church (c 4_church (c 6_church n))) 4_church"
+  },
+  "positions": {
+    "source": "λl.λv.l (λh.λr.λi.same h v (cons i (r (succ i))) (r (succ i))) (λi.false) 1",
+    "call": "positions [2_church,4_church,6_church] 4_church",
+    "result": "λv0.λv1.v0 2_church v1",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "positions (λc.λn.c 2_church (c 4_church (c 6_church n))) 4_church"
+  },
+  "count": {
+    "source": "λl.λv.l (λh.λr.same h v (succ r) r) 0",
+    "call": "count [2_church,4_church,6_church] 4_church",
+    "result": "1_church",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "count (λc.λn.c 2_church (c 4_church (c 6_church n))) 4_church"
+  },
+  "nandrows": {
+    "source": "λl.λc.l (λh.λt.c (nth h 1 (nth h 2 false true) true) t)",
+    "call": "nandrows [[1_bool,0_bool],[1_bool,1_bool]]",
+    "result": "λv0.λv1.v0 (λv2.λv3.v2) (v0 (λv4.λv5.v5) v1)",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "nandrows (λc.λn.c (λc.λn.c (λx.λy.x) (c (λx.λy.y) n)) (c (λc.λn.c (λx.λy.x) (c (λx.λy.x) n)) n))"
+  },
+  "map": {
+    "source": "λf.λl.λc.λn.l (λh.λr.c (f h) r) n",
+    "call": "map (λn.λf.λx.f (n f x)) [2_church,4_church,6_church]",
+    "result": "λv0.λv1.v0 3_church (v0 5_church (v0 7_church v1))",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "map (λn.λf.λx.f (n f x)) (λc.λn.c 2_church (c 4_church (c 6_church n)))"
+  },
+  "dropzero": {
+    "source": "λl.filter nonzero l",
+    "call": "dropzero [0_church,2_church,0_church]",
+    "result": "λv0.λv1.v0 2_church v1",
+    "context": "删除两个零元素，保留[2]。",
+    "requires": [],
+    "standaloneCall": "dropzero (λc.λn.c (λf.λx.x) (c 2_church (c (λf.λx.x) n)))"
+  },
+  "implies": {
+    "source": "λa.λb.a b true",
+    "call": "implies 1_bool 0_bool",
+    "result": "λv0.λv1.v1",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "implies (λx.λy.x) (λx.λy.y)"
+  },
+  "mux": {
+    "source": "λs.λa.λb.c s a b",
+    "call": "mux 1_bool 0_bool 0_bool",
+    "result": "λv0.λv1.v1",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "mux (λx.λy.x) (λx.λy.y) (λx.λy.y)"
+  },
+  "demux": {
+    "source": "λs.λa.pair (and (not s) a) (and s a)",
+    "call": "demux 1_bool 0_bool",
+    "result": "λv0.v0 (λv1.λv2.v2) (λv3.λv4.v4)",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "demux (λx.λy.x) (λx.λy.y)"
+  },
+  "halfadd": {
+    "source": "λa.λb.pair (xor a b) (and a b)",
+    "call": "halfadd 1_bool 0_bool",
+    "result": "λv0.v0 (λv1.λv2.v1) (λv3.λv4.v4)",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "halfadd (λx.λy.x) (λx.λy.y)"
+  },
+  "fulladd": {
+    "source": "λa.λb.λc.halfadd a b (λs.λk.halfadd s c (λr.λj.pair r (pick k j)))",
+    "call": "fulladd 1_bool 0_bool 0_bool",
+    "result": "λv0.v0 (λv1.λv2.v1) (λv3.λv4.v4)",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "fulladd (λx.λy.x) (λx.λy.y) (λx.λy.y)"
+  },
+  "bitcmp": {
+    "source": "λa.λb.pair (and a (not b)) (pair (not (xor a b)) (and (not a) b))",
+    "call": "bitcmp 1_bool 0_bool",
+    "result": "λv0.v0 (λv1.λv2.v1) (λv3.v3 (λv4.λv5.v5) (λv6.λv7.v7))",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "bitcmp (λx.λy.x) (λx.λy.y)"
+  },
+  "delay": {
+    "source": "λn.delayi n false",
+    "call": "delay 3_church 1_bool 0_bool 1_bool",
+    "result": "λv0.λv1.v0 (λv2.λv3.v3) (v0 (λv4.λv5.v4) (v0 (λv6.λv7.v7) v1))",
+    "context": "三拍输入[真,假,真]延迟一拍，初始输出为假，得到[假,真,假]。",
+    "requires": [],
+    "standaloneCall": "delay 3_church (λx.λy.x) (λx.λy.y) (λx.λy.x)"
+  },
+  "delayi": {
+    "source": "λn.λi.delaycollect n i id",
+    "call": "delayi 3_church 1_bool 0_bool 1_bool 0_bool",
+    "result": "λv0.λv1.v0 (λv2.λv3.v2) (v0 (λv4.λv5.v5) (v0 (λv6.λv7.v6) v1))",
+    "context": "初始值真，三拍输入[假,真,假]，输出[真,假,真]。",
+    "requires": [],
+    "standaloneCall": "delayi 3_church (λx.λy.x) (λx.λy.y) (λx.λy.x) (λx.λy.y)"
+  },
+  "delayat": {
+    "source": "λn.λp.delaycollect n false (bitat p)",
+    "call": "delayat 3_church 2_church 1_bool 0_bool 1_bool",
+    "result": "λv0.λv1.v0",
+    "context": "三拍延迟输出[假,真,假]，只取第二拍的真。",
+    "requires": [],
+    "standaloneCall": "delayat 3_church 2_church (λx.λy.x) (λx.λy.y) (λx.λy.x)"
+  },
+  "delaystep": {
+    "source": "λs.λi.pair s i",
+    "call": "delaystep 1_bool 0_bool",
+    "result": "λv0.v0 (λv1.λv2.v1) (λv3.λv4.v4)",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "delaystep (λx.λy.x) (λx.λy.y)"
+  },
+  "memorystep": {
+    "source": "λs.λw.λi.delaystep s (mux w s i)",
+    "call": "memorystep 1_bool 0_bool 0_bool",
+    "result": "λv0.v0 (λv1.λv2.v1) (λv1.λv2.v1)",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "memorystep (λx.λy.x) (λx.λy.y) (λx.λy.y)"
+  },
+  "memory": {
+    "source": "λn.λi.n (λr.λs.λo.λw.λf.memorystep s w f (λg.λh.r h (λt.o (cons g t)))) (λs.λo.pair (o false) s) i id",
+    "call": "memory 2_church 0_bool 1_bool 1_bool 0_bool 0_bool",
+    "result": "λv0.v0 (λv1.λv2.v1 (λv3.λv4.v4) (v1 (λv5.λv6.v5) v2)) (λv5.λv6.v5)",
+    "context": "初始值假；第一拍写入真，第二拍禁止写入。返回旧值输出[假,真]及最终值真。",
+    "requires": [],
+    "standaloneCall": "memory 2_church (λx.λy.y) (λx.λy.x) (λx.λy.x) (λx.λy.y) (λx.λy.y)"
+  },
+  "memoryout": {
+    "source": "λn.λi.n (λr.λs.λo.λw.λf.memorystep s w f (λg.λh.r h (λt.o (cons g t)))) (λs.λo.o false) i id",
+    "call": "memoryout 2_church 0_bool 1_bool 1_bool 0_bool 0_bool",
+    "result": "λv0.λv1.v0 (λv2.λv3.v3) (v0 (λv4.λv5.v4) v1)",
+    "context": "同样的两拍写入，只返回旧值输出列表[假,真]。",
+    "requires": [],
+    "standaloneCall": "memoryout 2_church (λx.λy.y) (λx.λy.x) (λx.λy.x) (λx.λy.y) (λx.λy.y)"
+  },
+  "memoryvalue": {
+    "source": "λn.λi.n (λr.λs.λw.λf.memorystep s w f (λo.λg.r g)) id i",
+    "call": "memoryvalue 2_church 0_bool 1_bool 1_bool 0_bool 0_bool",
+    "result": "λv0.λv1.v0",
+    "context": "第一拍写真，第二拍禁止写入假，最终存储值仍为真。",
+    "requires": [],
+    "standaloneCall": "memoryvalue 2_church (λx.λy.y) (λx.λy.x) (λx.λy.x) (λx.λy.y) (λx.λy.y)"
+  },
+  "notbits": {
+    "source": "λa.λc.λn.a (λh.λr.c (not h) r) n",
+    "call": "notbits [1_bool,0_bool]",
+    "result": "λv0.λv1.v0 (λv2.λv3.v3) (v0 (λv4.λv5.v4) v1)",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "notbits (λc.λn.c (λx.λy.x) (c (λx.λy.y) n))"
+  },
+  "andbits": {
+    "source": "λa.λb.reverse (zipbits and (toscott (reverse a)) (toscott (reverse b)))",
+    "call": "andbits [1_bool,0_bool] [1_bool,1_bool]",
+    "result": "λv0.λv1.v0 (λv2.λv3.v2) (v0 (λv4.λv5.v5) v1)",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "andbits (λc.λn.c (λx.λy.x) (c (λx.λy.y) n)) (λc.λn.c (λx.λy.x) (c (λx.λy.x) n))"
+  },
+  "orbits": {
+    "source": "λa.λb.reverse (zipbits pick (toscott (reverse a)) (toscott (reverse b)))",
+    "call": "orbits [1_bool,0_bool] [1_bool,1_bool]",
+    "result": "λv0.λv1.v0 (λv2.λv3.v2) (v0 (λv4.λv5.v4) v1)",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "orbits (λc.λn.c (λx.λy.x) (c (λx.λy.y) n)) (λc.λn.c (λx.λy.x) (c (λx.λy.x) n))"
+  },
+  "xorbits": {
+    "source": "λa.λb.reverse (zipbits xor (toscott (reverse a)) (toscott (reverse b)))",
+    "call": "xorbits [1_bool,0_bool] [1_bool,1_bool]",
+    "result": "λv0.λv1.v0 (λv2.λv3.v3) (v0 (λv4.λv5.v4) v1)",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "xorbits (λc.λn.c (λx.λy.x) (c (λx.λy.y) n)) (λc.λn.c (λx.λy.x) (c (λx.λy.x) n))"
+  },
+  "nandbits": {
+    "source": "λa.λb.reverse (zipbits nand (toscott (reverse a)) (toscott (reverse b)))",
+    "call": "nandbits [1_bool,0_bool] [1_bool,1_bool]",
+    "result": "λv0.λv1.v0 (λv2.λv3.v3) (v0 (λv4.λv5.v4) v1)",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "nandbits (λc.λn.c (λx.λy.x) (c (λx.λy.y) n)) (λc.λn.c (λx.λy.x) (c (λx.λy.x) n))"
+  },
+  "norbits": {
+    "source": "λa.λb.reverse (zipbits nor (toscott (reverse a)) (toscott (reverse b)))",
+    "call": "norbits [1_bool,0_bool] [1_bool,1_bool]",
+    "result": "λv0.λv1.v0 (λv2.λv3.v3) (v0 (λv4.λv5.v5) v1)",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "norbits (λc.λn.c (λx.λy.x) (c (λx.λy.y) n)) (λc.λn.c (λx.λy.x) (c (λx.λy.x) n))"
+  },
+  "xnorbits": {
+    "source": "λa.λb.reverse (zipbits xnor (toscott (reverse a)) (toscott (reverse b)))",
+    "call": "xnorbits [1_bool,0_bool] [1_bool,1_bool]",
+    "result": "λv0.λv1.v0 (λv2.λv3.v2) (v0 (λv4.λv5.v5) v1)",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "xnorbits (λc.λn.c (λx.λy.x) (c (λx.λy.y) n)) (λc.λn.c (λx.λy.x) (c (λx.λy.x) n))"
+  },
+  "addbits": {
+    "source": "λa.λb.reverse (addbitsstep (toscott (reverse a)) (toscott (reverse b)) false)",
+    "call": "addbits [1_bool,0_bool] [1_bool,1_bool]",
+    "result": "λv0.λv1.v0 (λv2.λv3.v2) (v0 (λv4.λv5.v5) (v0 (λv6.λv7.v6) v1))",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "addbits (λc.λn.c (λx.λy.x) (c (λx.λy.y) n)) (λc.λn.c (λx.λy.x) (c (λx.λy.x) n))"
+  },
+  "tobits": {
+    "source": "λn.iszero n (cons false false) (reverse (fromscott (n incbits false)))",
+    "call": "tobits 3_church",
+    "result": "λv0.λv1.v0 (λv2.λv3.v2) (v0 (λv4.λv5.v4) v1)",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "tobits 3_church"
+  },
+  "binarytodigits": {
+    "source": "λn.bntodigits (bnfrombinary n)",
+    "call": "binarytodigits 2_binary",
+    "result": "λv0.λv1.v0 (λv2.λv3.λv4.λv5.λv6.λv7.λv8.λv9.λv10.λv11.v4) v1",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "binarytodigits (λc.λn.c (λa.λb.a) (c (λa.λb.b) n))"
+  },
+  "digitstobinary": {
+    "source": "λn.bntobinary (bnfromdigits n)",
+    "call": "digitstobinary 2_digits",
+    "result": "λv0.λv1.v0 (λv2.λv3.v2) (v0 (λv4.λv5.v5) v1)",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "digitstobinary (λc.λn.c (λx0.λx1.λx2.λx3.λx4.λx5.λx6.λx7.λx8.λx9.x2) n)"
+  },
+  "digitstochurchlist": {
+    "source": "λl.map2 (λd.d false (λf.λx.f x) (λf.λx.f (f x)) (λf.λx.f (f (f x))) (λf.λx.f (f (f (f x)))) (λf.λx.f (f (f (f (f x))))) (λf.λx.f (f (f (f (f (f x)))))) (λf.λx.f (f (f (f (f (f (f x))))))) (λf.λx.f (f (f (f (f (f (f (f x)))))))) (λf.λx.f (f (f (f (f (f (f (f (f x)))))))))) l",
+    "call": "digitstochurchlist 2_digits",
+    "result": "λv0.λv1.v0 2_church v1",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "digitstochurchlist (λc.λn.c (λx0.λx1.λx2.λx3.λx4.λx5.λx6.λx7.λx8.λx9.x2) n)"
+  },
+  "churchlisttodigits": {
+    "source": "λl.map2 (λd.bntodigit (bnfromchurch d)) l",
+    "call": "churchlisttodigits 2_churchdigits",
+    "result": "λv0.λv1.v0 (λv2.λv3.λv4.λv5.λv6.λv7.λv8.λv9.λv10.λv11.v4) v1",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "churchlisttodigits (λc.λn.c 2_church n)"
+  },
+  "recfac": {
+    "source": "y (λr.λn.iszero n 1 (mul n (r (pred n))))",
+    "call": "recfac 4_church",
+    "result": "24_church",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "recfac 4_church"
+  },
+  "fib": {
+    "source": "y (λr.λn.iszero n 0 (iszero (pred n) 1 (add (r (pred n)) (r (pred (pred n))))))",
+    "call": "fib 4_church",
+    "result": "3_church",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "fib 4_church"
+  },
+  "decimaladd": {
+    "source": "λa.λb.alignplaces a b (λs.λf.λx.λz.λp.samesign s f (makedecimal s (adddigits x z) p) (ledigits z x (makedecimal s (subdigits x z) p) (makedecimal f (subdigits z x) p)))",
+    "call": "decimaladd -0.5_decimal 0.25_decimal",
+    "result": "λv0.v0 (λv1.λv2.v2) (λv3.λv4.v3 (λv5.λv6.v6) (v3 2_church (v3 5_church v4))) 2_church",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "decimaladd (λk.k (λx.λy.y) (λc.λn.c (λf.λx.x) (c 5_church n)) 1_church) (λk.k (λx.λy.x) (λc.λn.c (λf.λx.x) (c 2_church (c 5_church n))) 2_church)"
+  },
+  "decimalsub": {
+    "source": "λa.λb.decimaladd a (flipdecimal b)",
+    "call": "decimalsub -0.5_decimal 0.25_decimal",
+    "result": "λv0.v0 (λv1.λv2.v2) (λv3.λv4.v3 (λv5.λv6.v6) (v3 7_church (v3 5_church v4))) 2_church",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "decimalsub (λk.k (λx.λy.y) (λc.λn.c (λf.λx.x) (c 5_church n)) 1_church) (λk.k (λx.λy.x) (λc.λn.c (λf.λx.x) (c 2_church (c 5_church n))) 2_church)"
+  },
+  "decimalmul": {
+    "source": "λa.λb.a (λs.λx.λp.b (λf.λz.λg.makedecimal (samesign s f) (timesdigits x z) (add p g)))",
+    "call": "decimalmul -0.5_decimal 0.25_decimal",
+    "result": "λv0.v0 (λv1.λv2.v2) (λv3.λv4.v3 (λv5.λv6.v6) (v3 1_church (v3 2_church (v3 5_church v4)))) 3_church",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "decimalmul (λk.k (λx.λy.y) (λc.λn.c (λf.λx.x) (c 5_church n)) 1_church) (λk.k (λx.λy.x) (λc.λn.c (λf.λx.x) (c 2_church (c 5_church n))) 2_church)"
+  },
+  "decimaldiv": {
+    "source": "λr.λa.λb.alignplaces a b (λs.λf.λx.λz.λp.(λd.empty d diverror (makedecimal (samesign s f) (quotdigits (add x (r (cons false) false)) d) r)) (trimdigits z))",
+    "call": "decimaldiv 2_church 2_decimal 5_decimal",
+    "result": "λv0.v0 (λv1.λv2.v1) (λv3.λv4.v3 (λv5.λv6.v6) (v3 4_church (v3 (λv9.λv10.v10) v4))) 2_church",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "decimaldiv 2_church (λk.k (λx.λy.x) (λc.λn.c 2_church n) (λf.λx.x)) (λk.k (λx.λy.x) (λc.λn.c 5_church n) (λf.λx.x))"
+  },
+  "dcut": {
+    "source": "λp.λa.a (λs.λd.λf.leq f p (dmakedigits s d f) (dtrimparts p d f (λr.λg.dmakedigits s (reverse r) p)))",
+    "call": "dcut 2_church 0.25_decimal",
+    "result": "λv0.v0 (λv1.λv2.v1) (λv3.λv4.v3 (λv5.λv6.v6) (v3 2_church (v3 5_church v4))) 2_church",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "dcut 2_church (λk.k (λx.λy.x) (λc.λn.c (λf.λx.x) (c 2_church (c 5_church n))) 2_church)"
+  },
+  "dround": {
+    "source": "λp.λa.a (λs.λd.λf.leq f p (dmakedigits s d f) (dtrimparts p d f (λr.λg.dmakedigits s (reverse (leq 5 g (incrementrev r) r)) p)))",
+    "call": "dround 2_church 0.25_decimal",
+    "result": "λv0.v0 (λv1.λv2.v1) (λv3.λv4.v3 (λv5.λv6.v6) (v3 2_church (v3 5_church v4))) 2_church",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "dround 2_church (λk.k (λx.λy.x) (λc.λn.c (λf.λx.x) (c 2_church (c 5_church n))) 2_church)"
+  },
+  "dfloor": {
+    "source": "λa.a (λs.λd.λp.dtrimparts 0 d p (λr.λf.dmakedigits s (reverse (s r (fractionany d p (incrementrev r) r))) 0))",
+    "call": "dfloor -0.5_decimal",
+    "result": "λv0.v0 (λv1.λv2.v2) (λv3.λv4.v3 1_church v4) (λv7.λv8.v8)",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "dfloor (λk.k (λx.λy.y) (λc.λn.c (λf.λx.x) (c 5_church n)) 1_church)"
+  },
+  "dceil": {
+    "source": "λa.a (λs.λd.λp.dtrimparts 0 d p (λr.λf.dmakedigits s (reverse (s (fractionany d p (incrementrev r) r) r)) 0))",
+    "call": "dceil -0.5_decimal",
+    "result": "λv0.v0 (λv1.λv2.v1) (λv3.λv4.v3 (λv5.λv6.v6) v4) (λv7.λv8.v8)",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "dceil (λk.k (λx.λy.y) (λc.λn.c (λf.λx.x) (c 5_church n)) 1_church)"
+  },
+  "dle": {
+    "source": "λa.λb.a (λf.λd.λp.b (λg.λh.λx.(λs.λt.samesign s t (s (dmagle d p h x) (dmagle h x d p)) (not s)) (dsignnorm f d) (dsignnorm g h)))",
+    "call": "dle -0.5_decimal 0.25_decimal",
+    "result": "λv0.λv1.v0",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "dle (λk.k (λx.λy.y) (λc.λn.c (λf.λx.x) (c 5_church n)) 1_church) (λk.k (λx.λy.x) (λc.λn.c (λf.λx.x) (c 2_church (c 5_church n))) 2_church)"
+  },
+  "deq": {
+    "source": "λa.λb.dle a b (dle b a) false",
+    "call": "deq -0.5_decimal 0.25_decimal",
+    "result": "λv0.λv1.v1",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "deq (λk.k (λx.λy.y) (λc.λn.c (λf.λx.x) (c 5_church n)) 1_church) (λk.k (λx.λy.x) (λc.λn.c (λf.λx.x) (c 2_church (c 5_church n))) 2_church)"
+  },
+  "dmin": {
+    "source": "λa.λb.dle a b a b",
+    "call": "dmin -0.5_decimal 0.25_decimal",
+    "result": "λv0.v0 (λv1.λv2.v2) (λv3.λv4.v3 (λv5.λv6.v6) (v3 5_church v4)) 1_church",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "dmin (λk.k (λx.λy.y) (λc.λn.c (λf.λx.x) (c 5_church n)) 1_church) (λk.k (λx.λy.x) (λc.λn.c (λf.λx.x) (c 2_church (c 5_church n))) 2_church)"
+  },
+  "dmax": {
+    "source": "λa.λb.dle a b b a",
+    "call": "dmax -0.5_decimal 0.25_decimal",
+    "result": "λv0.v0 (λv1.λv2.v1) (λv3.λv4.v3 (λv5.λv6.v6) (v3 2_church (v3 5_church v4))) 2_church",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "dmax (λk.k (λx.λy.y) (λc.λn.c (λf.λx.x) (c 5_church n)) 1_church) (λk.k (λx.λy.x) (λc.λn.c (λf.λx.x) (c 2_church (c 5_church n))) 2_church)"
+  },
+  "itodecimal": {
+    "source": "λa.a (λs.λm.dmake s m 0)",
+    "call": "itodecimal -2_int",
+    "result": "λv0.v0 (λv1.λv2.v2) (λv3.λv4.v3 2_church v4) (λv7.λv8.v8)",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "itodecimal (λk.k (λx.λy.y) 2_church)"
+  },
+  "collatzchurch": {
+    "source": "λn.empty (bnfromchurch n) (seqerror (λf.λx.f x)) (map2 bntochurch (collatzall (bnfromchurch n)))",
+    "call": "collatzchurch 3_church",
+    "result": "λv0.λv1.v0 3_church (v0 10_church (v0 5_church (v0 16_church (v0 8_church (v0 4_church (v0 2_church (v0 1_church v1)))))))",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "collatzchurch 3_church"
+  },
+  "collatzbits": {
+    "source": "λn.empty (bnfrombinary n) (seqerror (λf.λx.f x)) (map2 bntobinary (collatzall (bnfrombinary n)))",
+    "call": "collatzbits 2_binary",
+    "result": "λv0.λv1.v0 (λv2.λv3.v2 (λv4.λv5.v4) (v2 (λv6.λv7.v7) v3)) (v0 (λv8.λv9.v8 (λv4.λv5.v4) v9) v1)",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "collatzbits (λc.λn.c (λa.λb.a) (c (λa.λb.b) n))"
+  },
+  "collatzdigits": {
+    "source": "λn.empty (bnfromdigits n) (seqerror (λf.λx.f x)) (map2 bntodigits (collatzall (bnfromdigits n)))",
+    "call": "collatzdigits 2_digits",
+    "result": "λv0.λv1.v0 (λv2.λv3.v2 (λv4.λv5.λv6.λv7.λv8.λv9.λv10.λv11.λv12.λv13.v6) v3) (v0 (λv14.λv15.v14 (λv16.λv17.λv18.λv19.λv20.λv21.λv22.λv23.λv24.λv25.v17) v15) v1)",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "collatzdigits (λc.λn.c (λx0.λx1.λx2.λx3.λx4.λx5.λx6.λx7.λx8.λx9.x2) n)"
+  },
+  "collatzlist": {
+    "source": "λn.empty (bnfromchurchdigits n) (seqerror (λf.λx.f x)) (map2 bntochurchdigits (collatzall (bnfromchurchdigits n)))",
+    "call": "collatzlist 2_churchdigits",
+    "result": "λv0.λv1.v0 (λv2.λv3.v2 2_church v3) (v0 (λv6.λv7.v6 1_church v7) v1)",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "collatzlist (λc.λn.c 2_church n)"
+  },
+  "collatzprefixchurch": {
+    "source": "λc.λn.empty (bnfromchurch n) (seqerror (λf.λx.f x)) (map2 bntochurch (collatzprefix (bnfromchurch c) (bnfromchurch n)))",
+    "call": "collatzprefixchurch 2_church 2_church",
+    "result": "λv0.λv1.v0 2_church (v0 1_church v1)",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "collatzprefixchurch 2_church 2_church"
+  },
+  "collatzprefixbits": {
+    "source": "λc.λn.empty (bnfrombinary n) (seqerror (λf.λx.f x)) (map2 bntobinary (collatzprefix (bnfrombinary c) (bnfrombinary n)))",
+    "call": "collatzprefixbits 2_binary 2_binary",
+    "result": "λv0.λv1.v0 (λv2.λv3.v2 (λv4.λv5.v4) (v2 (λv6.λv7.v7) v3)) (v0 (λv8.λv9.v8 (λv4.λv5.v4) v9) v1)",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "collatzprefixbits (λc.λn.c (λa.λb.a) (c (λa.λb.b) n)) (λc.λn.c (λa.λb.a) (c (λa.λb.b) n))"
+  },
+  "collatzprefixdigits": {
+    "source": "λc.λn.empty (bnfromdigits n) (seqerror (λf.λx.f x)) (map2 bntodigits (collatzprefix (bnfromdigits c) (bnfromdigits n)))",
+    "call": "collatzprefixdigits 2_digits 2_digits",
+    "result": "λv0.λv1.v0 (λv2.λv3.v2 (λv4.λv5.λv6.λv7.λv8.λv9.λv10.λv11.λv12.λv13.v6) v3) (v0 (λv14.λv15.v14 (λv16.λv17.λv18.λv19.λv20.λv21.λv22.λv23.λv24.λv25.v17) v15) v1)",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "collatzprefixdigits (λc.λn.c (λx0.λx1.λx2.λx3.λx4.λx5.λx6.λx7.λx8.λx9.x2) n) (λc.λn.c (λx0.λx1.λx2.λx3.λx4.λx5.λx6.λx7.λx8.λx9.x2) n)"
+  },
+  "collatzprefixlist": {
+    "source": "λc.λn.empty (bnfromchurchdigits n) (seqerror (λf.λx.f x)) (map2 bntochurchdigits (collatzprefix (bnfromchurchdigits c) (bnfromchurchdigits n)))",
+    "call": "collatzprefixlist 2_churchdigits 2_churchdigits",
+    "result": "λv0.λv1.v0 (λv2.λv3.v2 2_church v3) (v0 (λv6.λv7.v6 1_church v7) v1)",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "collatzprefixlist (λc.λn.c 2_church n) (λc.λn.c 2_church n)"
+  },
+  "gijsprefixchurch": {
+    "source": "λc.map2 bntochurch (gijsprefix (bnfromchurch c))",
+    "call": "gijsprefixchurch 2_church",
+    "result": "λv0.λv1.v0 1_church (v0 1_church v1)",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "gijsprefixchurch 2_church"
+  },
+  "gijsprefixbits": {
+    "source": "λc.map2 bntobinary (gijsprefix (bnfrombinary c))",
+    "call": "gijsprefixbits 2_binary",
+    "result": "λv0.λv1.v0 (λv2.λv3.v2 (λv4.λv5.v4) v3) (v0 (λv6.λv7.v6 (λv8.λv9.v8) v7) v1)",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "gijsprefixbits (λc.λn.c (λa.λb.a) (c (λa.λb.b) n))"
+  },
+  "gijsprefixdigits": {
+    "source": "λc.map2 bntodigits (gijsprefix (bnfromdigits c))",
+    "call": "gijsprefixdigits 2_digits",
+    "result": "λv0.λv1.v0 (λv2.λv3.v2 (λv4.λv5.λv6.λv7.λv8.λv9.λv10.λv11.λv12.λv13.v5) v3) (v0 (λv14.λv15.v14 (λv16.λv17.λv18.λv19.λv20.λv21.λv22.λv23.λv24.λv25.v17) v15) v1)",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "gijsprefixdigits (λc.λn.c (λx0.λx1.λx2.λx3.λx4.λx5.λx6.λx7.λx8.λx9.x2) n)"
+  },
+  "gijsprefixlist": {
+    "source": "λc.map2 bntochurchdigits (gijsprefix (bnfromchurchdigits c))",
+    "call": "gijsprefixlist 2_churchdigits",
+    "result": "λv0.λv1.v0 (λv2.λv3.v2 1_church v3) (v0 (λv6.λv7.v6 1_church v7) v1)",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "gijsprefixlist (λc.λn.c 2_church n)"
+  },
+  "goodsteinchurch": {
+    "source": "λn.λb.bnle bn2 (bnfromchurch b) (map2 bntochurch (goodsteinall (bnfromchurch n) (bnfromchurch b))) (seqerror false)",
+    "call": "goodsteinchurch 3_church 2_church",
+    "result": "λv0.λv1.v0 3_church (v0 3_church (v0 3_church (v0 2_church (v0 1_church (v0 (λv12.λv13.v13) v1)))))",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "goodsteinchurch 3_church 2_church"
+  },
+  "goodsteinbits": {
+    "source": "λn.λb.bnle bn2 (bnfrombinary b) (map2 bntobinary (goodsteinall (bnfrombinary n) (bnfrombinary b))) (seqerror false)",
+    "call": "goodsteinbits 2_binary 2_binary",
+    "result": "λv0.λv1.v0 (λv2.λv3.v2 (λv4.λv5.v4) (v2 (λv6.λv7.v7) v3)) (v0 (λv8.λv9.v8 (λv10.λv11.v10) (v8 (λv12.λv13.v13) v9)) (v0 (λv14.λv15.v14 (λv16.λv17.v16) v15) (v0 (λv18.λv19.v18 (λv20.λv21.v21) v19) v1)))",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "goodsteinbits (λc.λn.c (λa.λb.a) (c (λa.λb.b) n)) (λc.λn.c (λa.λb.a) (c (λa.λb.b) n))"
+  },
+  "goodsteindigits": {
+    "source": "λn.λb.bnle bn2 (bnfromdigits b) (map2 bntodigits (goodsteinall (bnfromdigits n) (bnfromdigits b))) (seqerror false)",
+    "call": "goodsteindigits 2_digits 2_digits",
+    "result": "λv0.λv1.v0 (λv2.λv3.v2 (λv4.λv5.λv6.λv7.λv8.λv9.λv10.λv11.λv12.λv13.v6) v3) (v0 (λv14.λv15.v14 (λv16.λv17.λv18.λv19.λv20.λv21.λv22.λv23.λv24.λv25.v18) v15) (v0 (λv26.λv27.v26 (λv28.λv29.λv30.λv31.λv32.λv33.λv34.λv35.λv36.λv37.v29) v27) (v0 (λv38.λv39.v38 (λv40.λv41.λv42.λv43.λv44.λv45.λv46.λv47.λv48.λv49.v40) v39) v1)))",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "goodsteindigits (λc.λn.c (λx0.λx1.λx2.λx3.λx4.λx5.λx6.λx7.λx8.λx9.x2) n) (λc.λn.c (λx0.λx1.λx2.λx3.λx4.λx5.λx6.λx7.λx8.λx9.x2) n)"
+  },
+  "goodsteinlist": {
+    "source": "λn.λb.bnle bn2 (bnfromchurchdigits b) (map2 bntochurchdigits (goodsteinall (bnfromchurchdigits n) (bnfromchurchdigits b))) (seqerror false)",
+    "call": "goodsteinlist 2_churchdigits 2_churchdigits",
+    "result": "λv0.λv1.v0 (λv2.λv3.v2 2_church v3) (v0 (λv6.λv7.v6 2_church v7) (v0 (λv10.λv11.v10 1_church v11) (v0 (λv14.λv15.v14 (λv16.λv17.v17) v15) v1)))",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "goodsteinlist (λc.λn.c 2_church n) (λc.λn.c 2_church n)"
+  },
+  "goodsteinprefixchurch": {
+    "source": "λc.λn.λb.bnle bn2 (bnfromchurch b) (map2 bntochurch (goodsteinprefix (bnfromchurch c) (bnfromchurch n) (bnfromchurch b))) (seqerror false)",
+    "call": "goodsteinprefixchurch 2_church 2_church 2_church",
+    "result": "λv0.λv1.v0 2_church (v0 2_church v1)",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "goodsteinprefixchurch 2_church 2_church 2_church"
+  },
+  "goodsteinprefixbits": {
+    "source": "λc.λn.λb.bnle bn2 (bnfrombinary b) (map2 bntobinary (goodsteinprefix (bnfrombinary c) (bnfrombinary n) (bnfrombinary b))) (seqerror false)",
+    "call": "goodsteinprefixbits 2_binary 2_binary 2_binary",
+    "result": "λv0.λv1.v0 (λv2.λv3.v2 (λv4.λv5.v4) (v2 (λv6.λv7.v7) v3)) (v0 (λv8.λv9.v8 (λv10.λv11.v10) (v8 (λv12.λv13.v13) v9)) v1)",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "goodsteinprefixbits (λc.λn.c (λa.λb.a) (c (λa.λb.b) n)) (λc.λn.c (λa.λb.a) (c (λa.λb.b) n)) (λc.λn.c (λa.λb.a) (c (λa.λb.b) n))"
+  },
+  "goodsteinprefixdigits": {
+    "source": "λc.λn.λb.bnle bn2 (bnfromdigits b) (map2 bntodigits (goodsteinprefix (bnfromdigits c) (bnfromdigits n) (bnfromdigits b))) (seqerror false)",
+    "call": "goodsteinprefixdigits 2_digits 2_digits 2_digits",
+    "result": "λv0.λv1.v0 (λv2.λv3.v2 (λv4.λv5.λv6.λv7.λv8.λv9.λv10.λv11.λv12.λv13.v6) v3) (v0 (λv14.λv15.v14 (λv16.λv17.λv18.λv19.λv20.λv21.λv22.λv23.λv24.λv25.v18) v15) v1)",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "goodsteinprefixdigits (λc.λn.c (λx0.λx1.λx2.λx3.λx4.λx5.λx6.λx7.λx8.λx9.x2) n) (λc.λn.c (λx0.λx1.λx2.λx3.λx4.λx5.λx6.λx7.λx8.λx9.x2) n) (λc.λn.c (λx0.λx1.λx2.λx3.λx4.λx5.λx6.λx7.λx8.λx9.x2) n)"
+  },
+  "goodsteinprefixlist": {
+    "source": "λc.λn.λb.bnle bn2 (bnfromchurchdigits b) (map2 bntochurchdigits (goodsteinprefix (bnfromchurchdigits c) (bnfromchurchdigits n) (bnfromchurchdigits b))) (seqerror false)",
+    "call": "goodsteinprefixlist 2_churchdigits 2_churchdigits 2_churchdigits",
+    "result": "λv0.λv1.v0 (λv2.λv3.v2 2_church v3) (v0 (λv6.λv7.v6 2_church v7) v1)",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "goodsteinprefixlist (λc.λn.c 2_church n) (λc.λn.c 2_church n) (λc.λn.c 2_church n)"
+  },
+  "a000004list": {
+    "source": "λs.λc.take2 c (a000004stream s)",
+    "call": "a000004list 3_church 2_church",
+    "result": "λv0.λv1.v0 (λv2.λv3.v3) (v0 (λv4.λv5.v5) v1)",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "a000004list 3_church 2_church"
+  },
+  "a000012list": {
+    "source": "λs.λc.take2 c (a000012stream s)",
+    "call": "a000012list 3_church 2_church",
+    "result": "λv0.λv1.v0 1_church (v0 1_church v1)",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "a000012list 3_church 2_church"
+  },
+  "a001477list": {
+    "source": "λs.λc.take2 c (a001477stream s)",
+    "call": "a001477list 3_church 2_church",
+    "result": "λv0.λv1.v0 3_church (v0 4_church v1)",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "a001477list 3_church 2_church"
+  },
+  "a005843list": {
+    "source": "λs.λc.take2 c (a005843stream s)",
+    "call": "a005843list 3_church 2_church",
+    "result": "λv0.λv1.v0 6_church (v0 8_church v1)",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "a005843list 3_church 2_church"
+  },
+  "a000290list": {
+    "source": "λs.λc.take2 c (a000290stream s)",
+    "call": "a000290list 3_church 2_church",
+    "result": "λv0.λv1.v0 9_church (v0 16_church v1)",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "a000290list 3_church 2_church"
+  },
+  "a000578list": {
+    "source": "λs.λc.take2 c (a000578stream s)",
+    "call": "a000578list 3_church 2_church",
+    "result": "λv0.λv1.v0 27_church (v0 64_church v1)",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "a000578list 3_church 2_church"
+  },
+  "a000079list": {
+    "source": "λs.λc.take2 c (a000079stream s)",
+    "call": "a000079list 3_church 2_church",
+    "result": "λv0.λv1.v0 8_church (v0 16_church v1)",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "a000079list 3_church 2_church"
+  },
+  "a000217list": {
+    "source": "λs.λc.take2 c (a000217stream s)",
+    "call": "a000217list 3_church 2_church",
+    "result": "λv0.λv1.v0 6_church (v0 10_church v1)",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "a000217list 3_church 2_church"
+  },
+  "a000142list": {
+    "source": "λs.λc.take2 c (a000142stream s)",
+    "call": "a000142list 3_church 2_church",
+    "result": "λv0.λv1.v0 6_church (v0 24_church v1)",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "a000142list 3_church 2_church"
+  },
+  "a000045list": {
+    "source": "λs.λc.take2 c (a000045stream s)",
+    "call": "a000045list 3_church 2_church",
+    "result": "λv0.λv1.v0 2_church (v0 3_church v1)",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "a000045list 3_church 2_church"
+  },
+  "a000040list": {
+    "source": "λs.λc.take2 c (a000040stream s)",
+    "call": "a000040list 3_church 2_church",
+    "result": "λv0.λv1.v0 5_church (v0 7_church v1)",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "a000040list 3_church 2_church"
+  },
+  "geosum": {
+    "source": "λb.λn.n (λp.pair (mul b (p true)) (add (p false) (p true))) (pair 1 0) false",
+    "call": "geosum 3_church 2_church",
+    "result": "4_church",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "geosum 3_church 2_church"
+  },
+  "perm": {
+    "source": "λn.λk.k (λp.pair (pred (p true)) (mul (p true) (p false))) (pair n 1) false",
+    "call": "perm 3_church 2_church",
+    "result": "6_church",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "perm 3_church 2_church"
+  },
+  "choose": {
+    "source": "y (λr.λn.λk.iszero k 1 (iszero n 0 (add (r (pred n) (pred k)) (r (pred n) k))))",
+    "call": "choose 3_church 2_church",
+    "result": "3_church",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "choose 3_church 2_church"
+  },
+  "binom": {
+    "source": "λa.λb.λn.succ n (λp.(λk.pair (succ k) (add (p false) (mul (choose n k) (mul (pow a (sub n k)) (pow b k))))) (p true)) (pair 0 0) false",
+    "call": "binom 3_church 2_church 2_church",
+    "result": "25_church",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "binom 3_church 2_church 2_church"
+  },
+  "root": {
+    "source": "λn.λd.iszero d id (search (λb.pow b d) n 1)",
+    "call": "root 3_church 2_church",
+    "result": "1_church",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "root 3_church 2_church"
+  },
+  "log": {
+    "source": "λb.λn.leq b 1 id (iszero n id (search (pow b) n 0))",
+    "call": "log 2_church 2_church",
+    "result": "1_church",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "log 2_church 2_church"
+  },
+  "evaluate": {
+    "source": "λf.λx.f x",
+    "call": "evaluate (λx.x) 3_church",
+    "result": "3_church",
+    "context": "把恒等多项式函数λx.x应用到3，得到3。",
+    "requires": [],
+    "standaloneCall": "evaluate (λx.x) 3_church"
+  },
+  "derivative": {
+    "source": "λf.λx.evalpoly (diff (encodepoly f)) x",
+    "call": "derivative (λx.x) 2_church",
+    "result": "λv0.v0 1_church 1_church",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "derivative (λx.x) 2_church"
+  },
+  "differentiate": {
+    "source": "λf.diff (encodepoly f)",
+    "call": "differentiate (λx.x)",
+    "result": "λv0.λv1.v0 (λv2.v2 1_church 1_church) v1",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "differentiate (λx.x)"
+  },
+  "integrate": {
+    "source": "λf.integ (encodepoly f)",
+    "call": "integrate (λx.x)",
+    "result": "λv0.λv1.v0 (λv2.v2 1_church 2_church) (v0 (λv7.v7 (λv8.λv9.v9) 1_church) (v0 (λv12.v12 (λv13.λv14.v14) 1_church) v1))",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "integrate (λx.x)"
+  },
+  "integral": {
+    "source": "λf.λa.λb.(λp.rsub (evalpoly p b) (evalpoly p a)) (integ (encodepoly f))",
+    "call": "integral (λx.x) 0_church 2_church",
+    "result": "λv0.v0 4_church 2_church",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "integral (λx.x) (λf.λx.x) 2_church"
+  },
+  "tet": {
+    "source": "λb.λh.h (pow b) 1",
+    "call": "tet 2_church 2_church",
+    "result": "4_church",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "tet 2_church 2_church"
+  },
+  "slog": {
+    "source": "λb.λn.leq b 1 id (iszero n id (search (tet b) n 0))",
+    "call": "slog 2_church 2_church",
+    "result": "1_church",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "slog 2_church 2_church"
+  },
+  "sroot": {
+    "source": "λn.λd.iszero d id (search (λb.tet b d) n 1)",
+    "call": "sroot 3_church 2_church",
+    "result": "1_church",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "sroot 3_church 2_church"
+  },
+  "pent": {
+    "source": "λb.λh.h (tet b) 1",
+    "call": "pent 2_church 2_church",
+    "result": "4_church",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "pent 2_church 2_church"
+  },
+  "plog": {
+    "source": "λb.λn.leq b 1 id (iszero n id (search (pent b) n 0))",
+    "call": "plog 2_church 2_church",
+    "result": "1_church",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "plog 2_church 2_church"
+  },
+  "proot": {
+    "source": "λn.λd.iszero d id (search (λb.pent b d) n 1)",
+    "call": "proot 3_church 2_church",
+    "result": "1_church",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "proot 3_church 2_church"
+  },
+  "decimalshl": {
+    "source": "λa.a (λs.λd.λp.makedecimal s (adddigits (trimdigits d) (trimdigits d)) p)",
+    "call": "decimalshl -0.5_decimal",
+    "result": "λv0.v0 (λv1.λv2.v2) (λv3.λv4.v3 1_church (v3 (λv7.λv8.v8) v4)) 1_church",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "decimalshl (λk.k (λx.λy.y) (λc.λn.c (λf.λx.x) (c 5_church n)) 1_church)"
+  },
+  "decimalshr": {
+    "source": "λa.a (λs.λd.λp.makedecimal s (digitproduct (trimdigits d) (λf.λx.f (f (f (f (f x)))))) (succ p))",
+    "call": "decimalshr -0.5_decimal",
+    "result": "λv0.v0 (λv1.λv2.v2) (λv3.λv4.v3 (λv5.λv6.v6) (v3 2_church (v3 5_church v4))) 2_church",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "decimalshr (λk.k (λx.λy.y) (λc.λn.c (λf.λx.x) (c 5_church n)) 1_church)"
+  },
+  "decimalpow": {
+    "source": "λa.λn.n (decimalmul a) (λk.k true (cons (λf.λx.f x) false) false)",
+    "call": "decimalpow -0.5_decimal 2_church",
+    "result": "λv0.v0 (λv1.λv2.v1) (λv3.λv4.v3 (λv5.λv6.v6) (v3 2_church (v3 5_church v4))) 2_church",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "decimalpow (λk.k (λx.λy.y) (λc.λn.c (λf.λx.x) (c 5_church n)) 1_church) 2_church"
+  },
+  "bnmul": {
+    "source": "y (λr.λa.λb.a (λh.λt.bnadd (h b false) (bnmake false (r t b))) false)",
+    "call": "bnmul (λc.λn.c (λa.λb.b) (λc.λn.c (λa.λb.a) (λc.λn.n))) (λc.λn.c (λa.λb.a) (λc.λn.c (λa.λb.a) (λc.λn.n)))",
+    "result": "λv0.λv1.v0 (λv2.λv3.v3) (λv4.λv5.v4 (λv6.λv7.v6) (λv8.λv9.v8 (λv10.λv11.v10) (λv12.λv13.v13)))",
+    "context": "二进制数2乘3，得到二进制数6。",
+    "requires": [],
+    "standaloneCall": "bnmul (λc.λn.c (λa.λb.b) (λc.λn.c (λa.λb.a) (λc.λn.n))) (λc.λn.c (λa.λb.a) (λc.λn.c (λa.λb.a) (λc.λn.n)))"
+  },
+  "bnadd": {
+    "source": "λa.λb.bnaddcarry a b false",
+    "call": "bnadd (λc.λn.c (λa.λb.b) (λc.λn.c (λa.λb.a) (λc.λn.n))) (λc.λn.c (λa.λb.a) (λc.λn.n))",
+    "result": "λv0.λv1.v0 (λv2.λv3.v2) (λv4.λv5.v4 (λv6.λv7.v6) (λv8.λv9.v9))",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "bnadd (λc.λn.c (λa.λb.b) (λc.λn.c (λa.λb.a) (λc.λn.n))) (λc.λn.c (λa.λb.a) (λc.λn.n))"
+  },
+  "bnaddcarry": {
+    "source": "y (λr.λa.λb.λc.a (λh.λt.b (λj.λu.bnmake (xor (xor h j) c) (r t u (pick (and h j) (and c (xor h j))))) (bnmake (xor h c) (r t false (and h c)))) (b (λj.λu.bnmake (xor j c) (r false u (and j c))) (c (node true false) false)))",
+    "call": "bnaddcarry (λc.λn.c (λa.λb.a) (λc.λn.n)) (λc.λn.c (λa.λb.a) (λc.λn.n)) 0_bool",
+    "result": "λv0.λv1.v0 (λv2.λv3.v3) (λv4.λv5.v4 (λv6.λv7.v6) (λv8.λv9.v9))",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "bnaddcarry (λc.λn.c (λa.λb.a) (λc.λn.n)) (λc.λn.c (λa.λb.a) (λc.λn.n)) (λx.λy.y)"
+  },
+  "bncompare": {
+    "source": "y (λr.λa.λb.a (λh.λt.b (λj.λu.r t u bnless (h (j bnequal bngreater) (j bnless bnequal)) bngreater) bngreater) (b (λj.λu.bnless) bnequal))",
+    "call": "bncompare (λc.λn.c (λa.λb.b) (λc.λn.c (λa.λb.a) (λc.λn.n))) (λc.λn.c (λa.λb.a) (λc.λn.c (λa.λb.a) (λc.λn.n)))",
+    "result": "λv0.λv1.λv2.v0",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "bncompare (λc.λn.c (λa.λb.b) (λc.λn.c (λa.λb.a) (λc.λn.n))) (λc.λn.c (λa.λb.a) (λc.λn.c (λa.λb.a) (λc.λn.n)))"
+  },
+  "bnle": {
+    "source": "λa.λb.bncompare a b true true false",
+    "call": "bnle (λc.λn.c (λa.λb.b) (λc.λn.c (λa.λb.a) (λc.λn.n))) (λc.λn.c (λa.λb.a) (λc.λn.c (λa.λb.a) (λc.λn.n)))",
+    "result": "λv0.λv1.v0",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "bnle (λc.λn.c (λa.λb.b) (λc.λn.c (λa.λb.a) (λc.λn.n))) (λc.λn.c (λa.λb.a) (λc.λn.c (λa.λb.a) (λc.λn.n)))"
+  },
+  "bndec": {
+    "source": "y (λr.λn.n (λh.λt.h (bnmake false t) (node true (r t))) false)",
+    "call": "bndec (λc.λn.c (λa.λb.b) (λc.λn.c (λa.λb.a) (λc.λn.n)))",
+    "result": "λv0.λv1.v0 (λv2.λv3.v2) (λv4.λv5.v5)",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "bndec (λc.λn.c (λa.λb.b) (λc.λn.c (λa.λb.a) (λc.λn.n)))"
+  },
+  "bnmake": {
+    "source": "λh.λt.h (node true t) (empty t false (node false t))",
+    "call": "bnmake 1_bool (λc.λn.c (λa.λb.a) (λc.λn.n))",
+    "result": "λv0.λv1.v0 (λv2.λv3.v2) (λv4.λv5.v4 (λv6.λv7.v6) (λv8.λv9.v9))",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "bnmake (λx.λy.x) (λc.λn.c (λa.λb.a) (λc.λn.n))"
+  },
+  "bndivmod": {
+    "source": "y (λr.λn.λd.n (λh.λt.r t d (λf.λq.(λg.bnle d g (pair (bnsub g d) (bnmake true q)) (pair g (bnmake false q))) (bnmake h f))) (pair false false))",
+    "call": "bndivmod (λc.λn.c (λa.λb.a) (λc.λn.c (λa.λb.a) (λc.λn.n))) (λc.λn.c (λa.λb.b) (λc.λn.c (λa.λb.a) (λc.λn.n)))",
+    "result": "λv0.v0 (λv1.λv2.v1 (λv3.λv4.v3) (λv5.λv6.v6)) (λv7.λv8.v7 (λv9.λv10.v9) (λv11.λv12.v12))",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "bndivmod (λc.λn.c (λa.λb.a) (λc.λn.c (λa.λb.a) (λc.λn.n))) (λc.λn.c (λa.λb.b) (λc.λn.c (λa.λb.a) (λc.λn.n)))"
+  },
+  "radd": {
+    "source": "λa.λb.iszero (a true) b (iszero (b true) a (pair (add (mul (a true) (b false)) (mul (b true) (a false))) (mul (a false) (b false))))",
+    "call": "radd (λk.k 1_church 2_church) (λk.k 1_church 3_church)",
+    "result": "λv0.v0 5_church 6_church",
+    "context": "1/2加1/3，得到5/6。",
+    "requires": [],
+    "standaloneCall": "radd (λk.k 1_church 2_church) (λk.k 1_church 3_church)"
+  },
+  "rsub": {
+    "source": "λa.λb.iszero (b true) a (pair (sub (mul (a true) (b false)) (mul (b true) (a false))) (mul (a false) (b false)))",
+    "call": "rsub (λk.k 2_church 3_church) (λk.k 1_church 3_church)",
+    "result": "λv0.v0 3_church 9_church",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "rsub (λk.k 2_church 3_church) (λk.k 1_church 3_church)"
+  },
+  "rdiv": {
+    "source": "λa.λn.pair (a true) (mul (a false) n)",
+    "call": "rdiv (λk.k 2_church 1_church) 3_church",
+    "result": "λv0.v0 2_church 3_church",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "rdiv (λk.k 2_church 1_church) 3_church"
+  },
+  "divmod": {
+    "source": "λm.λb.λe.(λr.m (λs.s (λl.λf.λq.l (λt.λk.k t (succ f) q) (λk.k r false (succ q)))) (λk.k r false false) (λl.λf.λq.e q f)) (pred b (λt.λn.λd.n t) false)",
+    "call": "divmod 7_church 3_church (λq.λr.λk.k q r)",
+    "result": "λv0.v0 2_church 1_church",
+    "context": "7除3，返回商2、余数1。",
+    "requires": [],
+    "standaloneCall": "divmod 7_church 3_church (λq.λr.λk.k q r)"
+  },
+  "remainder": {
+    "source": "λm.λd.m (λr.leq d (succ r) 0 (succ r)) 0",
+    "call": "remainder 7_church 3_church",
+    "result": "1_church",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "remainder 7_church 3_church"
+  },
+  "maxnat": {
+    "source": "λa.λb.leq a b b a",
+    "call": "maxnat 2_church 3_church",
+    "result": "3_church",
+    "context": "比较2与3，返回较大的3。",
+    "requires": [],
+    "standaloneCall": "maxnat 2_church 3_church"
+  },
+  "padrightdigits": {
+    "source": "λn.λd.n (λl.add l (cons 0 false)) d",
+    "call": "padrightdigits 1_church [2_church]",
+    "result": "λv0.λv1.v0 2_church (v0 (λv4.λv5.v5) v1)",
+    "context": "在数位列表[2]的右侧补一个零，得到[2,0]。",
+    "requires": [],
+    "standaloneCall": "padrightdigits 1_church (λc.λn.c 2_church n)"
+  },
+  "node": {
+    "source": "λh.λt.λc.λn.c h t",
+    "call": "node 1_bool (λc.λn.n)",
+    "result": "λv0.λv1.v0 (λv2.λv3.v2) (λv4.λv5.v5)",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "node (λx.λy.x) (λc.λn.n)"
+  },
+  "slexle": {
+    "source": "y (λr.λa.λb.a (λh.λt.b (λk.λf.nateq h k (r t f) (leq h k)) false) true)",
+    "call": "slexle (λc.λn.c 2_church (λc.λn.n)) (λc.λn.c 3_church (λc.λn.n))",
+    "result": "λv0.λv1.v0",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "slexle (λc.λn.c 2_church (λc.λn.n)) (λc.λn.c 3_church (λc.λn.n))"
+  },
+  "encodepoly": {
+    "source": "λg.(λs.iszero s (cons (pair false (λf.λx.f x)) false) ((λb.(λv.v (λn.λr.λd.iszero r d (divmod r b (λq.λh.n q (cons (pair h (λf.λx.f x)) d)))) false v false) (g b)) (succ s))) (g (λf.λx.f x))",
+    "call": "encodepoly (λx.x)",
+    "result": "λv0.λv1.v0 (λv2.v2 1_church 1_church) (v0 (λv7.v7 (λv8.λv9.v9) 1_church) v1)",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "encodepoly (λx.x)"
+  },
+  "w": {
+    "source": "λf.λx.f x x",
+    "call": "w (λa.λb.a) 3_church",
+    "result": "3_church",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "w (λa.λb.a) 3_church"
+  },
+  "s": {
+    "source": "λf.λg.λx.f x (g x)",
+    "call": "s 1_bool 1_bool 3_church",
+    "result": "3_church",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "s (λx.λy.x) (λx.λy.x) 3_church"
+  },
+  "divstate": {
+    "source": "λm.λn.m (quotstep n) (pair m 0)",
+    "call": "divstate (7_church) (2_church)",
+    "result": "λv0.v0 1_church 3_church",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "divstate 7_church 2_church"
+  },
+  "quotstep": {
+    "source": "λn.λp.p (λr.λq.leq n r (pair (sub r n) (succ q)) (pair r q))",
+    "call": "quotstep 2_church (λk.k 5_church 1_church)",
+    "result": "λv0.v0 3_church 2_church",
+    "context": "除数2，原状态(余数5,商1)；更新为(余数3,商2)。",
+    "requires": [],
+    "standaloneCall": "quotstep 2_church (λk.k 5_church 1_church)"
+  },
+  "search": {
+    "source": "λo.λt.λs.y (λf.λc.λp.(λv.leq v t (leq t v c (f (succ c) c)) p) (o c)) s 0",
+    "call": "search (λv0.λv1.λv2.v0 v1 (v0 v1 v2)) (7_church) (λv0.λv1.v1)",
+    "result": "3_church",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "search (λv0.λv1.λv2.v0 v1 (v0 v1 v2)) 7_church (λv0.λv1.v1)"
+  },
+  "natquot": {
+    "source": "λm.λn.natdivstate m n false",
+    "call": "natquot (7_church) (3_church)",
+    "result": "2_church",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "natquot 7_church 3_church"
+  },
+  "natdivstate": {
+    "source": "λm.λn.(λf.m (λs.s (λl.λr.λq.l (λt.λk.k t (succ r) q) (λk.k f 0 (succ q)))) (λk.k f 0 0) (λl.λr.λq.pair r q)) (pred n (λt.λf.λd.f t) false)",
+    "call": "natdivstate (7_church) (3_church)",
+    "result": "λv0.v0 1_church 2_church",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "natdivstate 7_church 3_church"
+  },
+  "natmod": {
+    "source": "λm.λn.natdivstate m n true",
+    "call": "natmod (7_church) (3_church)",
+    "result": "1_church",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "natmod 7_church 3_church"
+  },
+  "natpow": {
+    "source": "λa.λn.n (mul a) 1",
+    "call": "natpow (2_church) (3_church)",
+    "result": "8_church",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "natpow 2_church 3_church"
+  },
+  "natgcd": {
+    "source": "y (λg.λa.λb.iszero b a (g b (natmod a b)))",
+    "call": "natgcd (12_church) (8_church)",
+    "result": "4_church",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "natgcd 12_church 8_church"
+  },
+  "same": {
+    "source": "λa.λb.iszero (sub a b) (iszero (sub b a)) false",
+    "call": "same (4_church) (7_church)",
+    "result": "λv0.λv1.v1",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "same 4_church 7_church"
+  },
+  "delaycollect": {
+    "source": "λn.λi.λf.n (λr.λp.λo.λb.r b (λt.o (cons p t))) (λp.λo.o false) i f",
+    "call": "delaycollect 3_church 0_bool (λx.x) 1_bool 0_bool 1_bool",
+    "result": "λv0.λv1.v0 (λv2.λv3.v3) (v0 (λv4.λv5.v4) (v0 (λv6.λv7.v7) v1))",
+    "context": "收集三拍的一拍延迟输出，读取函数取完整列表。",
+    "requires": [],
+    "standaloneCall": "delaycollect 3_church (λx.λy.y) (λx.x) (λx.λy.x) (λx.λy.y) (λx.λy.x)"
+  },
+  "bitat": {
+    "source": "λn.λl.iszero n false (l (λh.λr.λk.iszero k h (r (pred k))) (λk.false) (pred n))",
+    "call": "bitat 2_church [0_bool,1_bool,0_bool]",
+    "result": "λv0.λv1.v0",
+    "context": "读取布尔列表第二项，得到真。",
+    "requires": [],
+    "standaloneCall": "bitat 2_church (λc.λn.c (λx.λy.y) (c (λx.λy.x) (c (λx.λy.y) n)))"
+  },
+  "zipbits": {
+    "source": "y (λr.λo.λa.λb.a (λh.λt.b (λj.λu.cons (o h j) (r o t u)) (cons (o h false) (r o t false))) (b (λj.λu.cons (o false j) (r o false u)) false))",
+    "call": "zipbits (λv0.λv1.v0 v1 (λv2.λv3.v3)) (λv0.λv1.v0 (λv2.λv3.v2) (λv4.λv5.v4 (λv6.λv7.v7) (λv8.λv9.v8 (λv10.λv11.v10) (λv12.λv13.v13)))) (λv0.λv1.v0 (λv2.λv3.v2) (λv4.λv5.v4 (λv6.λv7.v6) (λv8.λv9.v9)))",
+    "result": "λv0.λv1.v0 (λv2.λv3.v2) (v0 (λv4.λv5.v5) (v0 (λv6.λv7.v7) v1))",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "zipbits (λv0.λv1.v0 v1 (λv2.λv3.v3)) (λv0.λv1.v0 (λv2.λv3.v2) (λv4.λv5.v4 (λv6.λv7.v7) (λv8.λv9.v8 (λv10.λv11.v10) (λv12.λv13.v13)))) (λv0.λv1.v0 (λv2.λv3.v2) (λv4.λv5.v4 (λv6.λv7.v6) (λv8.λv9.v9)))"
+  },
+  "addbitsstep": {
+    "source": "y (λr.λa.λb.λc.a (λh.λt.b (λj.λu.addbit r h j t u c) (addbit r h false t false c)) (b (λj.λu.addbit r false j false u c) (c (cons true false) false)))",
+    "call": "addbitsstep (λv0.λv1.v0 (λv2.λv3.v2) (λv4.λv5.v4 (λv6.λv7.v6) (λv8.λv9.v8 (λv10.λv11.v10) (λv12.λv13.v13)))) (λv0.λv1.v0 (λv2.λv3.v2) (λv4.λv5.v5)) (λv0.λv1.v1)",
+    "result": "λv0.λv1.v0 (λv2.λv3.v3) (v0 (λv4.λv5.v5) (v0 (λv6.λv7.v7) (v0 (λv8.λv9.v8) v1)))",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "addbitsstep (λv0.λv1.v0 (λv2.λv3.v2) (λv4.λv5.v4 (λv6.λv7.v6) (λv8.λv9.v8 (λv10.λv11.v10) (λv12.λv13.v13)))) (λv0.λv1.v0 (λv2.λv3.v2) (λv4.λv5.v5)) (λv0.λv1.v1)"
+  },
+  "fromscott": {
+    "source": "y (λr.λl.l (λh.λt.cons h (r t)) false)",
+    "call": "fromscott (λv0.λv1.v0 (λv2.λv3.v2) (λv4.λv5.v4 (λv6.λv7.v7) (λv8.λv9.v8 (λv10.λv11.v10) (λv12.λv13.v12 (λv14.λv15.v14) (λv16.λv17.v17)))))",
+    "result": "λv0.λv1.v0 (λv2.λv3.v2) (v0 (λv4.λv5.v5) (v0 (λv6.λv7.v6) (v0 (λv8.λv9.v8) v1)))",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "fromscott (λv0.λv1.v0 (λv2.λv3.v2) (λv4.λv5.v4 (λv6.λv7.v7) (λv8.λv9.v8 (λv10.λv11.v10) (λv12.λv13.v12 (λv14.λv15.v14) (λv16.λv17.v17)))))"
+  },
+  "incbits": {
+    "source": "y (λr.λa.a (λh.λt.h (node false (r t)) (node true t)) (node true false))",
+    "call": "incbits (λv0.λv1.v0 (λv2.λv3.v3) (λv4.λv5.v4 (λv6.λv7.v7) (λv8.λv9.v8 (λv10.λv11.v10) (λv12.λv13.v12 (λv14.λv15.v14) (λv16.λv17.v17)))))",
+    "result": "λv0.λv1.v0 (λv2.λv3.v2) (λv4.λv5.v4 (λv6.λv7.v7) (λv8.λv9.v8 (λv10.λv11.v10) (λv12.λv13.v12 (λv14.λv15.v14) (λv16.λv17.v17))))",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "incbits (λv0.λv1.v0 (λv2.λv3.v3) (λv4.λv5.v4 (λv6.λv7.v7) (λv8.λv9.v8 (λv10.λv11.v10) (λv12.λv13.v12 (λv14.λv15.v14) (λv16.λv17.v17)))))"
+  },
+  "bntodigits": {
+    "source": "λn.empty n (cons digit0 false) (reverse (bntodigitsrev n))",
+    "call": "bntodigits (λv0.λv1.v0 (λv2.λv3.v2) (λv4.λv5.v4 (λv6.λv7.v7) (λv8.λv9.v8 (λv10.λv11.v10) (λv12.λv13.v12 (λv14.λv15.v14) (λv16.λv17.v17)))))",
+    "result": "λv0.λv1.v0 (λv2.λv3.λv4.λv5.λv6.λv7.λv8.λv9.λv10.λv11.v3) (v0 (λv12.λv13.λv14.λv15.λv16.λv17.λv18.λv19.λv20.λv21.v15) v1)",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "bntodigits (λv0.λv1.v0 (λv2.λv3.v2) (λv4.λv5.v4 (λv6.λv7.v7) (λv8.λv9.v8 (λv10.λv11.v10) (λv12.λv13.v12 (λv14.λv15.v14) (λv16.λv17.v17)))))"
+  },
+  "bntodigitsrev": {
+    "source": "y (λr.λn.empty n false (bndivmod n bn10 (λf.λq.cons (bntodigit f) (r q))))",
+    "call": "bntodigitsrev (λv0.λv1.v0 (λv2.λv3.v2) (λv4.λv5.v4 (λv6.λv7.v7) (λv8.λv9.v8 (λv10.λv11.v10) (λv12.λv13.v12 (λv14.λv15.v14) (λv16.λv17.v17)))))",
+    "result": "λv0.λv1.v0 (λv2.λv3.λv4.λv5.λv6.λv7.λv8.λv9.λv10.λv11.v5) (v0 (λv12.λv13.λv14.λv15.λv16.λv17.λv18.λv19.λv20.λv21.v13) v1)",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "bntodigitsrev (λv0.λv1.v0 (λv2.λv3.v2) (λv4.λv5.v4 (λv6.λv7.v7) (λv8.λv9.v8 (λv10.λv11.v10) (λv12.λv13.v12 (λv14.λv15.v14) (λv16.λv17.v17)))))"
+  },
+  "bntobinary": {
+    "source": "λn.empty n (cons false false) (reverse (fromscott n))",
+    "call": "bntobinary (λc.λn.c (λa.λb.b) (λc.λn.c (λa.λb.a) (λc.λn.n)))",
+    "result": "λv0.λv1.v0 (λv2.λv3.v2) (v0 (λv4.λv5.v5) v1)",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "bntobinary (λc.λn.c (λa.λb.b) (λc.λn.c (λa.λb.a) (λc.λn.n)))"
+  },
+  "map2": {
+    "source": "λf.λl.l (λh.λt.cons (f h) t) false",
+    "call": "map2 (λn.λf.λx.f (n f x)) [1_church,2_church]",
+    "result": "λv0.λv1.v0 2_church (v0 3_church v1)",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "map2 (λn.λf.λx.f (n f x)) (λc.λn.c 1_church (c 2_church n))"
+  },
+  "maxscale": {
+    "source": "λa.λb.lt a b b a",
+    "call": "maxscale (1_church) (1_church)",
+    "result": "1_church",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "maxscale 1_church 1_church"
+  },
+  "lt": {
+    "source": "λa.λb.not (iszero (sub b a))",
+    "call": "lt (1_church) (1_church)",
+    "result": "λv0.λv1.v1",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "lt 1_church 1_church"
+  },
+  "eq": {
+    "source": "λa.λb.and (iszero (sub a b)) (iszero (sub b a))",
+    "call": "eq (2_church) (1_church)",
+    "result": "λv0.λv1.v1",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "eq 2_church 1_church"
+  },
+  "dtrimparts": {
+    "source": "λp.λd.λf.λe.(λr.e (drop r (sub f p)) (nth r (sub f p))) (reverse d)",
+    "call": "dtrimparts 2_church [1_church,2_church,3_church,9_church] 3_church (λr.λd.λk.k r d)",
+    "result": "λv0.v0 (λv1.λv2.v1 3_church (v1 2_church (v1 1_church v2))) 9_church",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "dtrimparts 2_church (λc.λn.c 1_church (c 2_church (c 3_church (c 9_church n)))) 3_church (λr.λd.λk.k r d)"
+  },
+  "dsignnorm": {
+    "source": "λs.λd.digitsany d s true",
+    "call": "dsignnorm (λv0.λv1.v1) (λv0.λv1.v0 1_church (v0 2_church (v0 3_church v1)))",
+    "result": "λv0.λv1.v1",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "dsignnorm (λv0.λv1.v1) (λv0.λv1.v0 1_church (v0 2_church (v0 3_church v1)))"
+  },
+  "fractionany": {
+    "source": "λd.λp.reverse d (λh.λr.λk.iszero k false (iszero h (r (pred k)) true)) (λk.false) p",
+    "call": "fractionany (λv0.λv1.v0 1_church (v0 2_church (v0 5_church v1))) (2_church)",
+    "result": "λv0.λv1.v0",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "fractionany (λv0.λv1.v0 1_church (v0 2_church (v0 5_church v1))) 2_church"
+  },
+  "dmagle": {
+    "source": "λa.λf.λb.λg.(λp.dcomparealigned (padrightdigits (sub p f) a) (padrightdigits (sub p g) b)) (maxnat f g)",
+    "call": "dmagle (λv0.λv1.v0 (λv2.λv3.v3) (v0 1_church v1)) (1_church) (λv0.λv1.v0 (λv2.λv3.v3) (v0 1_church v1)) (1_church)",
+    "result": "λv0.λv1.v0",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "dmagle (λv0.λv1.v0 (λv2.λv3.v3) (v0 1_church v1)) 1_church (λv0.λv1.v0 (λv2.λv3.v3) (v0 1_church v1)) 1_church"
+  },
+  "dcomparealigned": {
+    "source": "λa.λb.(λn.slexle (toscott (leftpad (sub n (length a)) a)) (toscott (leftpad (sub n (length b)) b))) (maxnat (length a) (length b))",
+    "call": "dcomparealigned (λv0.λv1.v0 (λv2.λv3.v3) (v0 1_church v1)) (λv0.λv1.v0 (λv2.λv3.v3) (v0 1_church v1))",
+    "result": "λv0.λv1.v0",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "dcomparealigned (λv0.λv1.v0 (λv2.λv3.v3) (v0 1_church v1)) (λv0.λv1.v0 (λv2.λv3.v3) (v0 1_church v1))"
+  },
+  "nateq": {
+    "source": "λa.λb.leq a b (leq b a) false",
+    "call": "nateq (λv0.λv1.v1) (λv0.λv1.v1)",
+    "result": "λv0.λv1.v0",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "nateq (λv0.λv1.v1) (λv0.λv1.v1)"
+  },
+  "paddecimal": {
+    "source": "λp.λd.sub (succ p) (length d) (cons 0) d",
+    "call": "paddecimal (λv0.λv1.v1) (λv0.λv1.v0 1_church (v0 2_church v1))",
+    "result": "λv0.λv1.v0 1_church (v0 2_church v1)",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "paddecimal (λv0.λv1.v1) (λv0.λv1.v0 1_church (v0 2_church v1))"
+  },
+  "decimaldigits": {
+    "source": "λn.iszero n (cons 0 false) (ndigits n)",
+    "call": "decimaldigits (12_church)",
+    "result": "λv0.λv1.v0 1_church (v0 2_church v1)",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "decimaldigits 12_church"
+  },
+  "ndigits": {
+    "source": "y (λd.λn.iszero n false (natdivstate n 10 (λr.λq.add (d q) (cons r false))))",
+    "call": "ndigits (12_church)",
+    "result": "λv0.λv1.v0 1_church (v0 2_church v1)",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "ndigits 12_church"
+  },
+  "collatzall": {
+    "source": "y (λr.λn.cons n (bneq n bn1 false (r (collatznext n))))",
+    "call": "collatzall (λv0.λv1.v0 (λv2.λv3.v2) (λv4.λv5.v4 (λv6.λv7.v6) (λv8.λv9.v9)))",
+    "result": "λv0.λv1.v0 (λv2.λv3.v2 (λv4.λv5.v4) (λv6.λv7.v6 (λv8.λv9.v8) (λv10.λv11.v11))) (v0 (λv12.λv13.v12 (λv14.λv15.v15) (λv16.λv17.v16 (λv18.λv19.v18) (λv20.λv21.v20 (λv22.λv23.v23) (λv24.λv25.v24 (λv26.λv27.v26) (λv28.λv29.v29))))) (v0 (λv16.λv17.v16 (λv18.λv19.v18) (λv20.λv21.v20 (λv22.λv23.v23) (λv24.λv25.v24 (λv26.λv27.v26) (λv28.λv29.v29)))) (v0 (λv30.λv31.v30 (λv32.λv33.v33) (λv34.λv35.v34 (λv36.λv37.v37) (λv38.λv39.v38 (λv40.λv41.v41) (λv42.λv43.v42 (λv44.λv45.v45) (λv46.λv47.v46 (λv48.λv49.v48) (λv50.λv51.v51)))))) (v0 (λv34.λv35.v34 (λv36.λv37.v37) (λv38.λv39.v38 (λv40.λv41.v41) (λv42.λv43.v42 (λv44.λv45.v45) (λv46.λv47.v46 (λv48.λv49.v48) (λv50.λv51.v51))))) (v0 (λv38.λv39.v38 (λv40.λv41.v41) (λv42.λv43.v42 (λv44.λv45.v45) (λv46.λv47.v46 (λv48.λv49.v48) (λv50.λv51.v51)))) (v0 (λv42.λv43.v42 (λv44.λv45.v45) (λv46.λv47.v46 (λv48.λv49.v48) (λv50.λv51.v51))) (v0 (λv46.λv47.v46 (λv48.λv49.v48) (λv50.λv51.v51)) v1)))))))",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "collatzall (λv0.λv1.v0 (λv2.λv3.v2) (λv4.λv5.v4 (λv6.λv7.v6) (λv8.λv9.v9)))"
+  },
+  "bntochurch": {
+    "source": "y (λr.λn.n (λh.λt.λf.λx.r t f (r t f (h (f x) x))) false)",
+    "call": "bntochurch (λv0.λv1.v0 (λv2.λv3.v2) (λv4.λv5.v4 (λv6.λv7.v6) (λv8.λv9.v9)))",
+    "result": "3_church",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "bntochurch (λv0.λv1.v0 (λv2.λv3.v2) (λv4.λv5.v4 (λv6.λv7.v6) (λv8.λv9.v9)))"
+  },
+  "bntochurchdigits": {
+    "source": "λn.empty n (cons false false) (reverse (bntochurchdigitsrev n))",
+    "call": "bntochurchdigits (λv0.λv1.v0 (λv2.λv3.v2) (λv4.λv5.v4 (λv6.λv7.v6) (λv8.λv9.v9)))",
+    "result": "λv0.λv1.v0 3_church v1",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "bntochurchdigits (λv0.λv1.v0 (λv2.λv3.v2) (λv4.λv5.v4 (λv6.λv7.v6) (λv8.λv9.v9)))"
+  },
+  "bntochurchdigitsrev": {
+    "source": "y (λr.λn.empty n false (bndivmod n bn10 (λf.λq.cons (bntochurch f) (r q))))",
+    "call": "bntochurchdigitsrev (λv0.λv1.v0 (λv2.λv3.v2) (λv4.λv5.v4 (λv6.λv7.v6) (λv8.λv9.v9)))",
+    "result": "λv0.λv1.v0 3_church v1",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "bntochurchdigitsrev (λv0.λv1.v0 (λv2.λv3.v2) (λv4.λv5.v4 (λv6.λv7.v6) (λv8.λv9.v9)))"
+  },
+  "collatzprefix": {
+    "source": "y (λr.λc.λn.empty c false (cons n (bneq n bn1 false (r (bndec c) (collatznext n)))))",
+    "call": "collatzprefix (λc.λn.c (λa.λb.b) (λc.λn.c (λa.λb.a) (λc.λn.n))) (λc.λn.c (λa.λb.b) (λc.λn.c (λa.λb.a) (λc.λn.n)))",
+    "result": "λv0.λv1.v0 (λv2.λv3.v2 (λv4.λv5.v5) (λv6.λv7.v6 (λv8.λv9.v8) (λv10.λv11.v11))) (v0 (λv12.λv13.v12 (λv14.λv15.v14) (λv16.λv17.v17)) v1)",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "collatzprefix (λc.λn.c (λa.λb.b) (λc.λn.c (λa.λb.a) (λc.λn.n))) (λc.λn.c (λa.λb.b) (λc.λn.c (λa.λb.a) (λc.λn.n)))"
+  },
+  "gijsprefix": {
+    "source": "λc.streamtake c (gijsstream false false)",
+    "call": "gijsprefix (λv0.λv1.v0 (λv2.λv3.v2) (λv4.λv5.v4 (λv6.λv7.v7) (λv8.λv9.v8 (λv10.λv11.v11) (λv12.λv13.v12 (λv14.λv15.v14) (λv16.λv17.v17)))))",
+    "result": "λv0.λv1.v0 (λv2.λv3.v2 (λv4.λv5.v4) (λv6.λv7.v7)) (v0 (λv8.λv9.v8 (λv10.λv11.v10) (λv12.λv13.v13)) (v0 (λv14.λv15.v14 (λv16.λv17.v17) (λv18.λv19.v18 (λv20.λv21.v20) (λv22.λv23.v23))) (v0 (λv24.λv25.v24 (λv26.λv27.v26) (λv28.λv29.v29)) (v0 (λv30.λv31.v30 (λv32.λv33.v32) (λv34.λv35.v35)) (v0 (λv36.λv37.v36 (λv38.λv39.v39) (λv40.λv41.v40 (λv42.λv43.v42) (λv44.λv45.v45))) (v0 (λv46.λv47.v46 (λv48.λv49.v49) (λv50.λv51.v50 (λv52.λv53.v52) (λv54.λv55.v55))) (v0 (λv56.λv57.v56 (λv58.λv59.v59) (λv60.λv61.v60 (λv62.λv63.v62) (λv64.λv65.v65))) (v0 (λv66.λv67.v66 (λv68.λv69.v68) (λv70.λv71.v70 (λv72.λv73.v72) (λv74.λv75.v75))) v1))))))))",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "gijsprefix (λv0.λv1.v0 (λv2.λv3.v2) (λv4.λv5.v4 (λv6.λv7.v7) (λv8.λv9.v8 (λv10.λv11.v11) (λv12.λv13.v12 (λv14.λv15.v14) (λv16.λv17.v17)))))"
+  },
+  "curling": {
+    "source": "λh.λl.y (λr.λs.λb.bnle s (bndivmod l bn2 false) ((λk.r (incbits s) (bnle b k k b)) (blockrepeat (stake s h) h)) b) bn1 bn1",
+    "call": "curling (λv0.λv1.v0 (λv2.λv3.v2 (λv4.λv5.v4) (λv6.λv7.v7)) (λv8.λv9.v9)) (λv0.λv1.v0 (λv2.λv3.v2) (λv4.λv5.v5))",
+    "result": "λv0.λv1.v0 (λv2.λv3.v2) (λv4.λv5.v5)",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "curling (λv0.λv1.v0 (λv2.λv3.v2 (λv4.λv5.v4) (λv6.λv7.v7)) (λv8.λv9.v9)) (λv0.λv1.v0 (λv2.λv3.v2) (λv4.λv5.v5))"
+  },
+  "goodsteinall": {
+    "source": "y (λr.λn.λb.cons n (empty n false (r (goodsteinnext n b) (incbits b))))",
+    "call": "goodsteinall (λv0.λv1.v0 (λv2.λv3.v2) (λv4.λv5.v4 (λv6.λv7.v6) (λv8.λv9.v9))) (λv0.λv1.v0 (λv2.λv3.v3) (λv4.λv5.v4 (λv6.λv7.v6) (λv8.λv9.v9)))",
+    "result": "λv0.λv1.v0 (λv2.λv3.v2 (λv4.λv5.v4) (λv6.λv7.v6 (λv8.λv9.v8) (λv10.λv11.v11))) (v0 (λv12.λv13.v12 (λv14.λv15.v14) (λv16.λv17.v16 (λv18.λv19.v18) (λv20.λv21.v21))) (v0 (λv22.λv23.v22 (λv24.λv25.v24) (λv26.λv27.v26 (λv28.λv29.v28) (λv30.λv31.v31))) (v0 (λv32.λv33.v32 (λv34.λv35.v35) (λv36.λv37.v36 (λv38.λv39.v38) (λv40.λv41.v41))) (v0 (λv42.λv43.v42 (λv44.λv45.v44) (λv46.λv47.v47)) (v0 (λv48.λv49.v49) v1)))))",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "goodsteinall (λv0.λv1.v0 (λv2.λv3.v2) (λv4.λv5.v4 (λv6.λv7.v6) (λv8.λv9.v9))) (λv0.λv1.v0 (λv2.λv3.v3) (λv4.λv5.v4 (λv6.λv7.v6) (λv8.λv9.v9)))"
+  },
+  "goodsteinnext": {
+    "source": "λn.λb.bndec (goodsteinchange n b)",
+    "call": "goodsteinnext (λv0.λv1.v0 (λv2.λv3.v2) (λv4.λv5.v4 (λv6.λv7.v6) (λv8.λv9.v9))) (λv0.λv1.v0 (λv2.λv3.v3) (λv4.λv5.v4 (λv6.λv7.v6) (λv8.λv9.v9)))",
+    "result": "λv0.λv1.v0 (λv2.λv3.v2) (λv4.λv5.v4 (λv6.λv7.v6) (λv8.λv9.v9))",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "goodsteinnext (λv0.λv1.v0 (λv2.λv3.v2) (λv4.λv5.v4 (λv6.λv7.v6) (λv8.λv9.v9))) (λv0.λv1.v0 (λv2.λv3.v3) (λv4.λv5.v4 (λv6.λv7.v6) (λv8.λv9.v9)))"
+  },
+  "goodsteinchange": {
+    "source": "y (λc.λn.λb.y (λw.λr.λe.empty r false (bndivmod r b (λf.λq.empty f (w q (incbits e)) (bnadd (bnmul f (bnpow (incbits b) (c e b))) (w q (incbits e)))))) n false)",
+    "call": "goodsteinchange (λv0.λv1.v0 (λv2.λv3.v2) (λv4.λv5.v4 (λv6.λv7.v6) (λv8.λv9.v9))) (λv0.λv1.v0 (λv2.λv3.v3) (λv4.λv5.v4 (λv6.λv7.v6) (λv8.λv9.v9)))",
+    "result": "λv0.λv1.v0 (λv2.λv3.v3) (λv4.λv5.v4 (λv6.λv7.v7) (λv8.λv9.v8 (λv10.λv11.v10) (λv12.λv13.v13)))",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "goodsteinchange (λv0.λv1.v0 (λv2.λv3.v2) (λv4.λv5.v4 (λv6.λv7.v6) (λv8.λv9.v9))) (λv0.λv1.v0 (λv2.λv3.v3) (λv4.λv5.v4 (λv6.λv7.v6) (λv8.λv9.v9)))"
+  },
+  "goodsteinprefix": {
+    "source": "y (λr.λc.λn.λb.empty c false (cons n (empty n false (r (bndec c) (goodsteinnext n b) (incbits b)))))",
+    "call": "goodsteinprefix (λc.λn.c (λa.λb.a) (λc.λn.n)) (λc.λn.c (λa.λb.b) (λc.λn.c (λa.λb.a) (λc.λn.n))) (λc.λn.c (λa.λb.b) (λc.λn.c (λa.λb.a) (λc.λn.n)))",
+    "result": "λv0.λv1.v0 (λv2.λv3.v2 (λv4.λv5.v5) (λv6.λv7.v6 (λv8.λv9.v8) (λv10.λv11.v11))) v1",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "goodsteinprefix (λc.λn.c (λa.λb.a) (λc.λn.n)) (λc.λn.c (λa.λb.b) (λc.λn.c (λa.λb.a) (λc.λn.n))) (λc.λn.c (λa.λb.b) (λc.λn.c (λa.λb.a) (λc.λn.n)))"
+  },
+  "a000040": {
+    "source": "λn.pred n (λp.nextprime (succ p)) 2",
+    "call": "a000040 (1_church)",
+    "result": "2_church",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "a000040 1_church"
+  },
+  "nextprime": {
+    "source": "y (λr.λn.primecheck n n (r (succ n)))",
+    "call": "nextprime (3_church)",
+    "result": "3_church",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "nextprime 3_church"
+  },
+  "primecheck": {
+    "source": "λn.leq 2 n (pred (pred n) (λp.pair (succ (fst p)) (snd p (iszero (remainder n (fst p)) false true) false)) (pair 2 true) false) false",
+    "call": "primecheck (3_church)",
+    "result": "λv0.λv1.v0",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "primecheck 3_church"
+  },
+  "evalpoly": {
+    "source": "λp.λx.fold (λr.λa.radd (rmul r x) a) (pair false (λf.λg.f g)) p",
+    "call": "evalpoly (λv0.λv1.v0 (λv2.v2 2_church 1_church) (v0 (λv7.v7 3_church 1_church) v1)) (2_church)",
+    "result": "λv0.v0 7_church 1_church",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "evalpoly (λv0.λv1.v0 (λv2.v2 2_church 1_church) (v0 (λv7.v7 3_church 1_church) v1)) 2_church"
+  },
+  "imake": {
+    "source": "λs.λm.λk.k (iszero m true s) m",
+    "call": "imake 0_bool 2_church",
+    "result": "λv0.v0 (λv1.λv2.v2) 2_church",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "imake (λx.λy.y) 2_church"
+  },
+  "numerror": {
+    "source": "λf.λk.k (λa.λb.λc.c) f",
+    "call": "numerror 1_church",
+    "result": "λv0.v0 (λv1.λv2.λv3.v3) 1_church",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "numerror 1_church"
+  },
+  "qread": {
+    "source": "λq.λe.q (λa.λd.a (λs.λn.e s n d))",
+    "call": "qread 1/2_q (λs.λn.λd.λk.k s n d)",
+    "result": "λv0.v0 (λv1.λv2.v1) 1_church 2_church",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "qread (λk.k (λk.k (λa.λb.a) 1_church) 2_church) (λs.λn.λd.λk.k s n d)"
+  },
+  "filter": {
+    "source": "λp.λl.λc.λn.l (λh.λr.p h (c h r) r) n",
+    "call": "filter (λn.n (λx.0_bool) 1_bool) [0_church,1_church,0_church]",
+    "result": "λv0.λv1.v0 (λv2.λv3.v3) (v0 (λv4.λv5.v5) v1)",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "filter (λn.n (λx.λx.λy.y) (λx.λy.x)) (λc.λn.c (λf.λx.x) (c 1_church (c (λf.λx.x) n)))"
+  },
+  "addbit": {
+    "source": "λr.λh.λj.λt.λu.λc.(λv.cons (xor v c) (r t u (pick (and h j) (and c v)))) (xor h j)",
+    "call": "addbit (λt.λu.λcarry.λc.λn.c carry n) 1_bool 1_bool [] [] 0_bool",
+    "result": "λv0.λv1.v0 (λv2.λv3.v3) (v0 (λv4.λv5.v4) v1)",
+    "context": "只算一位：1+1+进位0。有限的后续函数只输出最终进位；结果低位在前为[假,真]，即二进制10。",
+    "requires": [],
+    "standaloneCall": "addbit (λt.λu.λcarry.λc.λn.c carry n) (λx.λy.x) (λx.λy.x) (λc.λn.n) (λc.λn.n) (λx.λy.y)"
+  },
+  "bntodigit": {
+    "source": "λn.λx.λf.λg.λh.λy.λz.λa.λb.λc.λd.bneq n false x (bneq n bn1 f (bneq n bn2 g (bneq n bn3 h (bneq n bn4 y (bneq n bn5 z (bneq n bn6 a (bneq n bn7 b (bneq n bn8 c d))))))))",
+    "call": "bntodigit (λc.λn.c (λa.λb.b) (λc.λn.c (λa.λb.a) (λc.λn.n)))",
+    "result": "λv0.λv1.λv2.λv3.λv4.λv5.λv6.λv7.λv8.λv9.v2",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "bntodigit (λc.λn.c (λa.λb.b) (λc.λn.c (λa.λb.a) (λc.λn.n)))"
+  },
+  "alignplaces": {
+    "source": "λa.λb.λe.a (λs.λd.λf.b (λg.λh.λy.(λp.forcedigits (trimdigits (add d (sub p f (cons false) false))) (λx.forcedigits (trimdigits (add h (sub p y (cons false) false))) (λz.e s g x z p))) (maxscale f y)))",
+    "call": "alignplaces 0.4_decimal 0.25_decimal (λsa.λsb.λx.λz.λp.λk.k x z p)",
+    "result": "λv0.v0 (λv1.λv2.v1 4_church (v1 (λv5.λv6.v6) v2)) (λv7.λv8.v7 2_church (v7 5_church v8)) 2_church",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "alignplaces (λk.k (λx.λy.x) (λc.λn.c (λf.λx.x) (c 4_church n)) 1_church) (λk.k (λx.λy.x) (λc.λn.c (λf.λx.x) (c 2_church (c 5_church n))) 2_church) (λsa.λsb.λx.λz.λp.λk.k x z p)"
+  },
+  "fold": {
+    "source": "λs.λi.λd.d (λh.λn.λf.n (s f h)) (λf.f) i",
+    "call": "fold (λm.λn.λf.λx.m f (n f x)) 0_church [1_church,2_church]",
+    "result": "3_church",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "fold (λm.λn.λf.λx.m f (n f x)) (λf.λx.x) (λc.λn.c 1_church (c 2_church n))"
+  },
+  "dmakedigits": {
+    "source": "λs.λd.λp.λk.k (dsignnorm s d) (d (λh.λr.d) (cons 0 false)) p",
+    "call": "dmakedigits 0_bool [1_church,2_church] 1_church",
+    "result": "λv0.v0 (λv1.λv2.v2) (λv3.λv4.v3 1_church (v3 2_church v4)) 1_church",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "dmakedigits (λx.λy.y) (λc.λn.c 1_church (c 2_church n)) 1_church"
+  },
+  "dmake": {
+    "source": "λs.λn.λp.λk.k (iszero n true s) (paddecimal p (decimaldigits n)) p",
+    "call": "dmake 0_bool 12_church 1_church",
+    "result": "λv0.v0 (λv1.λv2.v2) (λv3.λv4.v3 1_church (v3 2_church v4)) 1_church",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "dmake (λx.λy.y) 12_church 1_church"
+  },
+  "streamtake": {
+    "source": "y (λr.λc.λs.empty c false (s (λh.λt.cons h (r (bndec c) t))))",
+    "call": "streamtake (λc.λn.c (λa.λb.b) (λc.λn.c (λa.λb.a) (λc.λn.n))) (λk.k 1_church (λk.k 2_church (λx.x)))",
+    "result": "λv0.λv1.v0 1_church (v0 2_church v1)",
+    "context": "只读取给定流的有限部分。",
+    "requires": [],
+    "standaloneCall": "streamtake (λc.λn.c (λa.λb.b) (λc.λn.c (λa.λb.a) (λc.λn.n))) (λk.k 1_church (λk.k 2_church (λx.x)))"
+  },
+  "gijsstream": {
+    "source": "y (λr.λh.λl.(λn.pair n (r (node n h) (incbits l))) (empty l bn1 (curling h l)))",
+    "call": "gijsstream (λc.λn.n) (λc.λn.n) (λh.λt.h)",
+    "result": "λv0.λv1.v0 (λv2.λv3.v2) (λv4.λv5.v5)",
+    "context": "只读取给定流的有限部分。",
+    "requires": [],
+    "standaloneCall": "gijsstream (λc.λn.n) (λc.λn.n) (λh.λt.h)"
+  },
+  "take2": {
+    "source": "y (λr.λn.λs.iszero n false (cons (fst s) (r (pred n) (snd s))))",
+    "call": "take2 2_church (λk.k 1_church (λk.k 2_church (λx.x)))",
+    "result": "λv0.λv1.v0 1_church (v0 2_church v1)",
+    "context": "独立的小输入示例。",
+    "requires": [],
+    "standaloneCall": "take2 2_church (λk.k 1_church (λk.k 2_church (λx.x)))"
+  },
+  "stream": {
+    "source": "λa.y (λr.λn.pair (a n) (r (succ n)))",
+    "call": "stream (λn.n) 2_church (λh.λt.h)",
+    "result": "2_church",
+    "context": "只读取给定流的有限部分。",
+    "requires": [],
+    "standaloneCall": "stream (λn.n) 2_church (λh.λt.h)"
+  },
+  "a000004stream": {
+    "source": "λs.stream bngreater s",
+    "call": "a000004stream 2_church (λh.λt.h)",
+    "result": "λv0.λv1.v1",
+    "context": "只读取给定流的有限部分。",
+    "requires": [],
+    "standaloneCall": "a000004stream 2_church (λh.λt.h)"
+  },
+  "a000012stream": {
+    "source": "λs.stream a000012 s",
+    "call": "a000012stream 2_church (λh.λt.h)",
+    "result": "1_church",
+    "context": "只读取给定流的有限部分。",
+    "requires": [],
+    "standaloneCall": "a000012stream 2_church (λh.λt.h)"
+  },
+  "a001477stream": {
+    "source": "λs.stream id s",
+    "call": "a001477stream 2_church (λh.λt.h)",
+    "result": "2_church",
+    "context": "只读取给定流的有限部分。",
+    "requires": [],
+    "standaloneCall": "a001477stream 2_church (λh.λt.h)"
+  },
+  "a005843stream": {
+    "source": "λs.stream a005843 s",
+    "call": "a005843stream 2_church (λh.λt.h)",
+    "result": "4_church",
+    "context": "只读取给定流的有限部分。",
+    "requires": [],
+    "standaloneCall": "a005843stream 2_church (λh.λt.h)"
+  },
+  "a000290stream": {
+    "source": "λs.stream a000290 s",
+    "call": "a000290stream 2_church (λh.λt.h)",
+    "result": "4_church",
+    "context": "只读取给定流的有限部分。",
+    "requires": [],
+    "standaloneCall": "a000290stream 2_church (λh.λt.h)"
+  },
+  "a000578stream": {
+    "source": "λs.stream a000578 s",
+    "call": "a000578stream 2_church (λh.λt.h)",
+    "result": "8_church",
+    "context": "只读取给定流的有限部分。",
+    "requires": [],
+    "standaloneCall": "a000578stream 2_church (λh.λt.h)"
+  },
+  "a000079stream": {
+    "source": "λs.stream a000079 s",
+    "call": "a000079stream 2_church (λh.λt.h)",
+    "result": "4_church",
+    "context": "只读取给定流的有限部分。",
+    "requires": [],
+    "standaloneCall": "a000079stream 2_church (λh.λt.h)"
+  },
+  "a000217stream": {
+    "source": "λs.stream a000217 s",
+    "call": "a000217stream 2_church (λh.λt.h)",
+    "result": "3_church",
+    "context": "只读取给定流的有限部分。",
+    "requires": [],
+    "standaloneCall": "a000217stream 2_church (λh.λt.h)"
+  },
+  "a000142stream": {
+    "source": "λs.stream a000142 s",
+    "call": "a000142stream 2_church (λh.λt.h)",
+    "result": "2_church",
+    "context": "只读取给定流的有限部分。",
+    "requires": [],
+    "standaloneCall": "a000142stream 2_church (λh.λt.h)"
+  },
+  "a000045stream": {
+    "source": "λs.stream a000045 s",
+    "call": "a000045stream 2_church (λh.λt.h)",
+    "result": "1_church",
+    "context": "只读取给定流的有限部分。",
+    "requires": [],
+    "standaloneCall": "a000045stream 2_church (λh.λt.h)"
+  },
+  "a000040stream": {
+    "source": "λs.stream a000040 s",
+    "call": "a000040stream 2_church (λh.λt.h)",
+    "result": "3_church",
+    "context": "只读取给定流的有限部分。",
+    "requires": [],
+    "standaloneCall": "a000040stream 2_church (λh.λt.h)"
+  }
+}

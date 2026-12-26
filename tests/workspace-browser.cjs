@@ -73,7 +73,7 @@ const artifacts=path.join(__dirname,'artifacts');fs.mkdirSync(artifacts,{recursi
       await page.locator('#function-name').fill('OTHER');await page.locator('#restore-state').click();assert.equal(await page.locator('#function-name').inputValue(),'NEXT');assert.equal(await page.locator('#function-source').inputValue(),'λx.');
     });
     await check('export and import restore functions, progress, input, and frame',async()=>{
-      await page.locator('#mode-challenge').click();await page.locator('#step').click();await page.locator('#check-answer').click();
+      await page.locator('#mode-challenge').click();await source('(λx.x) (λy.y)');await page.locator('#step').click();await page.locator('#check-answer').click();
       await source(P.examples.find(e=>e.name==='加法 · 2 + 3').term);await page.locator('#step').click();await page.locator('#step').click();
       const current=await page.locator('#current-expression').textContent(),progress=await page.locator('#progress-text').textContent();
       const wait=page.waitForEvent('download');await page.locator('#export-state').click();const download=await wait;const file=path.join(artifacts,'workspace-save.json');await download.saveAs(file);exported=fs.readFileSync(file,'utf8');

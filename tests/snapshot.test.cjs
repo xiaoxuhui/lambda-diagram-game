@@ -3,6 +3,18 @@ const C=require('../src/core.js'),L=require('../src/library.js'),S=require('../s
 function sample(){return {version:2,savedAt:'2026-10-09T00:00:00.000Z',draft:'(λx.x)(λy.y)',functions:L.add([],'ID','λx.x'),completed:[1,3],mode:'challenge',level:2,
   session:{original:C.parse('(λx.x)(λy.y)'),steps:1,dirty:false,halt:''},view:{speed:180,scale:1.5,autoFit:false,historyOpen:true,helpOpen:false,hintOpen:true},selection:{start:2,end:3},error:''};}
 
+test('page scroll and historical viewport dimensions roundtrip without inventing data for old saves',()=>{
+ const old=S.decode(S.encode(sample()));assert.equal(old.view.pageY,undefined);assert.equal(old.view.windowWidth,undefined);
+ const raw=sample();Object.assign(raw.view,{pageX:12.5,pageY:4200.25,windowWidth:390,windowHeight:950});const restored=S.decode(S.encode(raw));for(const key of ['pageX','pageY','windowWidth','windowHeight'])assert.equal(restored.view[key],raw.view[key]);
+ for(const [key,value] of [['pageY',-1],['pageX','0'],['windowWidth',0],['windowHeight',1.5]]){const bad=sample();bad.view[key]=value;assert.throws(()=>S.encode(bad),/页面滚动/);}
+});
+
+test('reduction animation defaults on for old archives and preserves an explicit off setting',()=>{
+  assert.equal(S.decode(S.encode(sample())).view.reductionAnimation,true);
+  for(const enabled of [false,true]){const raw=sample();raw.view.reductionAnimation=enabled;const restored=S.decode(S.encode(raw));assert.equal(restored.view.reductionAnimation,enabled);assert.equal(restored.session.steps,1);assert.ok(C.equal(restored.term,C.parse('λy.y')));}
+  for(const value of [0,'false',null]){const raw=sample();raw.view.reductionAnimation=value;if(value!==null)assert.throws(()=>S.encode(raw),/归约动画/);}
+});
+
 test('growth-protection settings survive saves and older snapshots enable the default protection',()=>{
   assert.equal(S.decode(S.encode(sample())).view.growthWindowMs,1000);
   for(const duration of [0,1000,3000,10000,30000]){const s=sample();s.view.growthWindowMs=duration;assert.equal(S.decode(S.encode(s)).view.growthWindowMs,duration);}

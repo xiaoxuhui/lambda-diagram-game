@@ -39,13 +39,30 @@
   ['error','λk.k (λa b c.a) 0'],
   ['ddiv','λprecision a b.empty (digits b) error (align a b (λx z p.longdiv (reverse (pad x precision)) z nil nil (λq rem.make (xor (sign a) (sign b)) q precision (or (or (approx a) (approx b)) (not (empty rem))))))']
  ];
+ // Public unary operations act on the three-field record itself. The digit
+ // list and decimal-place value pass through unchanged, including written zeros.
+ const directUnary={
+  NEG:'λa.a (λs.λd.λp.λk.k ((d (λn.λr.n (λx.λu.λv.v) r) (λu.λv.u)) (λu.λv.u) (s (λu.λv.v) (λu.λv.u))) d p)',
+  ABS:'λa.a (λs.λd.λp.λk.k (λu.λv.u) d p)'
+ };
+ const nativeBodies={
+  ADD:'λa b.alignplaces a b (λsa sb x z p.samesign sa sb (makedecimal sa (adddigits x z) p) (ledigits z x (makedecimal sa (subdigits x z) p) (makedecimal sb (subdigits z x) p)))',
+  SUB:'λa b.sumdecimal a (flipdecimal b)',
+  MUL:'λa b.a (λsa x pa.b (λsb z pb.makedecimal (samesign sa sb) (timesdigits x z) (add pa pb)))',
+  DIV:'λa b.alignplaces a b (λsa sb x z p.(λden.listempty den error (makedecimal (samesign sa sb) (quotdigits (appenddigits x (requested (node 0) nil)) den) requested)) (trimdigits z))',
+  POW:'λa n.n (productdecimal a) (λk.k t (node 1 nil) 0)',
+  SHL:'λa.a (λs ds p.makedecimal s (adddigits (trimdigits ds) (trimdigits ds)) p)',
+  SHR:'λa.a (λs ds p.makedecimal s (digitproduct (trimdigits ds) 5) (succ p))'
+ };
  const cache=new Map();
  const precisionOperations=new Set(['DIV','SQRT','SIN','COS','TAN','SINH','COSH','TANH']);
  function genericProgram(operation,internal=false){
   if(!operations.has(operation))throw new C.LambdaError('未知小数运算。');
   const key=operation+(internal?':internal':':public');if(cache.has(key))return cache.get(key);
-  let body=operation==='DIV'?'ddiv requested':`d${operation.toLowerCase()}`;
-  if(!internal){
+  if(!internal&&directUnary[operation]){const term=C.parse(directUnary[operation]);cache.set(key,term);return term;}
+  const native=!internal&&Object.hasOwn(nativeBodies,operation);
+  let body=native?nativeBodies[operation]:operation==='DIV'?'ddiv requested':`d${operation.toLowerCase()}`;
+  if(!internal&&!native){
    if(['ADD','SUB','MUL','DIV'].includes(operation))body=`λa b.toexternal ((${body}) (fromexternal a) (fromexternal b))`;
    else if(operation==='POW')body=`λa n.toexternal ((${body}) (fromexternal a) n)`;
    else body=`λa.toexternal ((${body}) (fromexternal a))`;
@@ -205,7 +222,36 @@
     (λk.k tag value)
     (λds p e.λk.k (not value) (forwarddigits ds p) p))`]
  );
+ // Native public arithmetic keeps Church digit lists and the positive-sign
+ // convention throughout. Carries/borrows fold from the right; division reads
+ // digits from the left. Small natural counters never encode a whole operand.
+ definitions.push(
+  ['node','λh r c n.c h (r c n)'],
+  ['listempty','λds.ds (λh r.f) t'],['listhead','λds.ds (λh r.h) 0'],
+  ['listtail','λds.ds (λh state.state (λwhole rest.pair (node h whole) whole)) (pair nil nil) f'],
+  ['listlength','λds.ds (λh n.succ n) 0'],
+  ['appenddigits','λa b c n.a c (b c n)'],
+  ['leftpad','λn ds.n (node 0) ds'],
+  ['trimdigits','λds.ds (λh next started.or started (not (zero h)) (node h (next t)) (next f)) (λstarted.nil) f'],
+  ['maxplaces','λa b.lt a b b a'],
+  ['canonicaldigit','λn emit.n (λs a b c d e f g h i j.s b c d e f g h i j a) (λa b c d e f g h i j.a) (emit 0) (emit 1) (emit 2) (emit 3) (emit 4) (emit 5) (emit 6) (emit 7) (emit 8) (emit 9)'],
+  ['forcedigits','λds emit.ds (λh rest k.rest (λtail.k (node h tail))) (λk.k nil) emit'],
+  ['zipdigits','λa b.(λwidth.forcedigits (leftpad (sub width (listlength a)) a) (λx.forcedigits (leftpad (sub width (listlength b)) b) (λz.x (λh next rest.canonicaldigit (listhead rest) (λj.forcedigits (listtail rest) (λtail.node (pair h j) (next tail)))) (λrest.nil) z))) (maxplaces (listlength a) (listlength b))'],
+  ['adddigits','λa b.listempty a b (listempty b a ((zipdigits a b) (λentry state.state (λcarry ds.entry (λh j.(λv.lt v 10 (canonicaldigit v (λd.pair 0 (node d ds))) (canonicaldigit (sub v 10) (λd.pair 1 (node d ds)))) (add (add h j) carry)))) (pair 0 nil) (λcarry ds.zero carry ds (node carry ds))))'],
+  ['subdigits','λa b.listempty b a ((zipdigits a b) (λentry state.state (λborrow ds.entry (λh j.(λv.lt h v (canonicaldigit (sub (add h 10) v) (λd.pair 1 (node d ds))) (canonicaldigit (sub h v) (λd.pair 0 (node d ds)))) (add j borrow)))) (pair 0 nil) f)'],
+  ['ledigits','λa b.listempty a t (listempty b f ((zipdigits a b) (λentry rest.entry (λh j.eq h j rest (lt h j))) t))'],
+  ['digitproduct','λa digit.digit (λnext acc.forcedigits (adddigits acc a) next) (λacc.acc) nil'],
+  ['folddigits','λstep initial ds.ds (λh next state.next (step state h)) (λstate.state) initial'],
+  ['timesdigits','λa b.forcedigits (trimdigits a) (λx.forcedigits (trimdigits b) (λz.listempty x nil (listempty z nil (z (λdigit next acc.forcedigits (digitproduct x digit) (λproduct.forcedigits (trimdigits (adddigits (appenddigits acc (node 0 nil)) product)) next)) (λacc.acc) nil))))'],
+  ['quotdigit','λa b.9 (λstate.state (λactive q rem.active (ledigits b rem (forcedigits (trimdigits (subdigits rem b)) (λrest.canonicaldigit (succ q) (λdigit.λemit.emit t digit rest))) (λemit.emit f q rem)) (λemit.emit f q rem))) (λemit.emit t 0 a) (λactive q rem.pair q rem)'],
+  ['quotdigits','λa b.folddigits (λstate h.state (λrem ds.(quotdigit (trimdigits (appenddigits rem (node h nil))) b) (λdigit rest.pair rest (appenddigits ds (node digit nil))))) (pair nil nil) a f'],
+  ['samesign','λa b.a b (not b)'],
+  ['makedecimal','λs ds p.forcedigits (trimdigits ds) (λd.λk.k (listempty d t s) (leftpad (sub (succ p) (listlength d)) d) p)'],
+  ['alignplaces','λa b emit.a (λsa ds pa.b (λsb es pb.(λp.forcedigits (trimdigits (appenddigits ds ((sub p pa) (node 0) nil))) (λx.forcedigits (trimdigits (appenddigits es ((sub p pb) (node 0) nil))) (λz.emit sa sb x z p))) (maxplaces pa pb)))'],
+  ['flipdecimal',directUnary.NEG],['sumdecimal',nativeBodies.ADD],['productdecimal',nativeBodies.MUL]
+ );
  const bindings=definitions.map(([name,source])=>{try{return {name,source,free:C.freeVars(C.parse(source))};}catch(error){error.message=name+': '+error.message;throw error;}});
  const operations=new Set(['ADD','SUB','MUL','DIV','NEG','ABS','POW','SQRT','SHL','SHR','SIN','COS','TAN','SINH','COSH','TANH']);
- const API={encodeLiteral,encodeInternal,read,format,program,genericProgram,precisionOperations,internalProgram:(operation,precision)=>program(operation,precision,true),expression,isShiftExpression};root.LambdaDecimal=API;if(typeof module!=='undefined'&&module.exports)module.exports=API;
+ const nativeOperations=new Set([...Object.keys(nativeBodies),...Object.keys(directUnary)]);
+ const API={encodeLiteral,encodeInternal,read,format,program,genericProgram,precisionOperations,nativeOperations,internalProgram:(operation,precision)=>program(operation,precision,true),expression,isShiftExpression};root.LambdaDecimal=API;if(typeof module!=='undefined'&&module.exports)module.exports=API;
 })(typeof globalThis!=='undefined'?globalThis:window);

@@ -49,7 +49,7 @@ for(const e of P.examples.filter(e=>e.expected!==undefined))test(`example reache
   const parsed=e.encoding==='decimal'?E.parse(P.inputSourceFor(e)).term:C.parse(e.term);
   assert.deepEqual([...C.freeVars(parsed)].sort(),e.metaInterpreter?[...C.freeVars(C.parse(e.metaInput))].sort():[],e.name);
   assert.ok(e.category&&e.description);
-  let value;if(e.category==='高等小数')value=await Lazy.normalize(parsed,{signal:AbortSignal.timeout(15000),onPause:()=>true});
+  let value;if(e.category==='高等小数'||e.numericOperation||e.recursiveSequence||e.digitOperation)value=await Lazy.normalize(parsed,{signal:AbortSignal.timeout(15000),onPause:()=>true});
   else if(e.encoding==='decimal'){value=parsed;for(let n=0;n<100000;n++){const r=C.step(value);if(!r)break;value=r.term;}assert.equal(C.findRedex(value),null);}
   else value=result(e.term);
   if(e.expectedType==='decimal')assert.equal(D.format(D.read(value)),e.expected,e.name);

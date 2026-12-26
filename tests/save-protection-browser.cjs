@@ -14,7 +14,7 @@ process.env.PORT='0';const server=require('../scripts/serve.cjs');
   async function setup(text,recover=false){const context=await browser.newContext({acceptDownloads:true});
     const page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));await page.goto(base);
     await page.evaluate(text=>localStorage.setItem('lambda-lab-v2',text),text);
-    if(recover)await page.goto(base+'/?recover=1');else await page.reload();
+    if(recover)await page.goto(base+'/?draft=1');else await page.reload();
     return {context,page};}
   async function check(name,fn){await fn();console.log('PASS',++passed,name);}
   try{
@@ -110,7 +110,7 @@ process.env.PORT='0';const server=require('../scripts/serve.cjs');
     await check('checkpoint write failure rolls back an already-written auto-save',async()=>{
       const {context,page}=await setup(seed);await page.locator('#save-state').click();const before=await page.evaluate(()=>[localStorage.getItem('lambda-lab-v2'),localStorage.getItem('lambda-lab-checkpoint-v2')]);
       await page.evaluate(()=>{const set=Storage.prototype.setItem;Storage.prototype.setItem=function(key,value){if(key==='lambda-lab-checkpoint-v2')throw Error('injected checkpoint write failure');return set.call(this,key,value);};});
-      await page.locator('#expression').fill('λpending.pending');await page.locator('#save-state').click();assert.match(await page.locator('#save-feedback').textContent(),/未能保存/);
+      await page.evaluate(()=>{const input=document.getElementById('expression');input.value='λpending.pending';input.dispatchEvent(new Event('input',{bubbles:true}));document.getElementById('save-state').click();});assert.match(await page.locator('#save-feedback').textContent(),/未能保存/);
       assert.deepEqual(await page.evaluate(()=>[localStorage.getItem('lambda-lab-v2'),localStorage.getItem('lambda-lab-checkpoint-v2')]),before);await context.close();
     });
     await check('manual save cannot replace a protected invalid original with the default scene',async()=>{

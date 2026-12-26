@@ -1,0 +1,2216 @@
+[
+  {
+    "name": "id",
+    "call": "id 3_church",
+    "context": "具体输入示例。"
+  },
+  {
+    "name": "true",
+    "call": "true 2_church 3_church",
+    "context": "具体输入示例。"
+  },
+  {
+    "name": "snd",
+    "call": "snd (λk.k 2_church 3_church)",
+    "context": "具体输入示例。"
+  },
+  {
+    "name": "pair",
+    "call": "pair 2_church 3_church",
+    "context": "具体输入示例。"
+  },
+  {
+    "name": "fst",
+    "call": "fst (λk.k 2_church 3_church)",
+    "context": "具体输入示例。"
+  },
+  {
+    "name": "succ",
+    "call": "succ 2_church",
+    "context": "具体输入示例。"
+  },
+  {
+    "name": "mul",
+    "call": "mul 2_church 3_church",
+    "context": "具体输入示例。"
+  },
+  {
+    "name": "iszero",
+    "call": "iszero 0_church",
+    "context": "具体输入示例。"
+  },
+  {
+    "name": "pred",
+    "call": "pred 3_church",
+    "context": "具体输入示例。"
+  },
+  {
+    "name": "sub",
+    "call": "sub 5_church 2_church",
+    "context": "具体输入示例。"
+  },
+  {
+    "name": "leq",
+    "call": "leq 2_church 3_church",
+    "context": "具体输入示例。"
+  },
+  {
+    "name": "y",
+    "call": "y (λr.λx.x)",
+    "context": "具体输入示例。"
+  },
+  {
+    "name": "not",
+    "call": "not true",
+    "context": "具体输入示例。"
+  },
+  {
+    "name": "samesign",
+    "call": "samesign true false",
+    "context": "具体输入示例。"
+  },
+  {
+    "name": "qmake",
+    "call": "qmake true 2_church 4_church",
+    "context": "具体输入示例。"
+  },
+  {
+    "name": "pick",
+    "call": "pick (λa.λb.b) true",
+    "context": "具体输入示例。"
+  },
+  {
+    "name": "tailstep",
+    "call": "tailstep 2_church (λk.k (λc.λn.c 3_church n) (λc.λn.n))",
+    "context": "具体输入示例。"
+  },
+  {
+    "name": "nonzero",
+    "call": "nonzero 2_church",
+    "context": "具体输入示例。"
+  },
+  {
+    "name": "and",
+    "call": "and (λa.λb.a) false",
+    "context": "具体输入示例。"
+  },
+  {
+    "name": "nand",
+    "call": "nand true true",
+    "context": "具体输入示例。"
+  },
+  {
+    "name": "nor",
+    "call": "nor false false",
+    "context": "具体输入示例。"
+  },
+  {
+    "name": "xor",
+    "call": "xor true true",
+    "context": "具体输入示例。"
+  },
+  {
+    "name": "xnor",
+    "call": "xnor true false",
+    "context": "具体输入示例。"
+  },
+  {
+    "name": "digit0",
+    "call": "digit0 2_church 3_church 4_church 5_church 6_church 7_church 8_church 9_church 10_church 11_church",
+    "context": "具体输入示例。"
+  },
+  {
+    "name": "bnless",
+    "call": "bnless 2_church 3_church 4_church",
+    "context": "具体输入示例。"
+  },
+  {
+    "name": "bnequal",
+    "call": "bnequal 2_church 3_church 4_church",
+    "context": "具体输入示例。"
+  },
+  {
+    "name": "bngreater",
+    "call": "bngreater 2_church 3_church 4_church",
+    "context": "具体输入示例。"
+  },
+  {
+    "name": "bn1",
+    "call": "bn1 (λh.λt.h) false",
+    "context": "具体输入示例。"
+  },
+  {
+    "name": "bn2",
+    "call": "bn2 (λh.λt.h) false",
+    "context": "具体输入示例。"
+  },
+  {
+    "name": "bn5",
+    "call": "bn5 (λh.λt.h) false",
+    "context": "具体输入示例。"
+  },
+  {
+    "name": "bn10",
+    "call": "bn10 (λh.λt.h) false",
+    "context": "具体输入示例。"
+  },
+  {
+    "name": "bn3",
+    "call": "bn3 (λh.λt.h) false",
+    "context": "具体输入示例。"
+  },
+  {
+    "name": "bn4",
+    "call": "bn4 (λh.λt.h) false",
+    "context": "具体输入示例。"
+  },
+  {
+    "name": "bn6",
+    "call": "bn6 (λh.λt.h) false",
+    "context": "具体输入示例。"
+  },
+  {
+    "name": "bn7",
+    "call": "bn7 (λh.λt.h) false",
+    "context": "具体输入示例。"
+  },
+  {
+    "name": "bn8",
+    "call": "bn8 (λh.λt.h) false",
+    "context": "具体输入示例。"
+  },
+  {
+    "name": "bn9",
+    "call": "bn9 (λh.λt.h) false",
+    "context": "具体输入示例。"
+  },
+  {
+    "name": "facstep",
+    "call": "facstep (λk.k 2_church 2_church)",
+    "context": "具体输入示例。"
+  },
+  {
+    "name": "forcedigits",
+    "call": "forcedigits (λc.λn.c 1_church (c 2_church n)) (λx.x)",
+    "context": "具体输入示例。"
+  },
+  {
+    "name": "trimdigits",
+    "call": "trimdigits (λc.λn.c 0_church (c 0_church (c 3_church (c 0_church n))))",
+    "context": "具体输入示例。"
+  },
+  {
+    "name": "leftpad",
+    "call": "leftpad 2_church (λc.λn.c 3_church n)",
+    "context": "具体输入示例。"
+  },
+  {
+    "name": "makedecimal",
+    "call": "makedecimal true (λc.λn.c 6_church n) 2_church",
+    "context": "具体输入示例。"
+  },
+  {
+    "name": "canonicaldigit",
+    "call": "canonicaldigit 3_church (λx.x)",
+    "context": "具体输入示例。"
+  },
+  {
+    "name": "listtail",
+    "call": "listtail (λc.λn.c 2_church (c 3_church n))",
+    "context": "具体输入示例。"
+  },
+  {
+    "name": "zipdigits",
+    "call": "zipdigits (λc.λn.c 1_church (c 2_church n)) (λc.λn.c 3_church n)",
+    "context": "具体输入示例。"
+  },
+  {
+    "name": "adddigits",
+    "call": "adddigits (λc.λn.c 9_church (c 9_church n)) (λc.λn.c 1_church n)",
+    "context": "具体输入示例。"
+  },
+  {
+    "name": "ledigits",
+    "call": "ledigits (λc.λn.c 1_church (c 2_church n)) (λc.λn.c 1_church (c 3_church n))",
+    "context": "具体输入示例。"
+  },
+  {
+    "name": "subdigits",
+    "call": "subdigits (λc.λn.c 1_church (c 0_church (c 0_church n))) (λc.λn.c 1_church n)",
+    "context": "具体输入示例。"
+  },
+  {
+    "name": "flipdecimal",
+    "call": "flipdecimal 1.25_decimal",
+    "context": "具体输入示例。"
+  },
+  {
+    "name": "digitproduct",
+    "call": "digitproduct (λc.λn.c 1_church (c 2_church n)) 3_church",
+    "context": "具体输入示例。"
+  },
+  {
+    "name": "timesdigits",
+    "call": "timesdigits (λc.λn.c 1_church (c 2_church n)) (λc.λn.c 1_church (c 3_church n))",
+    "context": "具体输入示例。"
+  },
+  {
+    "name": "quotdigit",
+    "call": "quotdigit (λc.λn.c 2_church (c 0_church n)) (λc.λn.c 8_church n)",
+    "context": "具体输入示例。"
+  },
+  {
+    "name": "quotdigits",
+    "call": "quotdigits (λc.λn.c 1_church (c 0_church (c 0_church (c 0_church n)))) (λc.λn.c 8_church n)",
+    "context": "具体输入示例。"
+  },
+  {
+    "name": "a000012",
+    "call": "a000012 3_church",
+    "context": "具体输入示例。"
+  },
+  {
+    "name": "a005843",
+    "call": "a005843 3_church",
+    "context": "具体输入示例。"
+  },
+  {
+    "name": "a000290",
+    "call": "a000290 3_church",
+    "context": "具体输入示例。"
+  },
+  {
+    "name": "a000578",
+    "call": "a000578 3_church",
+    "context": "具体输入示例。"
+  },
+  {
+    "name": "a000079",
+    "call": "a000079 3_church",
+    "context": "具体输入示例。"
+  },
+  {
+    "name": "bnsubtract",
+    "call": "bnsubtract (λc.λn.c (λa.λb.a) (λc.λn.c (λa.λb.a) (λc.λn.n))) (λc.λn.c (λa.λb.a) (λc.λn.n)) false",
+    "context": "具体输入示例；结果由普通λ归约计算。"
+  },
+  {
+    "name": "bnsub",
+    "call": "bnsub (λc.λn.c (λa.λb.a) (λc.λn.c (λa.λb.a) (λc.λn.n))) (λc.λn.c (λa.λb.a) (λc.λn.n))",
+    "context": "具体输入示例；结果由普通λ归约计算。"
+  },
+  {
+    "name": "bneq",
+    "call": "bneq (λc.λn.c (λa.λb.b) (λc.λn.c (λa.λb.a) (λc.λn.n))) (λc.λn.c (λa.λb.b) (λc.λn.c (λa.λb.a) (λc.λn.n)))",
+    "context": "具体输入示例；结果由普通λ归约计算。"
+  },
+  {
+    "name": "seqerror",
+    "call": "seqerror 0_church",
+    "context": "具体输入示例；结果由普通λ归约计算。"
+  },
+  {
+    "name": "blockmatch",
+    "call": "blockmatch (λc.λn.c (λc.λn.c (λa.λb.a) (λc.λn.n)) (λc.λn.n)) (λc.λn.c (λc.λn.c (λa.λb.a) (λc.λn.n)) (λc.λn.c (λc.λn.c (λa.λb.b) (λc.λn.c (λa.λb.a) (λc.λn.n))) (λc.λn.n)))",
+    "context": "具体输入示例；结果由普通λ归约计算。"
+  },
+  {
+    "name": "blockrepeat",
+    "call": "blockrepeat (λc.λn.c (λc.λn.c (λa.λb.a) (λc.λn.n)) (λc.λn.n)) (λc.λn.c (λc.λn.c (λa.λb.a) (λc.λn.n)) (λc.λn.c (λc.λn.c (λa.λb.a) (λc.λn.n)) (λc.λn.c (λc.λn.c (λa.λb.b) (λc.λn.c (λa.λb.a) (λc.λn.n))) (λc.λn.n))))",
+    "context": "具体输入示例；结果由普通λ归约计算。"
+  },
+  {
+    "name": "stake",
+    "call": "stake (λc.λn.c (λa.λb.b) (λc.λn.c (λa.λb.a) (λc.λn.n))) (λc.λn.c true (λc.λn.c false (λc.λn.c true (λc.λn.n))))",
+    "context": "具体输入示例；结果由普通λ归约计算。"
+  },
+  {
+    "name": "bnpow",
+    "call": "bnpow (λc.λn.c (λa.λb.b) (λc.λn.c (λa.λb.a) (λc.λn.n))) (λc.λn.c (λa.λb.a) (λc.λn.c (λa.λb.a) (λc.λn.n)))",
+    "context": "具体输入示例；结果由普通λ归约计算。"
+  },
+  {
+    "name": "rmul",
+    "call": "rmul (λk.k 2_church 1_church) 3_church",
+    "context": "具体输入示例；结果由普通λ归约计算。"
+  },
+  {
+    "name": "lookup",
+    "call": "lookup 0_church (λc.λn.c (λf.λx.f (f x)) (λc.λn.c (λf.λx.f (f (f x))) (λc.λn.n)))",
+    "context": "具体输入示例；结果由普通λ归约计算。"
+  },
+  {
+    "name": "boundterm",
+    "call": "boundterm 0_church",
+    "context": "具体输入示例；结果由普通λ归约计算。"
+  },
+  {
+    "name": "freeterm",
+    "call": "freeterm 0_church",
+    "context": "具体输入示例；结果由普通λ归约计算。"
+  },
+  {
+    "name": "lambdaterm",
+    "call": "lambdaterm (boundterm 0_church)",
+    "context": "具体输入示例；结果由普通λ归约计算。"
+  },
+  {
+    "name": "applyterm",
+    "call": "applyterm (freeterm 0_church) (freeterm 0_church)",
+    "context": "具体输入示例；结果由普通λ归约计算。"
+  },
+  {
+    "name": "closure",
+    "call": "closure (λx.x)",
+    "context": "具体输入示例；结果由普通λ归约计算。"
+  },
+  {
+    "name": "neutral",
+    "call": "neutral (λd.freeterm 0_church)",
+    "context": "具体输入示例；结果由普通λ归约计算。"
+  },
+  {
+    "name": "evalterm",
+    "call": "evalterm (λc.λn.n) (freeterm 0_church)",
+    "context": "具体输入示例；结果由普通λ归约计算。"
+  },
+  {
+    "name": "reify",
+    "call": "reify (neutral (λd.freeterm 0_church)) 0_church",
+    "context": "具体输入示例；结果由普通λ归约计算。"
+  },
+  {
+    "name": "normalize",
+    "call": "normalize (applyterm (lambdaterm (boundterm 0_church)) (freeterm 0_church))",
+    "context": "具体输入示例；结果由普通λ归约计算。"
+  },
+  {
+    "name": "decodeterm",
+    "call": "decodeterm (λc.λn.c (λf.λx.f (f (f x))) (λc.λn.n)) (λc.λn.n) (freeterm 0_church)",
+    "context": "具体输入示例；结果由普通λ归约计算。"
+  },
+  {
+    "name": "interpret",
+    "call": "interpret (λk.k (λc.λn.c (λf.λx.f (f (f x))) (λc.λn.n)) (freeterm 0_church))",
+    "context": "具体输入示例；结果由普通λ归约计算。"
+  },
+  {
+    "name": "churchdigits",
+    "call": "churchdigits (λc.λn.c (λf.λx.f x) (λc.λn.c (λf.λx.f (f x)) (λc.λn.n)))",
+    "context": "具体输入示例；结果由普通λ归约计算。"
+  },
+  {
+    "name": "forwarddigits",
+    "call": "forwarddigits (λc.λn.c (λf.λx.f x) (λc.λn.n)) 2_church",
+    "context": "具体输入示例；结果由普通λ归约计算。"
+  },
+  {
+    "name": "toexternal",
+    "call": "toexternal (λk.k (λx.x) (λx.λy.y) (λc.λn.c (λf.λx.f (f (f (f (f x))))) (λc.λn.c (λf.λx.f (f x)) (λc.λn.c (λf.λx.f x) (λc.λn.n)))) (λf.λx.f (f x)) (λx.λy.y))",
+    "context": "具体输入示例；结果由普通λ归约计算。"
+  },
+  {
+    "name": "trim",
+    "call": "trim (λc.λn.c (λf.λx.f (f (f x))) (λc.λn.c (λf.λx.x) (λc.λn.c (λf.λx.x) (λc.λn.n))))",
+    "context": "具体输入示例；结果由普通λ归约计算。"
+  },
+  {
+    "name": "make",
+    "call": "make false (λc.λn.c (λf.λx.f (f x)) (λc.λn.c (λf.λx.f x) (λc.λn.n))) 0_church false",
+    "context": "具体输入示例；结果由普通λ归约计算。"
+  },
+  {
+    "name": "cut",
+    "call": "cut 0_church (λk.k (λx.x) (λx.λy.y) (λc.λn.c (λf.λx.f (f (f (f (f x))))) (λc.λn.c (λf.λx.f (f x)) (λc.λn.c (λf.λx.f x) (λc.λn.n)))) (λf.λx.f (f x)) (λx.λy.y))",
+    "context": "具体输入示例；结果由普通λ归约计算。"
+  },
+  {
+    "name": "estimate",
+    "call": "estimate 1_church (λk.k (λx.x) (λx.λy.y) (λc.λn.c (λf.λx.f (f (f (f (f x))))) (λc.λn.c (λf.λx.f (f x)) (λc.λn.c (λf.λx.f x) (λc.λn.n)))) (λf.λx.f (f x)) (λx.λy.y))",
+    "context": "具体输入示例；结果由普通λ归约计算。"
+  },
+  {
+    "name": "table",
+    "call": "table (λh.λt.h) 0_church",
+    "context": "具体输入示例；结果由普通λ归约计算。"
+  },
+  {
+    "name": "forcedigit",
+    "call": "forcedigit 3_church (λx.x)",
+    "context": "具体输入示例；结果由普通λ归约计算。"
+  },
+  {
+    "name": "forcelist",
+    "call": "forcelist (λc.λn.c (λf.λx.f (f x)) (λc.λn.c (λf.λx.f x) (λc.λn.n))) (λx.x)",
+    "context": "具体输入示例；结果由普通λ归约计算。"
+  },
+  {
+    "name": "forcenat",
+    "call": "forcenat 3_church (λx.x)",
+    "context": "具体输入示例；结果由普通λ归约计算。"
+  },
+  {
+    "name": "force",
+    "call": "force (λk.k (λx.x) (λx.λy.y) (λc.λn.c (λf.λx.f (f (f (f (f x))))) (λc.λn.c (λf.λx.f (f x)) (λc.λn.c (λf.λx.f x) (λc.λn.n)))) (λf.λx.f (f x)) (λx.λy.y)) (λx.x)",
+    "context": "具体输入示例；结果由普通λ归约计算。"
+  },
+  {
+    "name": "pad",
+    "call": "pad (λc.λn.c (λf.λx.f x) (λc.λn.n)) 2_church",
+    "context": "具体输入示例；结果由普通λ归约计算。"
+  },
+  {
+    "name": "alignat",
+    "call": "alignat (λk.k (λx.x) (λx.λy.y) (λc.λn.c (λf.λx.f (f x)) (λc.λn.c (λf.λx.f x) (λc.λn.n))) (λf.λx.f x) (λx.λy.y)) (λk.k (λx.x) (λx.λy.y) (λc.λn.c (λf.λx.f (f (f x))) (λc.λn.n)) (λf.λx.f (f x)) (λx.λy.y)) 2_church (λx.λz.λp.λk.k x z p)",
+    "context": "具体输入示例；结果由普通λ归约计算。"
+  },
+  {
+    "name": "align",
+    "call": "align (λk.k (λx.x) (λx.λy.y) (λc.λn.c (λf.λx.f (f x)) (λc.λn.c (λf.λx.f x) (λc.λn.n))) (λf.λx.f x) (λx.λy.y)) (λk.k (λx.x) (λx.λy.y) (λc.λn.c (λf.λx.f (f (f x))) (λc.λn.n)) (λf.λx.f (f x)) (λx.λy.y)) (λx.λz.λp.λk.k x z p)",
+    "context": "具体输入示例；结果由普通λ归约计算。"
+  },
+  {
+    "name": "cmp",
+    "call": "cmp (λc.λn.c (λf.λx.f (f x)) (λc.λn.n)) (λc.λn.c (λf.λx.f (f (f x))) (λc.λn.n))",
+    "context": "具体输入示例；结果由普通λ归约计算。"
+  },
+  {
+    "name": "minus",
+    "call": "minus (λc.λn.c (λf.λx.f (f (f x))) (λc.λn.n)) (λc.λn.c (λf.λx.f x) (λc.λn.n)) 0_church",
+    "context": "具体输入示例；结果由普通λ归约计算。"
+  },
+  {
+    "name": "divstep",
+    "call": "divstep (λc.λn.c (λf.λx.f (f (f (f (f (f (f x))))))) (λc.λn.n)) (λc.λn.c (λf.λx.f (f x)) (λc.λn.n))",
+    "context": "具体输入示例；结果由普通λ归约计算。"
+  },
+  {
+    "name": "longdiv",
+    "call": "longdiv (λc.λn.c (λf.λx.f x) (λc.λn.c (λf.λx.x) (λc.λn.n))) (λc.λn.c (λf.λx.f (f x)) (λc.λn.n)) (λc.λn.n) (λc.λn.n)",
+    "context": "具体输入示例；结果由普通λ归约计算。"
+  },
+  {
+    "name": "rev",
+    "call": "rev (λc.λn.c (λf.λx.f x) (λc.λn.c (λf.λx.f (f x)) (λc.λn.n)))",
+    "context": "具体输入示例；结果由普通λ归约计算。"
+  },
+  {
+    "name": "ddiv",
+    "call": "ddiv 2_church (λk.k (λx.x) (λx.λy.y) (λc.λn.c (λf.λx.f x) (λc.λn.n)) (λf.λx.x) (λx.λy.y)) (λk.k (λx.x) (λx.λy.y) (λc.λn.c (λf.λx.f (f (f (f (f (f (f (f x)))))))) (λc.λn.n)) (λf.λx.x) (λx.λy.y))",
+    "context": "具体输入示例；结果由普通λ归约计算。"
+  },
+  {
+    "name": "workplaces",
+    "call": "workplaces 0_church",
+    "context": "具体输入示例；结果由普通λ归约计算。"
+  },
+  {
+    "name": "work",
+    "call": "work 0_church (λk.k (λx.x) (λx.λy.y) (λc.λn.n) (λf.λx.x) (λx.λy.y)) (λx.x)",
+    "context": "具体输入示例；结果由普通λ归约计算。"
+  },
+  {
+    "name": "plus",
+    "call": "plus (λc.λn.c (λf.λx.f (f x)) (λc.λn.n)) (λc.λn.c (λf.λx.f (f (f x))) (λc.λn.n)) 0_church",
+    "context": "具体输入示例；结果由普通λ归约计算。"
+  },
+  {
+    "name": "split",
+    "call": "split 13_church",
+    "context": "具体输入示例；结果由普通λ归约计算。"
+  },
+  {
+    "name": "timesdigit",
+    "call": "timesdigit (λc.λn.c (λf.λx.f (f x)) (λc.λn.n)) 3_church 0_church",
+    "context": "具体输入示例；结果由普通λ归约计算。"
+  },
+  {
+    "name": "times",
+    "call": "times (λc.λn.c (λf.λx.f (f x)) (λc.λn.n)) (λc.λn.c (λf.λx.f (f (f x))) (λc.λn.n))",
+    "context": "具体输入示例；结果由普通λ归约计算。"
+  },
+  {
+    "name": "dmul",
+    "call": "dmul (λk.k (λx.x) (λx.λy.y) (λc.λn.c (λf.λx.f (f x)) (λc.λn.n)) (λf.λx.f x) (λx.λy.y)) (λk.k (λx.x) (λx.λy.y) (λc.λn.c (λf.λx.f (f (f x))) (λc.λn.n)) (λf.λx.f x) (λx.λy.y))",
+    "context": "具体输入示例；结果由普通λ归约计算。"
+  },
+  {
+    "name": "sumaligned",
+    "call": "sumaligned false false false (λc.λn.c (λf.λx.f x) (λc.λn.n)) (λc.λn.c (λf.λx.f (f x)) (λc.λn.n)) 1_church",
+    "context": "具体输入示例；结果由普通λ归约计算。"
+  },
+  {
+    "name": "dadd",
+    "call": "dadd (λk.k (λx.x) (λx.λy.y) (λc.λn.c (λf.λx.f x) (λc.λn.n)) (λf.λx.f x) (λx.λy.y)) (λk.k (λx.x) (λx.λy.y) (λc.λn.c (λf.λx.f (f x)) (λc.λn.n)) (λf.λx.f x) (λx.λy.y))",
+    "context": "具体输入示例；结果由普通λ归约计算。"
+  },
+  {
+    "name": "less",
+    "call": "less (λk.k (λx.x) (λx.λy.y) (λc.λn.c (λf.λx.f x) (λc.λn.n)) (λf.λx.x) (λx.λy.y)) (λk.k (λx.x) (λx.λy.y) (λc.λn.c (λf.λx.f (f x)) (λc.λn.n)) (λf.λx.x) (λx.λy.y))",
+    "context": "具体输入示例；结果由普通λ归约计算。"
+  },
+  {
+    "name": "sqrt",
+    "call": "sqrt 0_church (λk.k (λx.x) (λx.λy.y) (λc.λn.n) (λf.λx.x) (λx.λy.y))",
+    "context": "具体输入示例；结果由普通λ归约计算。"
+  },
+  {
+    "name": "fromexternal",
+    "call": "fromexternal 0.1_decimal",
+    "context": "具体输入示例；结果由普通λ归约计算。"
+  },
+  {
+    "name": "decimalsqrt",
+    "call": "decimalsqrt 0_church 0_decimal",
+    "context": "具体输入示例；结果由普通λ归约计算。"
+  },
+  {
+    "name": "abs",
+    "call": "abs (λk.k (λx.x) (λx.λy.x) (λc.λn.c (λf.λx.f x) (λc.λn.n)) (λf.λx.x) (λx.λy.y))",
+    "context": "具体输入示例；结果由普通λ归约计算。"
+  },
+  {
+    "name": "withinangle",
+    "call": "withinangle (λx.x) (λk.k (λx.x) (λx.λy.y) (λc.λn.n) (λf.λx.x) (λx.λy.y))",
+    "context": "具体输入示例；结果由普通λ归约计算。"
+  },
+  {
+    "name": "neg",
+    "call": "neg (λk.k (λx.x) (λx.λy.y) (λc.λn.c (λf.λx.f x) (λc.λn.n)) (λf.λx.x) (λx.λy.y))",
+    "context": "具体输入示例；结果由普通λ归约计算。"
+  },
+  {
+    "name": "digitnext",
+    "call": "digitnext (λc.λn.c (λf.λx.f (f (f (f (f (f (f (f (f x))))))))) (λc.λn.n))",
+    "context": "具体输入示例；结果由普通λ归约计算。"
+  },
+  {
+    "name": "fromnat",
+    "call": "fromnat 2_church",
+    "context": "具体输入示例；结果由普通λ归约计算。"
+  },
+  {
+    "name": "sinseries",
+    "call": "sinseries 0_church (λk.k (λx.x) (λx.λy.y) (λc.λn.n) (λf.λx.x) (λx.λy.y))",
+    "context": "具体输入示例；结果由普通λ归约计算。"
+  },
+  {
+    "name": "dsub",
+    "call": "dsub (λk.k (λx.x) (λx.λy.y) (λc.λn.c (λf.λx.f x) (λc.λn.n)) (λf.λx.x) (λx.λy.y)) (λk.k (λx.x) (λx.λy.y) (λc.λn.c (λf.λx.f (f x)) (λc.λn.n)) (λf.λx.x) (λx.λy.y))",
+    "context": "具体输入示例；结果由普通λ归约计算。"
+  },
+  {
+    "name": "atansmall",
+    "call": "atansmall 0_church (λk.k (λx.x) (λx.λy.y) (λc.λn.n) (λf.λx.x) (λx.λy.y))",
+    "context": "具体输入示例；结果由普通λ归约计算。"
+  },
+  {
+    "name": "pi",
+    "call": "pi 0_church",
+    "context": "具体输入示例；结果由普通λ归约计算。"
+  },
+  {
+    "name": "period",
+    "call": "period 0_church",
+    "context": "具体输入示例；结果由普通λ归约计算。"
+  },
+  {
+    "name": "halfpi",
+    "call": "halfpi 0_church",
+    "context": "具体输入示例；结果由普通λ归约计算。"
+  },
+  {
+    "name": "quarterpi",
+    "call": "quarterpi 0_church",
+    "context": "具体输入示例；结果由普通λ归约计算。"
+  },
+  {
+    "name": "cosseries",
+    "call": "cosseries 0_church (λk.k (λx.x) (λx.λy.y) (λc.λn.n) (λf.λx.x) (λx.λy.y))",
+    "context": "具体输入示例；结果由普通λ归约计算。"
+  },
+  {
+    "name": "smallsin",
+    "call": "smallsin 0_church (λk.k (λx.x) (λx.λy.y) (λc.λn.n) (λf.λx.x) (λx.λy.y))",
+    "context": "具体输入示例；结果由普通λ归约计算。"
+  },
+  {
+    "name": "halfwave",
+    "call": "halfwave 0_church (λk.k (λx.x) (λx.λy.y) (λc.λn.n) (λf.λx.x) (λx.λy.y))",
+    "context": "具体输入示例；结果由普通λ归约计算。"
+  },
+  {
+    "name": "fullwave",
+    "call": "fullwave 0_church (λk.k (λx.x) (λx.λy.y) (λc.λn.n) (λf.λx.x) (λx.λy.y))",
+    "context": "具体输入示例；结果由普通λ归约计算。"
+  },
+  {
+    "name": "sinangle",
+    "call": "sinangle 0_church (λk.k (λx.x) (λx.λy.y) (λc.λn.n) (λf.λx.x) (λx.λy.y))",
+    "context": "具体输入示例；结果由普通λ归约计算。"
+  },
+  {
+    "name": "sin",
+    "call": "sin 0_church (λk.k (λx.x) (λx.λy.y) (λc.λn.n) (λf.λx.x) (λx.λy.y))",
+    "context": "具体输入示例；结果由普通λ归约计算。"
+  },
+  {
+    "name": "decimalsin",
+    "call": "decimalsin 0_church 0_decimal",
+    "context": "具体输入示例；结果由普通λ归约计算。"
+  },
+  {
+    "name": "cosangle",
+    "call": "cosangle 0_church (λk.k (λx.x) (λx.λy.y) (λc.λn.n) (λf.λx.x) (λx.λy.y))",
+    "context": "具体输入示例；结果由普通λ归约计算。"
+  },
+  {
+    "name": "cos",
+    "call": "cos 0_church (λk.k (λx.x) (λx.λy.y) (λc.λn.n) (λf.λx.x) (λx.λy.y))",
+    "context": "具体输入示例；结果由普通λ归约计算。"
+  },
+  {
+    "name": "decimalcos",
+    "call": "decimalcos 0_church 0_decimal",
+    "context": "具体输入示例；结果由普通λ归约计算。"
+  },
+  {
+    "name": "tan",
+    "call": "tan 0_church (λk.k (λx.x) (λx.λy.y) (λc.λn.n) (λf.λx.x) (λx.λy.y))",
+    "context": "具体输入示例；结果由普通λ归约计算。"
+  },
+  {
+    "name": "decimaltan",
+    "call": "decimaltan 0_church 0_decimal",
+    "context": "具体输入示例；结果由普通λ归约计算。"
+  },
+  {
+    "name": "withinrange",
+    "call": "withinrange (λx.x) (λk.k (λx.x) (λx.λy.y) (λc.λn.n) (λf.λx.x) (λx.λy.y))",
+    "context": "具体输入示例；结果由普通λ归约计算。"
+  },
+  {
+    "name": "sinhseries",
+    "call": "sinhseries 0_church (λk.k (λx.x) (λx.λy.y) (λc.λn.n) (λf.λx.x) (λx.λy.y))",
+    "context": "具体输入示例；结果由普通λ归约计算。"
+  },
+  {
+    "name": "sinh",
+    "call": "sinh 0_church (λk.k (λx.x) (λx.λy.y) (λc.λn.n) (λf.λx.x) (λx.λy.y))",
+    "context": "具体输入示例；结果由普通λ归约计算。"
+  },
+  {
+    "name": "decimalsinh",
+    "call": "decimalsinh 0_church 0_decimal",
+    "context": "具体输入示例；结果由普通λ归约计算。"
+  },
+  {
+    "name": "coshseries",
+    "call": "coshseries 0_church (λk.k (λx.x) (λx.λy.y) (λc.λn.n) (λf.λx.x) (λx.λy.y))",
+    "context": "具体输入示例；结果由普通λ归约计算。"
+  },
+  {
+    "name": "cosh",
+    "call": "cosh 0_church (λk.k (λx.x) (λx.λy.y) (λc.λn.n) (λf.λx.x) (λx.λy.y))",
+    "context": "具体输入示例；结果由普通λ归约计算。"
+  },
+  {
+    "name": "decimalcosh",
+    "call": "decimalcosh 0_church 0_decimal",
+    "context": "具体输入示例；结果由普通λ归约计算。"
+  },
+  {
+    "name": "tanh",
+    "call": "tanh 0_church (λk.k (λx.x) (λx.λy.y) (λc.λn.n) (λf.λx.x) (λx.λy.y))",
+    "context": "具体输入示例；结果由普通λ归约计算。"
+  },
+  {
+    "name": "decimaltanh",
+    "call": "decimaltanh 0_church 0_decimal",
+    "context": "具体输入示例；结果由普通λ归约计算。"
+  },
+  {
+    "name": "omega",
+    "call": "(λunused.3_church) omega",
+    "context": "这个函数不使用传入的发散项，因此正规序直接返回3。"
+  },
+  {
+    "name": "diverror",
+    "call": "diverror (λtag.λcode.λk.k tag code)",
+    "context": "读取除零错误记录的全部字段：错误类别和代码0。"
+  },
+  {
+    "name": "divresult",
+    "call": "divresult (λk.k 1_church 2_church)",
+    "context": "把余数1、商2的序对封装为成功记录。",
+    "expected": "λk.k 1_bool 1_church 2_church"
+  },
+  {
+    "name": "ineg",
+    "call": "ineg 3_int",
+    "context": "将整数3取相反数，得到−3。",
+    "expected": "-3_int"
+  },
+  {
+    "name": "iabs",
+    "call": "iabs -3_int",
+    "context": "取−3的绝对值，得到3。",
+    "expected": "3_int"
+  },
+  {
+    "name": "natfac",
+    "call": "natfac 3_church",
+    "context": "迭代三次，计算3! = 6。",
+    "expected": "6_church"
+  },
+  {
+    "name": "ifac",
+    "call": "ifac 3_int",
+    "context": "非负整数3的阶乘，得到整数6。",
+    "expected": "6_int"
+  },
+  {
+    "name": "digitsnat",
+    "call": "digitsnat [1_church,2_church]",
+    "context": "按书写顺序读取数位1、2，得到丘奇数12。",
+    "expected": "12_church"
+  },
+  {
+    "name": "empty",
+    "call": "empty [2_church]",
+    "context": "非空列表返回假。",
+    "expected": "0_bool"
+  },
+  {
+    "name": "length",
+    "call": "length [2_church,4_church,6_church]",
+    "context": "三个元素的列表长度为3。",
+    "expected": "3_church"
+  },
+  {
+    "name": "last",
+    "call": "last [2_church,4_church,6_church]",
+    "context": "读取末项6。",
+    "expected": "6_church"
+  },
+  {
+    "name": "init",
+    "call": "init [2_church,4_church,6_church]",
+    "context": "删除末项6，保留[2,4]。",
+    "expected": "[2_church,4_church]"
+  },
+  {
+    "name": "tail",
+    "call": "tail [2_church,4_church,6_church]",
+    "context": "删除首项2，保留[4,6]。",
+    "expected": "[4_church,6_church]"
+  },
+  {
+    "name": "reverse",
+    "call": "reverse [2_church,4_church]",
+    "context": "反转两项列表，得到[4,2]。",
+    "expected": "[4_church,2_church]"
+  },
+  {
+    "name": "bits",
+    "call": "bits 3_church 1_bool 0_bool 1_bool",
+    "context": "先给项数3，再给三个布尔输入，组成[真,假,真]。",
+    "expected": "[1_bool,0_bool,1_bool]"
+  },
+  {
+    "name": "allbits",
+    "call": "allbits 3_church 1_bool 0_bool 1_bool",
+    "context": "三个输入中有假，因此结果为假。",
+    "expected": "0_bool"
+  },
+  {
+    "name": "anybits",
+    "call": "anybits 3_church 0_bool 1_bool 0_bool",
+    "context": "三个输入中有真，因此结果为真。",
+    "expected": "1_bool"
+  },
+  {
+    "name": "parity",
+    "call": "parity 3_church 1_bool 0_bool 1_bool",
+    "context": "两个真输入，奇偶校验为假。",
+    "expected": "0_bool"
+  },
+  {
+    "name": "toscott",
+    "call": "toscott [2_church,3_church]",
+    "context": "将两项丘奇列表改成可逐项拆解的Scott列表。",
+    "expected": "λc.λn.c 2_church (λc.λn.c 3_church (λc.λn.n))"
+  },
+  {
+    "name": "frombits",
+    "call": "frombits [1_bool,0_bool,1_bool]",
+    "context": "高位在前的二进制101转为丘奇数5。",
+    "expected": "5_church"
+  },
+  {
+    "name": "bnfrombinary",
+    "call": "bnfrombinary 3_binary",
+    "context": "二进制布尔列表11转为内部低位在前的Scott列表。",
+    "expected": "λc.λn.c 1_bool (λc.λn.c 1_bool (λc.λn.n))"
+  },
+  {
+    "name": "bnfromdigits",
+    "call": "bnfromdigits 3_digits",
+    "context": "十选一数位3直接转为内部二进制11。",
+    "expected": "λc.λn.c 1_bool (λc.λn.c 1_bool (λc.λn.n))"
+  },
+  {
+    "name": "bnfromchurch",
+    "call": "bnfromchurch 3_church",
+    "context": "丘奇数3转为内部二进制11。",
+    "expected": "λc.λn.c 1_bool (λc.λn.c 1_bool (λc.λn.n))"
+  },
+  {
+    "name": "fac",
+    "call": "fac 4_church",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "head",
+    "call": "head [2_church,4_church]",
+    "context": "读取列表首项2。",
+    "expected": "2_church"
+  },
+  {
+    "name": "digitsany",
+    "call": "digitsany [0_church,2_church]",
+    "context": "数位表中有非零数位2，因此返回真。",
+    "expected": "1_bool"
+  },
+  {
+    "name": "incrementrev",
+    "call": "incrementrev [9_church,1_church]",
+    "context": "低位在前的[9,1]表示19；加一得到[0,2]，表示20。",
+    "expected": "[0_church,2_church]"
+  },
+  {
+    "name": "decimaltoint",
+    "call": "decimaltoint -1.25_decimal",
+    "context": "截去小数部分，−1.25转为整数−1。",
+    "expected": "-1_int"
+  },
+  {
+    "name": "collatznext",
+    "call": "collatznext (λc.λn.c 1_bool (λc.λn.n))",
+    "context": "内部二进制1为奇数，下一项是3×1+1=4。",
+    "expected": "λc.λn.c 0_bool (λc.λn.c 0_bool (λc.λn.c 1_bool (λc.λn.n)))"
+  },
+  {
+    "name": "bnfromchurchdigits",
+    "call": "bnfromchurchdigits [3_church]",
+    "context": "小丘奇数位列表[3]转为内部二进制11。",
+    "expected": "λc.λn.c 1_bool (λc.λn.c 1_bool (λc.λn.n))"
+  },
+  {
+    "name": "a000217",
+    "call": "a000217 3_church",
+    "context": "前三个正整数相加：1+2+3=6。",
+    "expected": "6_church"
+  },
+  {
+    "name": "a000142",
+    "call": "a000142 3_church",
+    "context": "第三项为3! = 6。",
+    "expected": "6_church"
+  },
+  {
+    "name": "a000045",
+    "call": "a000045 4_church",
+    "context": "从F₀=0、F₁=1开始，F₄=3。",
+    "expected": "3_church"
+  },
+  {
+    "name": "sum",
+    "call": "sum 3_church",
+    "context": "计算1+2+3=6。",
+    "expected": "6_church"
+  },
+  {
+    "name": "sum2",
+    "call": "sum2 2_church",
+    "context": "计算1²+2²=5。",
+    "expected": "5_church"
+  },
+  {
+    "name": "sum3",
+    "call": "sum3 2_church",
+    "context": "计算1³+2³=9。",
+    "expected": "9_church"
+  },
+  {
+    "name": "diff",
+    "call": "diff [(λk.k 2_church 1_church),(λk.k 3_church 1_church)]",
+    "context": "系数按高次到常数排列：[2/1,3/1]表示2x+3，求导得到[2/1]。",
+    "expected": "[(λk.k 2_church 1_church)]"
+  },
+  {
+    "name": "integ",
+    "call": "integ [(λk.k 2_church 1_church)]",
+    "context": "常数2积分得到2x，积分常数取0，系数表为[2/1,0/1]。",
+    "expected": "[(λk.k 2_church 1_church),(λk.k 0_church 1_church)]"
+  },
+  {
+    "name": "decimalabs",
+    "call": "decimalabs -1.25_decimal",
+    "context": "取列表小数−1.25的绝对值，数位和位数保持不变。",
+    "expected": "1.25_decimal"
+  },
+  {
+    "name": "sign",
+    "call": "sign (λk.k (λx.x) 0_bool (λc.λn.c 5_church (λc.λn.c 2_church (λc.λn.c 1_church (λc.λn.n)))) 2_church 0_bool)",
+    "context": "内部正数1.25的符号字段为假（内部真表示负）。",
+    "expected": "0_bool"
+  },
+  {
+    "name": "rooterror",
+    "call": "rooterror (λtag.λcode.λk.k tag code)",
+    "context": "读取平方根定义域错误记录的全部字段，代码1。"
+  },
+  {
+    "name": "digits",
+    "call": "digits (λk.k (λx.x) 0_bool (λc.λn.c 5_church (λc.λn.c 2_church (λc.λn.c 1_church (λc.λn.n)))) 2_church 0_bool)",
+    "context": "读取内部1.25的低位在前数位[5,2,1]。",
+    "expected": "λc.λn.c 5_church (λc.λn.c 2_church (λc.λn.c 1_church (λc.λn.n)))"
+  },
+  {
+    "name": "rest",
+    "call": "rest (λc.λn.c 2_church (λc.λn.c 3_church (λc.λn.n)))",
+    "context": "Scott数位表[2,3]去掉首项，得到[3]。",
+    "expected": "λc.λn.c 3_church (λc.λn.n)"
+  },
+  {
+    "name": "scale",
+    "call": "scale (λk.k (λx.x) 0_bool (λc.λn.c 5_church (λc.λn.c 2_church (λc.λn.c 1_church (λc.λn.n)))) 2_church 0_bool)",
+    "context": "读取内部1.25的小数位数2。",
+    "expected": "2_church"
+  },
+  {
+    "name": "approx",
+    "call": "approx (λk.k (λx.x) 0_bool (λc.λn.c 5_church (λc.λn.c 2_church (λc.λn.c 1_church (λc.λn.n)))) 2_church 0_bool)",
+    "context": "读取精确内部1.25的近似标记，结果为假。",
+    "expected": "0_bool"
+  },
+  {
+    "name": "half",
+    "call": "half",
+    "context": "常数二分之一：内部低位在前数位[5]、小数位数1；展示整个值。"
+  },
+  {
+    "name": "one",
+    "call": "one",
+    "context": "常数一：内部低位在前数位[1]、小数位数0；展示整个值。"
+  },
+  {
+    "name": "angleerror",
+    "call": "angleerror (λtag.λcode.λk.k tag code)",
+    "context": "读取角度范围错误记录的全部字段，代码3。"
+  },
+  {
+    "name": "rangeerror",
+    "call": "rangeerror (λtag.λcode.λk.k tag code)",
+    "context": "读取双曲函数范围错误记录的全部字段，代码1。"
+  },
+  {
+    "name": "false",
+    "call": "false 2_church 3_church",
+    "context": "具体输入示例。"
+  },
+  {
+    "name": "add",
+    "call": "add 2_church 3_church",
+    "context": "具体输入示例。"
+  },
+  {
+    "name": "pairstep",
+    "call": "pairstep (λk.k 1_church 2_church)",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "pow",
+    "call": "pow 2_church 2_church",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "pairdiv",
+    "call": "pairdiv 2_church 2_church",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "quot",
+    "call": "quot 3_church 2_church",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "iadd",
+    "call": "iadd -2_int 3_int",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "isub",
+    "call": "isub -2_int 3_int",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "imul",
+    "call": "imul -2_int 3_int",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "idiv",
+    "call": "idiv -2_int 3_int",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "imod",
+    "call": "imod -2_int 3_int",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "ieq",
+    "call": "ieq -2_int 3_int",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "ile",
+    "call": "ile -2_int 3_int",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "imin",
+    "call": "imin -2_int 3_int",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "imax",
+    "call": "imax -2_int 3_int",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "iinc",
+    "call": "iinc -2_int",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "idec",
+    "call": "idec -2_int",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "ipow",
+    "call": "ipow -2_int 2_church",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "igcd",
+    "call": "igcd -2_int 3_int",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "ilcm",
+    "call": "ilcm -2_int 3_int",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "qreduce",
+    "call": "qreduce 2/6_q",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "qadd",
+    "call": "qadd 1/3_q 1/4_q",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "qsub",
+    "call": "qsub 1/3_q 1/4_q",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "qmul",
+    "call": "qmul 1/3_q 1/4_q",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "qdiv",
+    "call": "qdiv 1/3_q 1/4_q",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "qneg",
+    "call": "qneg 1/3_q",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "qabs",
+    "call": "qabs 1/3_q",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "qrecip",
+    "call": "qrecip 1/3_q",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "qeq",
+    "call": "qeq 1/3_q 1/4_q",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "qle",
+    "call": "qle 1/3_q 1/4_q",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "qmin",
+    "call": "qmin 1/3_q 1/4_q",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "qmax",
+    "call": "qmax 1/3_q 1/4_q",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "qtrunc",
+    "call": "qtrunc 1/3_q",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "qfloor",
+    "call": "qfloor 1/3_q",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "qceil",
+    "call": "qceil 1/3_q",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "qpow",
+    "call": "qpow 1/3_q 3_int",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "itoq",
+    "call": "itoq -2_int",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "qdecimal",
+    "call": "qdecimal 2_church 1/4_q",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "decimaltoq",
+    "call": "decimaltoq -0.5_decimal",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "c",
+    "call": "c 1_bool 2_church 3_church",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "cons",
+    "call": "cons 3_church [2_church,4_church,6_church]",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "nth",
+    "call": "nth [2_church,4_church,6_church] 2_church",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "indexof",
+    "call": "indexof [2_church,4_church,6_church] 4_church",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "take",
+    "call": "take [2_church,4_church,6_church] 2_church",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "drop",
+    "call": "drop [2_church,4_church,6_church] 2_church",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "contains",
+    "call": "contains [2_church,4_church,6_church] 4_church",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "positions",
+    "call": "positions [2_church,4_church,6_church] 4_church",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "count",
+    "call": "count [2_church,4_church,6_church] 4_church",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "nandrows",
+    "call": "nandrows [[1_bool,0_bool],[1_bool,1_bool]]",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "map",
+    "call": "map (λn.λf.λx.f (n f x)) [2_church,4_church,6_church]",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "dropzero",
+    "call": "dropzero [0_church,2_church,0_church]",
+    "context": "删除两个零元素，保留[2]。",
+    "expected": "[2_church]"
+  },
+  {
+    "name": "implies",
+    "call": "implies 1_bool 0_bool",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "mux",
+    "call": "mux 1_bool 0_bool 0_bool",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "demux",
+    "call": "demux 1_bool 0_bool",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "halfadd",
+    "call": "halfadd 1_bool 0_bool",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "fulladd",
+    "call": "fulladd 1_bool 0_bool 0_bool",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "bitcmp",
+    "call": "bitcmp 1_bool 0_bool",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "delay",
+    "call": "delay 3_church 1_bool 0_bool 1_bool",
+    "context": "三拍输入[真,假,真]延迟一拍，初始输出为假，得到[假,真,假]。",
+    "expected": "[0_bool,1_bool,0_bool]"
+  },
+  {
+    "name": "delayi",
+    "call": "delayi 3_church 1_bool 0_bool 1_bool 0_bool",
+    "context": "初始值真，三拍输入[假,真,假]，输出[真,假,真]。",
+    "expected": "[1_bool,0_bool,1_bool]"
+  },
+  {
+    "name": "delayat",
+    "call": "delayat 3_church 2_church 1_bool 0_bool 1_bool",
+    "context": "三拍延迟输出[假,真,假]，只取第二拍的真。",
+    "expected": "1_bool"
+  },
+  {
+    "name": "delaystep",
+    "call": "delaystep 1_bool 0_bool",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "memorystep",
+    "call": "memorystep 1_bool 0_bool 0_bool",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "memory",
+    "call": "memory 2_church 0_bool 1_bool 1_bool 0_bool 0_bool",
+    "context": "初始值假；第一拍写入真，第二拍禁止写入。返回旧值输出[假,真]及最终值真。",
+    "expected": "λk.k [0_bool,1_bool] 1_bool"
+  },
+  {
+    "name": "memoryout",
+    "call": "memoryout 2_church 0_bool 1_bool 1_bool 0_bool 0_bool",
+    "context": "同样的两拍写入，只返回旧值输出列表[假,真]。",
+    "expected": "[0_bool,1_bool]"
+  },
+  {
+    "name": "memoryvalue",
+    "call": "memoryvalue 2_church 0_bool 1_bool 1_bool 0_bool 0_bool",
+    "context": "第一拍写真，第二拍禁止写入假，最终存储值仍为真。",
+    "expected": "1_bool"
+  },
+  {
+    "name": "notbits",
+    "call": "notbits [1_bool,0_bool]",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "andbits",
+    "call": "andbits [1_bool,0_bool] [1_bool,1_bool]",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "orbits",
+    "call": "orbits [1_bool,0_bool] [1_bool,1_bool]",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "xorbits",
+    "call": "xorbits [1_bool,0_bool] [1_bool,1_bool]",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "nandbits",
+    "call": "nandbits [1_bool,0_bool] [1_bool,1_bool]",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "norbits",
+    "call": "norbits [1_bool,0_bool] [1_bool,1_bool]",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "xnorbits",
+    "call": "xnorbits [1_bool,0_bool] [1_bool,1_bool]",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "addbits",
+    "call": "addbits [1_bool,0_bool] [1_bool,1_bool]",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "tobits",
+    "call": "tobits 3_church",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "binarytodigits",
+    "call": "binarytodigits 2_binary",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "digitstobinary",
+    "call": "digitstobinary 2_digits",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "digitstochurchlist",
+    "call": "digitstochurchlist 2_digits",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "churchlisttodigits",
+    "call": "churchlisttodigits 2_churchdigits",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "recfac",
+    "call": "recfac 4_church",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "fib",
+    "call": "fib 4_church",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "decimaladd",
+    "call": "decimaladd -0.5_decimal 0.25_decimal",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "decimalsub",
+    "call": "decimalsub -0.5_decimal 0.25_decimal",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "decimalmul",
+    "call": "decimalmul -0.5_decimal 0.25_decimal",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "decimaldiv",
+    "call": "decimaldiv 2_church 2_decimal 5_decimal",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "dcut",
+    "call": "dcut 2_church 0.25_decimal",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "dround",
+    "call": "dround 2_church 0.25_decimal",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "dfloor",
+    "call": "dfloor -0.5_decimal",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "dceil",
+    "call": "dceil -0.5_decimal",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "dle",
+    "call": "dle -0.5_decimal 0.25_decimal",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "deq",
+    "call": "deq -0.5_decimal 0.25_decimal",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "dmin",
+    "call": "dmin -0.5_decimal 0.25_decimal",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "dmax",
+    "call": "dmax -0.5_decimal 0.25_decimal",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "itodecimal",
+    "call": "itodecimal -2_int",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "collatzchurch",
+    "call": "collatzchurch 3_church",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "collatzbits",
+    "call": "collatzbits 2_binary",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "collatzdigits",
+    "call": "collatzdigits 2_digits",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "collatzlist",
+    "call": "collatzlist 2_churchdigits",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "collatzprefixchurch",
+    "call": "collatzprefixchurch 2_church 2_church",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "collatzprefixbits",
+    "call": "collatzprefixbits 2_binary 2_binary",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "collatzprefixdigits",
+    "call": "collatzprefixdigits 2_digits 2_digits",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "collatzprefixlist",
+    "call": "collatzprefixlist 2_churchdigits 2_churchdigits",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "gijsprefixchurch",
+    "call": "gijsprefixchurch 2_church",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "gijsprefixbits",
+    "call": "gijsprefixbits 2_binary",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "gijsprefixdigits",
+    "call": "gijsprefixdigits 2_digits",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "gijsprefixlist",
+    "call": "gijsprefixlist 2_churchdigits",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "goodsteinchurch",
+    "call": "goodsteinchurch 3_church 2_church",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "goodsteinbits",
+    "call": "goodsteinbits 2_binary 2_binary",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "goodsteindigits",
+    "call": "goodsteindigits 2_digits 2_digits",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "goodsteinlist",
+    "call": "goodsteinlist 2_churchdigits 2_churchdigits",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "goodsteinprefixchurch",
+    "call": "goodsteinprefixchurch 2_church 2_church 2_church",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "goodsteinprefixbits",
+    "call": "goodsteinprefixbits 2_binary 2_binary 2_binary",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "goodsteinprefixdigits",
+    "call": "goodsteinprefixdigits 2_digits 2_digits 2_digits",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "goodsteinprefixlist",
+    "call": "goodsteinprefixlist 2_churchdigits 2_churchdigits 2_churchdigits",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "a000004list",
+    "call": "a000004list 3_church 2_church",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "a000012list",
+    "call": "a000012list 3_church 2_church",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "a001477list",
+    "call": "a001477list 3_church 2_church",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "a005843list",
+    "call": "a005843list 3_church 2_church",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "a000290list",
+    "call": "a000290list 3_church 2_church",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "a000578list",
+    "call": "a000578list 3_church 2_church",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "a000079list",
+    "call": "a000079list 3_church 2_church",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "a000217list",
+    "call": "a000217list 3_church 2_church",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "a000142list",
+    "call": "a000142list 3_church 2_church",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "a000045list",
+    "call": "a000045list 3_church 2_church",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "a000040list",
+    "call": "a000040list 3_church 2_church",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "geosum",
+    "call": "geosum 3_church 2_church",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "perm",
+    "call": "perm 3_church 2_church",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "choose",
+    "call": "choose 3_church 2_church",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "binom",
+    "call": "binom 3_church 2_church 2_church",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "root",
+    "call": "root 3_church 2_church",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "log",
+    "call": "log 2_church 2_church",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "evaluate",
+    "call": "evaluate (λx.x) 3_church",
+    "context": "把恒等多项式函数λx.x应用到3，得到3。"
+  },
+  {
+    "name": "derivative",
+    "call": "derivative (λx.x) 2_church",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "differentiate",
+    "call": "differentiate (λx.x)",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "integrate",
+    "call": "integrate (λx.x)",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "integral",
+    "call": "integral (λx.x) 0_church 2_church",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "tet",
+    "call": "tet 2_church 2_church",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "slog",
+    "call": "slog 2_church 2_church",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "sroot",
+    "call": "sroot 3_church 2_church",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "pent",
+    "call": "pent 2_church 2_church",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "plog",
+    "call": "plog 2_church 2_church",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "proot",
+    "call": "proot 3_church 2_church",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "decimalshl",
+    "call": "decimalshl -0.5_decimal",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "decimalshr",
+    "call": "decimalshr -0.5_decimal",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "decimalpow",
+    "call": "decimalpow -0.5_decimal 2_church",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "bnmul",
+    "call": "bnmul (λc.λn.c (λa.λb.b) (λc.λn.c (λa.λb.a) (λc.λn.n))) (λc.λn.c (λa.λb.a) (λc.λn.c (λa.λb.a) (λc.λn.n)))",
+    "context": "二进制数2乘3，得到二进制数6。"
+  },
+  {
+    "name": "bnadd",
+    "call": "bnadd (λc.λn.c (λa.λb.b) (λc.λn.c (λa.λb.a) (λc.λn.n))) (λc.λn.c (λa.λb.a) (λc.λn.n))",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "bnaddcarry",
+    "call": "bnaddcarry (λc.λn.c (λa.λb.a) (λc.λn.n)) (λc.λn.c (λa.λb.a) (λc.λn.n)) 0_bool",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "bncompare",
+    "call": "bncompare (λc.λn.c (λa.λb.b) (λc.λn.c (λa.λb.a) (λc.λn.n))) (λc.λn.c (λa.λb.a) (λc.λn.c (λa.λb.a) (λc.λn.n)))",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "bnle",
+    "call": "bnle (λc.λn.c (λa.λb.b) (λc.λn.c (λa.λb.a) (λc.λn.n))) (λc.λn.c (λa.λb.a) (λc.λn.c (λa.λb.a) (λc.λn.n)))",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "bndec",
+    "call": "bndec (λc.λn.c (λa.λb.b) (λc.λn.c (λa.λb.a) (λc.λn.n)))",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "bnmake",
+    "call": "bnmake 1_bool (λc.λn.c (λa.λb.a) (λc.λn.n))",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "bndivmod",
+    "call": "bndivmod (λc.λn.c (λa.λb.a) (λc.λn.c (λa.λb.a) (λc.λn.n))) (λc.λn.c (λa.λb.b) (λc.λn.c (λa.λb.a) (λc.λn.n)))",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "radd",
+    "call": "radd (λk.k 1_church 2_church) (λk.k 1_church 3_church)",
+    "context": "1/2加1/3，得到5/6。"
+  },
+  {
+    "name": "rsub",
+    "call": "rsub (λk.k 2_church 3_church) (λk.k 1_church 3_church)",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "rdiv",
+    "call": "rdiv (λk.k 2_church 1_church) 3_church",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "divmod",
+    "call": "divmod 7_church 3_church (λq.λr.λk.k q r)",
+    "context": "7除3，返回商2、余数1。"
+  },
+  {
+    "name": "remainder",
+    "call": "remainder 7_church 3_church",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "maxnat",
+    "call": "maxnat 2_church 3_church",
+    "context": "比较2与3，返回较大的3。"
+  },
+  {
+    "name": "padrightdigits",
+    "call": "padrightdigits 1_church [2_church]",
+    "context": "在数位列表[2]的右侧补一个零，得到[2,0]。"
+  },
+  {
+    "name": "node",
+    "call": "node 1_bool (λc.λn.n)",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "slexle",
+    "call": "slexle (λc.λn.c 2_church (λc.λn.n)) (λc.λn.c 3_church (λc.λn.n))",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "encodepoly",
+    "call": "encodepoly (λx.x)",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "w",
+    "call": "w (λa.λb.a) 3_church",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "s",
+    "call": "s 1_bool 1_bool 3_church",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "divstate",
+    "call": "divstate (7_church) (2_church)",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "quotstep",
+    "call": "quotstep 2_church (λk.k 5_church 1_church)",
+    "context": "除数2，原状态(余数5,商1)；更新为(余数3,商2)。",
+    "expected": "λk.k 3_church 2_church"
+  },
+  {
+    "name": "search",
+    "call": "search (λv0.λv1.λv2.v0 v1 (v0 v1 v2)) (7_church) (λv0.λv1.v1)",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "natquot",
+    "call": "natquot (7_church) (3_church)",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "natdivstate",
+    "call": "natdivstate (7_church) (3_church)",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "natmod",
+    "call": "natmod (7_church) (3_church)",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "natpow",
+    "call": "natpow (2_church) (3_church)",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "natgcd",
+    "call": "natgcd (12_church) (8_church)",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "same",
+    "call": "same (4_church) (7_church)",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "delaycollect",
+    "call": "delaycollect 3_church 0_bool (λx.x) 1_bool 0_bool 1_bool",
+    "context": "收集三拍的一拍延迟输出，读取函数取完整列表。",
+    "expected": "[0_bool,1_bool,0_bool]"
+  },
+  {
+    "name": "bitat",
+    "call": "bitat 2_church [0_bool,1_bool,0_bool]",
+    "context": "读取布尔列表第二项，得到真。",
+    "expected": "1_bool"
+  },
+  {
+    "name": "zipbits",
+    "call": "zipbits (λv0.λv1.v0 v1 (λv2.λv3.v3)) (λv0.λv1.v0 (λv2.λv3.v2) (λv4.λv5.v4 (λv6.λv7.v7) (λv8.λv9.v8 (λv10.λv11.v10) (λv12.λv13.v13)))) (λv0.λv1.v0 (λv2.λv3.v2) (λv4.λv5.v4 (λv6.λv7.v6) (λv8.λv9.v9)))",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "addbitsstep",
+    "call": "addbitsstep (λv0.λv1.v0 (λv2.λv3.v2) (λv4.λv5.v4 (λv6.λv7.v6) (λv8.λv9.v8 (λv10.λv11.v10) (λv12.λv13.v13)))) (λv0.λv1.v0 (λv2.λv3.v2) (λv4.λv5.v5)) (λv0.λv1.v1)",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "fromscott",
+    "call": "fromscott (λv0.λv1.v0 (λv2.λv3.v2) (λv4.λv5.v4 (λv6.λv7.v7) (λv8.λv9.v8 (λv10.λv11.v10) (λv12.λv13.v12 (λv14.λv15.v14) (λv16.λv17.v17)))))",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "incbits",
+    "call": "incbits (λv0.λv1.v0 (λv2.λv3.v3) (λv4.λv5.v4 (λv6.λv7.v7) (λv8.λv9.v8 (λv10.λv11.v10) (λv12.λv13.v12 (λv14.λv15.v14) (λv16.λv17.v17)))))",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "bntodigits",
+    "call": "bntodigits (λv0.λv1.v0 (λv2.λv3.v2) (λv4.λv5.v4 (λv6.λv7.v7) (λv8.λv9.v8 (λv10.λv11.v10) (λv12.λv13.v12 (λv14.λv15.v14) (λv16.λv17.v17)))))",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "bntodigitsrev",
+    "call": "bntodigitsrev (λv0.λv1.v0 (λv2.λv3.v2) (λv4.λv5.v4 (λv6.λv7.v7) (λv8.λv9.v8 (λv10.λv11.v10) (λv12.λv13.v12 (λv14.λv15.v14) (λv16.λv17.v17)))))",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "bntobinary",
+    "call": "bntobinary (λc.λn.c (λa.λb.b) (λc.λn.c (λa.λb.a) (λc.λn.n)))",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "map2",
+    "call": "map2 (λn.λf.λx.f (n f x)) [1_church,2_church]",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "maxscale",
+    "call": "maxscale (1_church) (1_church)",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "lt",
+    "call": "lt (1_church) (1_church)",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "eq",
+    "call": "eq (2_church) (1_church)",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "dtrimparts",
+    "call": "dtrimparts 2_church [1_church,2_church,3_church,9_church] 3_church (λr.λd.λk.k r d)",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "dsignnorm",
+    "call": "dsignnorm (λv0.λv1.v1) (λv0.λv1.v0 1_church (v0 2_church (v0 3_church v1)))",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "fractionany",
+    "call": "fractionany (λv0.λv1.v0 1_church (v0 2_church (v0 5_church v1))) (2_church)",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "dmagle",
+    "call": "dmagle (λv0.λv1.v0 (λv2.λv3.v3) (v0 1_church v1)) (1_church) (λv0.λv1.v0 (λv2.λv3.v3) (v0 1_church v1)) (1_church)",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "dcomparealigned",
+    "call": "dcomparealigned (λv0.λv1.v0 (λv2.λv3.v3) (v0 1_church v1)) (λv0.λv1.v0 (λv2.λv3.v3) (v0 1_church v1))",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "nateq",
+    "call": "nateq (λv0.λv1.v1) (λv0.λv1.v1)",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "paddecimal",
+    "call": "paddecimal (λv0.λv1.v1) (λv0.λv1.v0 1_church (v0 2_church v1))",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "decimaldigits",
+    "call": "decimaldigits (12_church)",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "ndigits",
+    "call": "ndigits (12_church)",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "collatzall",
+    "call": "collatzall (λv0.λv1.v0 (λv2.λv3.v2) (λv4.λv5.v4 (λv6.λv7.v6) (λv8.λv9.v9)))",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "bntochurch",
+    "call": "bntochurch (λv0.λv1.v0 (λv2.λv3.v2) (λv4.λv5.v4 (λv6.λv7.v6) (λv8.λv9.v9)))",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "bntochurchdigits",
+    "call": "bntochurchdigits (λv0.λv1.v0 (λv2.λv3.v2) (λv4.λv5.v4 (λv6.λv7.v6) (λv8.λv9.v9)))",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "bntochurchdigitsrev",
+    "call": "bntochurchdigitsrev (λv0.λv1.v0 (λv2.λv3.v2) (λv4.λv5.v4 (λv6.λv7.v6) (λv8.λv9.v9)))",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "collatzprefix",
+    "call": "collatzprefix (λc.λn.c (λa.λb.b) (λc.λn.c (λa.λb.a) (λc.λn.n))) (λc.λn.c (λa.λb.b) (λc.λn.c (λa.λb.a) (λc.λn.n)))",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "gijsprefix",
+    "call": "gijsprefix (λv0.λv1.v0 (λv2.λv3.v2) (λv4.λv5.v4 (λv6.λv7.v7) (λv8.λv9.v8 (λv10.λv11.v11) (λv12.λv13.v12 (λv14.λv15.v14) (λv16.λv17.v17)))))",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "curling",
+    "call": "curling (λv0.λv1.v0 (λv2.λv3.v2 (λv4.λv5.v4) (λv6.λv7.v7)) (λv8.λv9.v9)) (λv0.λv1.v0 (λv2.λv3.v2) (λv4.λv5.v5))",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "goodsteinall",
+    "call": "goodsteinall (λv0.λv1.v0 (λv2.λv3.v2) (λv4.λv5.v4 (λv6.λv7.v6) (λv8.λv9.v9))) (λv0.λv1.v0 (λv2.λv3.v3) (λv4.λv5.v4 (λv6.λv7.v6) (λv8.λv9.v9)))",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "goodsteinnext",
+    "call": "goodsteinnext (λv0.λv1.v0 (λv2.λv3.v2) (λv4.λv5.v4 (λv6.λv7.v6) (λv8.λv9.v9))) (λv0.λv1.v0 (λv2.λv3.v3) (λv4.λv5.v4 (λv6.λv7.v6) (λv8.λv9.v9)))",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "goodsteinchange",
+    "call": "goodsteinchange (λv0.λv1.v0 (λv2.λv3.v2) (λv4.λv5.v4 (λv6.λv7.v6) (λv8.λv9.v9))) (λv0.λv1.v0 (λv2.λv3.v3) (λv4.λv5.v4 (λv6.λv7.v6) (λv8.λv9.v9)))",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "goodsteinprefix",
+    "call": "goodsteinprefix (λc.λn.c (λa.λb.a) (λc.λn.n)) (λc.λn.c (λa.λb.b) (λc.λn.c (λa.λb.a) (λc.λn.n))) (λc.λn.c (λa.λb.b) (λc.λn.c (λa.λb.a) (λc.λn.n)))",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "a000040",
+    "call": "a000040 (1_church)",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "nextprime",
+    "call": "nextprime (3_church)",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "primecheck",
+    "call": "primecheck (3_church)",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "evalpoly",
+    "call": "evalpoly (λv0.λv1.v0 (λv2.v2 2_church 1_church) (v0 (λv7.v7 3_church 1_church) v1)) (2_church)",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "imake",
+    "call": "imake 0_bool 2_church",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "numerror",
+    "call": "numerror 1_church",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "qread",
+    "call": "qread 1/2_q (λs.λn.λd.λk.k s n d)",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "filter",
+    "call": "filter (λn.n (λx.0_bool) 1_bool) [0_church,1_church,0_church]",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "addbit",
+    "call": "addbit (λt.λu.λcarry.λc.λn.c carry n) 1_bool 1_bool [] [] 0_bool",
+    "context": "只算一位：1+1+进位0。有限的后续函数只输出最终进位；结果低位在前为[假,真]，即二进制10。",
+    "expected": "[0_bool,1_bool]"
+  },
+  {
+    "name": "bntodigit",
+    "call": "bntodigit (λc.λn.c (λa.λb.b) (λc.λn.c (λa.λb.a) (λc.λn.n)))",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "alignplaces",
+    "call": "alignplaces 0.4_decimal 0.25_decimal (λsa.λsb.λx.λz.λp.λk.k x z p)",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "fold",
+    "call": "fold (λm.λn.λf.λx.m f (n f x)) 0_church [1_church,2_church]",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "dmakedigits",
+    "call": "dmakedigits 0_bool [1_church,2_church] 1_church",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "dmake",
+    "call": "dmake 0_bool 12_church 1_church",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "streamtake",
+    "call": "streamtake (λc.λn.c (λa.λb.b) (λc.λn.c (λa.λb.a) (λc.λn.n))) (λk.k 1_church (λk.k 2_church (λx.x)))",
+    "context": "只读取给定流的有限部分。"
+  },
+  {
+    "name": "gijsstream",
+    "call": "gijsstream (λc.λn.n) (λc.λn.n) (λh.λt.h)",
+    "context": "只读取给定流的有限部分。"
+  },
+  {
+    "name": "take2",
+    "call": "take2 2_church (λk.k 1_church (λk.k 2_church (λx.x)))",
+    "context": "独立的小输入示例。"
+  },
+  {
+    "name": "stream",
+    "call": "stream (λn.n) 2_church (λh.λt.h)",
+    "context": "只读取给定流的有限部分。"
+  },
+  {
+    "name": "a000004stream",
+    "call": "a000004stream 2_church (λh.λt.h)",
+    "context": "只读取给定流的有限部分。"
+  },
+  {
+    "name": "a000012stream",
+    "call": "a000012stream 2_church (λh.λt.h)",
+    "context": "只读取给定流的有限部分。"
+  },
+  {
+    "name": "a001477stream",
+    "call": "a001477stream 2_church (λh.λt.h)",
+    "context": "只读取给定流的有限部分。"
+  },
+  {
+    "name": "a005843stream",
+    "call": "a005843stream 2_church (λh.λt.h)",
+    "context": "只读取给定流的有限部分。"
+  },
+  {
+    "name": "a000290stream",
+    "call": "a000290stream 2_church (λh.λt.h)",
+    "context": "只读取给定流的有限部分。"
+  },
+  {
+    "name": "a000578stream",
+    "call": "a000578stream 2_church (λh.λt.h)",
+    "context": "只读取给定流的有限部分。"
+  },
+  {
+    "name": "a000079stream",
+    "call": "a000079stream 2_church (λh.λt.h)",
+    "context": "只读取给定流的有限部分。"
+  },
+  {
+    "name": "a000217stream",
+    "call": "a000217stream 2_church (λh.λt.h)",
+    "context": "只读取给定流的有限部分。"
+  },
+  {
+    "name": "a000142stream",
+    "call": "a000142stream 2_church (λh.λt.h)",
+    "context": "只读取给定流的有限部分。"
+  },
+  {
+    "name": "a000045stream",
+    "call": "a000045stream 2_church (λh.λt.h)",
+    "context": "只读取给定流的有限部分。"
+  },
+  {
+    "name": "a000040stream",
+    "call": "a000040stream 2_church (λh.λt.h)",
+    "context": "只读取给定流的有限部分。"
+  },
+  {
+    "name": "false",
+    "domain": "list",
+    "call": "false (λh.λr.h) 0_church",
+    "context": "空列表返回给定的空表初值0。"
+  },
+  {
+    "name": "add",
+    "domain": "list",
+    "call": "add [1_church,2_church] [3_church]",
+    "context": "将两张具体列表拼接为[1,2,3]。"
+  }
+]

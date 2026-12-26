@@ -3,12 +3,12 @@
   const C=root.LambdaCore||require('./core.js');
   const Guard=root.LambdaRunGuard||require('./run-guard.js');
 
-  function normalize(term,{signal,onProgress,growthWindowMs=Guard.DEFAULT_MS,waitWindowMs=0,onPause,functions=[]}={}){
+  function normalize(term,{signal,onProgress,growthWindowMs=Guard.DEFAULT_MS,waitWindowMs=0,onPause,functions=[],workLimit=Infinity,spaceLimit=Infinity}={}){
     const stack=[{kind:'quote'}],names=C.freeVars(term),normalForms=new WeakMap();
     let globals=null;const suspended=[];
     for(const fn of functions){const argument={term:fn.term,environment:null,value:null};suspended.push(argument);globals={name:fn.name,argument,parent:globals};for(const name of C.freeVars(fn.term))names.add(name);}
     for(const argument of suspended)argument.environment=globals;
-    let job={term,environment:globals},value,nextName=0,steps=0;
+    let job={term,environment:globals},value,nextName=0,steps=0,work=0;
     const guard=Guard.create({windowMs:growthWindowMs,initial:stack.length});
     const waitGuard=Guard.create({windowMs:waitWindowMs,requireGrowth:false});
     // Track unfinished demands, including calls whose result is still being
@@ -46,6 +46,7 @@
       job={term:source.term,environment:source.environment};
     }
     function visit(){
+      if(++work>workLimit||stack.length>spaceLimit){const error=new C.LambdaError('输入检验达到本次计算预算，尚未确定结果。');error.name='EvaluationBudgetError';throw error;}
       if(job){
         const {term,environment}=job;
         if(term.type==='abs'){deliver({term,environment});return;}

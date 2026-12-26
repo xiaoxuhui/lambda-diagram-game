@@ -37,6 +37,9 @@ jobs:
       - run: node tests/reduction-browser.cjs
       - run: node tests/performance-browser.cjs
       - run: node tests/manual-reduction-browser.cjs
+      - run: node tests/custom-reduction-browser.cjs
+      - run: node tests/challenges-browser.cjs --hints-only
+      - run: node tests/versions-browser.cjs
       - run: node tests/reduction-order-browser.cjs
       - run: node tests/combinator-compiler-browser.cjs
       - run: node tests/function-reduction-browser.cjs
@@ -45,6 +48,9 @@ jobs:
       - run: node tests/inverse-guide-browser.cjs && node tests/combinator-roundtrip-browser.cjs
       - run: node tests/click-unfold-browser.cjs
       - run: node tests/sequences-browser.cjs
+      - run: node tests/recursive-sequences-browser.cjs
+      - run: node tests/history-video-browser.cjs
+      - run: node tests/save-timeline-browser.cjs
       - run: node tests/data-unfold-browser.cjs
       - run: node tests/static-link-browser.cjs
       - run: node tests/boolean-circuits-browser.cjs
@@ -61,6 +67,10 @@ jobs:
       - run: node tests/conversion-preserves-source-browser.cjs
       - run: node tests/example-library-browser.cjs
       - run: node tests/example-fast-run-browser.cjs
+      - run: node tests/multi-tab-functions-browser.cjs
+      - run: node tests/delete-confirm-browser.cjs
+      - run: node tests/numbered-saves-browser.cjs
+      - run: node tests/guide-dependencies-browser.cjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:

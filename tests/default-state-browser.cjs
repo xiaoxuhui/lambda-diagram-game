@@ -15,7 +15,7 @@ process.env.PORT='0';const server=require('../scripts/serve.cjs');
       await check(`${width}px default load exports the complete old workspace before replacing it`,async()=>{
         await add('USER_ID','λx.x');await page.locator('#custom-data-panel > summary').click();await page.locator('#encoding-name').fill('UserData');await page.locator('#encoding-source').fill('λn.λk.k n');await page.locator('#encoding-save').click();
         await page.locator('#input-format-title').click();await page.locator('#input-format').fill('u{n}');await page.locator('#save-input-format').click();
-        await page.locator('#mode-challenge').click();await page.locator('#step').click();await page.locator('#check-answer').click();await page.locator('#mode-free').click();await page.locator('#number-encoding').selectOption('custom:UserData');
+        await page.locator('#mode-challenge').click();await source('(λx.x) (λy.y)');await page.locator('#step').click();await page.locator('#check-answer').click();await page.locator('#mode-free').click();await page.locator('#number-encoding').selectOption('custom:UserData');
         await source('(λx.x) (λy.y)');await page.locator('#step').click();await page.locator('#save-state').click();
         await page.locator('#expression').fill('USER_ID 0_UserData');await page.locator('#function-name').fill('DRAFT');await page.locator('#function-source').fill('λz.z');await page.locator('#input-format').fill('pending{n}');
         original=await load();assert.match(original.name,/lambda-lab-before-default.*\.json$/);assert.equal(original.data.draft,'USER_ID 0_UserData');assert.equal(original.data.functions[0].name,'USER_ID');assert.equal(original.data.dataEncodings[0].inputFormat,'u{n}');

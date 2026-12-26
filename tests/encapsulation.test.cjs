@@ -28,10 +28,10 @@ test('packing recursive functions never executes them',()=>{
     assert.deepEqual(result.added,['entry']);assert.equal(C.freeVars(result.functions[0].term).size,0);
   }finally{C.normalize=normalize;C.step=step;}
 });
-test('a packaged entry survives archive restore without auxiliary library entries',()=>{
+test('shared map and successor calls survive archive restore without a synthetic entry',()=>{
   const example=P.examples.find(e=>e.name.includes('映射 MAP')),doc=G.lesson(example),functions=L.importDefinitions([],doc.symbols,G.libraryNames(doc)).functions;
   const state=require('../src/default-state.js').create();state.functions=functions;
-  const restored=S.decode(S.encode(state));assert.deepEqual(restored.functions.map(fn=>fn.name),['incmap']);
-  const r=C.normalize(L.expand(C.parse('incmap [0,2,4]'),restored.functions),10000);
+  const restored=S.decode(S.encode(state));assert.deepEqual(restored.functions.map(fn=>fn.name),['map','succ']);
+  const r=C.normalize(L.expand(C.parse('map succ [0,2,4]'),restored.functions),10000);
   assert.equal(r.status,'normal');assert.ok(C.equal(r.term,C.parse('[1,3,5]')));
 });

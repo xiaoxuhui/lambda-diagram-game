@@ -26,9 +26,10 @@ process.env.PORT='0';const server=require('../scripts/serve.cjs');
     });
     assert.equal(saved.fac,'λx.x');assert.deepEqual(saved.names,['fac']);assert.equal(saved.draft.source,'λx.');
     await page.locator('#guide-add-library').click();assert.match(await page.locator('#guide-library-feedback').textContent(),/示例定义不一致：fac/);
-    await page.locator('#guide-all-symbols > summary').click();
-    const identity=page.locator('#guide-symbols details').filter({has:page.locator('summary',{hasText:/^id：/})}).last();
-    await identity.locator('summary').click();await identity.getByRole('button',{name:'加入函数 id 到函数库',exact:true}).click();
+    await page.locator('#guide-example').selectOption(String(P.examples.findIndex(e=>e.name.startsWith('比较'))));
+    if(await page.locator('#guide-all-symbols > summary').count())await page.locator('#guide-all-symbols > summary').click();
+    const selector=page.locator('#guide-symbols details').filter({has:page.locator('summary',{hasText:/^true：/})}).last();
+    await selector.locator('summary').click();await selector.getByRole('button',{name:'加入函数 true 到函数库',exact:true}).click();
     assert.match(await page.locator('#guide-library-feedback').textContent(),/已加入 1 个函数/);
     await page.locator('#guide-back').click();assert.equal(await page.locator('#expression').inputValue(),'(λx.x) y');
     assert.equal(await page.locator('#current-expression').textContent(),original);assert.equal(await page.locator('#step-count').textContent(),'1');
@@ -40,16 +41,14 @@ process.env.PORT='0';const server=require('../scripts/serve.cjs');
     await page.locator('#convert').click();await page.locator('#fast-run').click();
     await page.waitForFunction(()=>document.getElementById('state-badge').textContent==='已到正规形');
     assert.equal(await page.evaluate(()=>LambdaCore.churchNumber(LambdaCore.parse(document.getElementById('current-expression').textContent))),6);
-    for(const [name,input,expected] of [['incmap','[0,2,4]','[1,3,5]'],['sumlist','[2,3,4]','9'],['prodlist','[2,3,4]','24']]){
-      const before=await page.evaluate(()=>LambdaSnapshot.decodeStartingState(localStorage.getItem('lambda-lab-v2')).functions.map(fn=>fn.name)),doc=G.lesson(P.examples.find(e=>e.capsule?.name===name));
-      await page.locator('#mode-guide').click();await page.locator('#guide-example').selectOption(String(P.examples.findIndex(e=>e.capsule?.name===name)));
+    for(const [prefix,source,expected] of [['丘奇列表 · 映射','map succ [0,2,4]','[1,3,5]'],['丘奇列表 · 折叠求和','[2,3,4] add 0','9'],['丘奇列表 · 折叠乘积','[2,3,4] mul 1','24']]){
+      const before=await page.evaluate(()=>LambdaSnapshot.decodeStartingState(localStorage.getItem('lambda-lab-v2')).functions.map(fn=>fn.name)),example=P.examples.find(e=>e.name.startsWith(prefix)),doc=G.lesson(example);
+      await page.locator('#mode-guide').click();await page.locator('#guide-example').selectOption(String(P.examples.indexOf(example)));
       await page.locator('#guide-add-library').click();await page.locator('#guide-back').click();
       assert.equal(await page.locator('.function-item').count(),new Set([...before,...doc.symbols.map(fn=>fn.name)]).size,'each displayed definition is imported exactly once');
-      assert.equal(await page.locator(`.function-item[data-name="${name}"]`).count(),1);
-      await page.locator('#expression').fill(`${name} ${input}`);await page.locator('#convert').click();await page.locator('#fast-run').click();
+      await page.locator('#expression').fill(source);await page.locator('#convert').click();await page.locator('#fast-run').click();
       await page.waitForFunction(()=>document.getElementById('state-badge').textContent==='已到正规形');
-      assert.ok(C.equal(C.parse(await page.locator('#current-expression').textContent()),C.parse(expected)),name);
-      await page.getByRole('button',{name:`删除函数 ${name}`,exact:true}).click();
+      assert.ok(C.equal(C.parse(await page.locator('#current-expression').textContent()),C.parse(expected)),prefix);
     }
     await page.locator('#mode-guide').click();await page.locator('#guide-search').fill('no-such-lesson');assert.ok(await page.locator('#guide-add-library').isDisabled());
     await page.locator('#guide-search').fill('');await page.locator('#guide-example').selectOption(String(P.examples.findIndex(e=>e.name.startsWith('斐波那契'))));

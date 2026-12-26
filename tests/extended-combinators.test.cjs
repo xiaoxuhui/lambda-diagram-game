@@ -2,7 +2,7 @@ const {test}=require('node:test'),assert=require('node:assert/strict');
 const C=require('../src/core.js'),L=require('../src/library.js'),Compiler=require('../src/combinator-compiler.js');
 const catalog=Compiler.catalog(),extended=catalog.filter(entry=>entry.extended),expand=result=>L.expand(result.term,result.definitions);
 test('the expanded catalog has distinct closed definitions and direct compilation emits the requested primitive',async()=>{
-  assert.equal(catalog.length,23);assert.equal(extended.length,17);assert.equal(new Set(catalog.map(entry=>entry.name)).size,catalog.length);
+  assert.equal(catalog.length,25);assert.equal(extended.length,19);assert.equal(new Set(catalog.map(entry=>entry.name)).size,catalog.length);
   for(const entry of catalog)assert.equal(C.freeVars(C.parse(entry.source)).size,0,entry.name);
   for(const entry of extended){const term=C.parse(entry.source),step=C.step,normalize=C.normalize;let compiled;
     try{C.step=C.normalize=()=>{throw Error('recognizing a combinator must not run it');};compiled=await Compiler.compileTerm(term,{signal:AbortSignal.timeout(3000)});}finally{C.step=step;C.normalize=normalize;}

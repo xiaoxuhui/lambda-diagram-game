@@ -1,6 +1,7 @@
 (function(root){
   'use strict';
   const C=root.LambdaCore||require('./core.js');
+  const NaturalCompare=root.LambdaNaturalCompare||require('./natural-compare.js');
   const helpers=[
     ['true','λa.λb.a','选择第一项。'],['false','λa.λb.b','选择第二项。'],
     ['pair','λa.λb.λf.f a b','把两个值交给选择器。'],
@@ -8,7 +9,7 @@
     ['mul','λm.λn.λf.m (n f)','丘奇乘法。'],
     ['pred','λn.λf.λx.n (λg.λh.h (g f)) (λu.x) (λu.u)','丘奇前驱，零保持为零。'],
     ['iszero','λn.n (λx.false) true','判断丘奇数是否为零。'],
-    ['sub','λm.λn.n pred m','截断自然数减法。'],['leq','λm.λn.iszero (sub m n)','判断第一个数是否不大于第二个数。'],
+    ['sub','λm.λn.n pred m','截断自然数减法。'],['leq',NaturalCompare.source,'判断第一个数是否不大于第二个数；先相减，再判断差是不是零。'],
     ['fst','λp.p true','读取序对首项。'],['snd','λp.p false','读取序对第二项。'],
     ['nil','λc.λn.n','有限丘奇列表的结束值。'],['cons','λh.λt.λc.λn.c h (t c n)','把一个元素放在有限丘奇列表头部。'],
     ['y','λf.(λx.f (x x)) (λx.f (x x))','显式不动点组合子，提供递归。'],

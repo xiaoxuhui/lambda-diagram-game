@@ -117,14 +117,14 @@ const C=require('../src/core.js'),P=require('../src/presets.js');
     });
     await check('challenge requires normal form and hints toggle',async()=>{
       await page.locator('#mode-challenge').click();await page.locator('#check-answer').click();
-      assert.match(await page.locator('#challenge-feedback').textContent(),/还有可归约/);
-      assert.ok(await page.locator('#hint').isVisible());assert.ok(await page.locator('#challenge-target').isHidden());
+      assert.match(await page.locator('#challenge-feedback').textContent(),/先.*编写表达式/);
+      assert.ok(await page.locator('#hint').isVisible());assert.equal(await page.locator('#challenge-target, #answer-toggle').count(),0);
       await page.locator('#hint-toggle').click();assert.ok(await page.locator('#hint').isHidden());
       await page.locator('#hint-toggle').click();assert.ok(await page.locator('#hint').isVisible());
     });
     await check('all five challenge flows complete through real clicks',async()=>{
       for(let i=0;i<5;i++) {
-        await page.locator('#level-list button').nth(i).click();await normal();await page.locator('#check-answer').click();
+        await page.locator('#level-list button').nth(i).click();await source(P.inputSourceFor(P.levels[i]));await normal();await page.locator('#check-answer').click();
         assert.match(await page.locator('#challenge-feedback').textContent(),/完成/);
       }
       assert.equal(await page.locator('#progress-text').textContent(),'5 / 30 关已完成');
@@ -189,8 +189,10 @@ const C=require('../src/core.js'),P=require('../src/presets.js');
       await page.locator('#fast-run').click();
       await page.waitForFunction(()=>document.getElementById('decoded').textContent==='解释器结果：λx0.y');
       assert.ok(Number(await page.locator('#step-count').textContent())>1);
+      const savedSteps=await page.locator('#step-count').textContent();
       await page.locator('#save-state').click();
       await page.reload();
+      await page.waitForFunction(steps=>document.getElementById('decoded').textContent==='解释器结果：λx0.y'&&document.getElementById('step-count').textContent===steps,savedSteps);
       assert.equal(await page.locator('#decoded').textContent(),'解释器结果：λx0.y');
     });
     await check('pasting a generated interpreter with a trailing function evaluates the complete input',async()=>{
@@ -228,6 +230,9 @@ const C=require('../src/core.js'),P=require('../src/presets.js');
       const decoded=await page.locator('#interpreted-expression').textContent();
       assert.ok(C.equal(C.parse(decoded),C.parse(direct)));
       await page.locator('#back').click();assert.ok(await page.locator('#interpreted-result').isHidden());
+      await page.locator('#step').click();assert.ok(await page.locator('#interpreted-result').isVisible());
+      await page.locator('#mode-challenge').click();assert.ok(await page.locator('#interpreted-result').isHidden());assert.ok(await page.locator('#normal-form').isHidden());
+      assert.equal(await page.locator('#decoded').textContent(),'');assert.equal(await page.locator('#current-expression').textContent(),'—');assert.equal(await page.locator('#expression').inputValue(),'');assert.ok(await page.locator('#run').isDisabled());
     });
     await check('restoring the old interpreter runs the pasted example without any saved functions',async()=>{
       const legacy=fs.readFileSync(path.join(__dirname,'fixtures/meta-lambda-legacy.txt'),'utf8');

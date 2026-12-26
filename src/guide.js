@@ -1,6 +1,7 @@
 (function(root){
   'use strict';
   const P=root.LambdaPresets||require('./presets.js');
+  const NaturalCompare=root.LambdaNaturalCompare||require('./natural-compare.js');
   const Details=root.LambdaGuideDetails||require('./guide-details.js');
   const Advanced=root.LambdaGuideAdvanced||require('./guide-advanced.js');
   const Names=root.LambdaGuideNames||(typeof require==='function'?require('./guide-names.js'):null);
@@ -23,8 +24,8 @@
     ],
     'Church 数字 2':[
       '2 = λf.λx.f (f x)',
-      ['丘奇数 n 表示把函数 f 作用 n 次。数字本身保存的是重复执行的方式。','两个 f 的应用嵌套在一起。把 f 换成后继函数、初值设为 0，就得到普通意义上的 2。'],
-      '2 f x → f (f x)\n2 SUCC 0 → SUCC (SUCC 0) → 2'
+      ['丘奇数 n 表示把函数 f 作用 n 次。数字本身保存的是重复执行的方式。','两个 f 的应用嵌套在一起。把 f 换成已经讲过的恒等函数 λu.u，就会原样传递初值两次；这里先观察重复作用，不引用后面的后继函数。'],
+      '2 f x → f (f x)\n2 (λu.u) y → (λu.u) ((λu.u) y) → y'
     ],
     'S K K → I':[
       'S = λf g x.(f x) (g x)\nK = λa b.a',
@@ -87,9 +88,9 @@
       'ISZERO 0 → TRUE\nISZERO 3 → (λx.FALSE) (…) → FALSE'
     ],
     '比较 · 2 ≤ 3 → TRUE':[
-      'LE = λm n.ISZERO (SUB m n)',
-      ['自然数减法在 m≤n 时返回 0，在 m>n 时留下正数。对差做零判断，就得到“小于等于”。','顺序不能交换。LE 2 3 检查 2−3，LE 3 2 检查 3−2。'],
-      'LE 2 3 → ISZERO (SUB 2 3) → ISZERO 0 → TRUE\nLE 3 2 → ISZERO 1 → FALSE'
+      'LE = '+NaturalCompare.namedSource,
+      ['先用 SUB 计算 m−n。自然数减法不会得到负数：当 m≤n 时，差是0；当 m>n 时，差是正数。再用 ISZERO 判断差是不是0，就得到“小于等于”。','顺序不能交换。LE 2 3 检查2−3，截断后为0，返回真；LE 3 2 检查3−2，得到1，返回假。相等时差为0，也返回真。','基础比较、序对除法、单调逆搜索和数列都共用这一条 leq 定义；sub 与 iszero 的完整定义可在本篇辅助函数中查看。'],
+      'LE 2 3 → ISZERO (SUB 2 3) → ISZERO 0 → TRUE\nLE 3 2 → ISZERO (SUB 3 2) → ISZERO 1 → FALSE\nLE 2 2 → ISZERO 0 → TRUE'
     ],
     '有序对 · 读取 (3, 5) 的第二项 → 5':[
       'PAIR = λa b selector.selector a b\nFIRST = λp.p TRUE\nSECOND = λp.p FALSE',
@@ -152,9 +153,9 @@
       '(1+2)³\n=1×1³×2⁰ + 3×1²×2¹ + 3×1¹×2² + 1×1⁰×2³\n=1+6+12+8=27'
     ],
     '多项式 · 2x² + 3x + 1，x=2 → 15':[
-      'λfunction x.evalpoly (encodepoly function) x\np(x)=(2x+3)x+1',
-      ['原函数使用普通丘奇数加法和乘法。内部编码器先算 s=f(1)，选择 b=s+1，再把 f(b) 按 b 进制拆位，恢复降序系数。自然数系数都小于 b，因此不会互相进位。','求值使用 Horner 方法，从最高次系数开始反复执行“累计值乘 x，再加下一项系数”。系数用有理数对表示，输入函数是末尾的独立参数。'],
-      'f(1)=6，b=7\nf(7)=120=2×7²+3×7+1 → [2,3,1]\nx=2 时，(2×2+3)×2+1=15'
+      'λfunction.λx.function x\np(x)=(2x+3)x+1',
+      ['原函数已包含普通丘奇数加法和乘法，求值时直接将给定x交给它。','入口保留函数原本的计算与返回编码，不额外探测其他输入点。'],
+      '原函数 2 → (2×2+3)×2+1 → 丘奇数15'
     ],
     '符号求导并求值 · (x² + 3x)′，x=2 → 7':[
       'λfunction x.evalpoly (diff (encodepoly function)) x\n(a·xⁿ)′=(n·a)·xⁿ⁻¹',
@@ -227,12 +228,12 @@
       '累计值 [] → [1] → [2,1] → [3,2,1]'
     ],
     '丘奇列表 · 折叠求和 → 6':[
-      'sumlist = λlist.list ADD 0',
+      '[1,2,3] ADD 0',
       ['丘奇列表本身就是右折叠，列表的第一个参数决定如何把一个元素与后缀结果组合，第二个参数是空表的结果。','这里用 ADD 作为组合函数，用 0 作为末尾初值，所以所有元素逐项相加。'],
       'ADD 1 (ADD 2 (ADD 3 0))\n→ ADD 1 (ADD 2 3) → 6'
     ],
     '丘奇列表 · 折叠乘积 → 6':[
-      'productlist = λlist.list MUL 1',
+      '[1,2,3] MUL 1',
       ['把右折叠的组合函数换成 MUL，就能计算乘积。末尾初值需要是乘法单位元 1。','因此空列表的乘积为 1；只要列表中出现 0，最终乘积就是 0。'],
       'MUL 1 (MUL 2 (MUL 3 1))\n→ 1×2×3×1 → 6'
     ],
@@ -253,7 +254,7 @@
     ],
     '开根号 · √10 向下取整 → 3':[
       '寻找最大的 k，使 k^degree ≤ target',
-      ['从正整数底数开始递增搜索。每次用丘奇乘方求候选幂值，并与目标比较。','候选值超过目标后返回前一个底数，所以结果是向下取整的根。比较用 Scott 列表作为有限消耗的标记，目标被超过时可以提早返回。根指数 0 返回 I。'],
+      ['从正整数底数开始递增搜索。每次用丘奇乘方求候选幂值，并与目标比较。','候选值超过目标后返回前一个底数，所以结果是向下取整的根。比较用截断减法再判零，判断候选值是否不超过目标。根指数 0 返回 I。'],
       '1²=1≤10，2²=4≤10，3²=9≤10\n4²=16>10 → 返回 3'
     ],
     '整数除法 · 7 ÷ 2 → 3':[
@@ -311,21 +312,10 @@
     TANH:['先计算双曲正弦和双曲余弦，再做小数除法。这里继承双曲多项式的输入范围和工作精度。','tanh(0.5)=sinh(0.5)/cosh(0.5)\n≈0.521/1.127\n→ ≈0.462']
   };
   function rawLesson(example,precision=6){
+    if(example.pairUpdate)return Pairs.describe(example,{});
+    if(example.numericOperation)return (root.LambdaNumeric||require('./numeric.js')).lesson(example);
     if(example.listOperation)return (root.LambdaListOperations||require('./list-operations.js')).lesson(example);
-    if(example.fixedNumerator){
-      const base=rawLesson({...example,fixedNumerator:false},precision),source='λp.λa.decimaldiv p ('+(root.LambdaCore||require('./core.js')).format((root.LambdaDecimal||require('./decimal.js')).encodeLiteral('1'))+') a';
-      return {...base,core:'reciprocal = '+source+'\n'+base.core,symbols:[...base.symbols,{name:'reciprocal',source,meaning:'内部固定分子为1，只接收输出位数和要求倒数的小数。'}],compact:'reciprocal '+precision+'_church '+example.operands[1]+'_decimal',libraryEntries:['reciprocal'],inputs:[base.inputs[0],{...base.inputs[2],name:'a',role:'要求倒数的小数，分子1已经在函数内部固定'}],parameterNote:'只传输出位数和要求倒数的小数；不再传固定分子1。',steps:[['只传实际数据','入口在内部调用小数除法并固定分子为1。','reciprocal = '+source],...base.steps]};
-    }
     if(example.booleanCircuit)return (root.LambdaBooleanCircuits||require('./boolean-circuits.js')).lesson(example);
-    if(example.capsule){
-      const spec=example.capsule,base=rawLesson({...example,capsule:null},precision),symbols=new Map(base.symbols.map(symbol=>[symbol.name,symbol]));
-      for(const symbol of spec.symbols)if(!symbols.has(symbol.name))symbols.set(symbol.name,symbol);
-      return {...base,core:spec.name+' = '+spec.source+'\n'+base.core,symbols:[...symbols.values()],compact:spec.compact,inputs:spec.inputs,libraryEntries:[spec.name],
-        principle:[example.description,...base.principle],
-        parameterNote:'辅助函数、选择器和固定初值已放在 '+spec.name+' 内部。'+(spec.inputs.length?'外部只传上表中的实际数据。':'本例展示函数本身；使用时传入一个实际数据即可。')+' 加入函数库时只添加入口函数，辅助定义随它封装保存。',
-        steps:[['先看封装后的入口',example.description,spec.name+' = '+spec.source+'\n'+spec.compact],...base.steps],
-        exercise:spec.inputs.length?'只修改本例的实际数据参数，再核对结果。若要改变固定的辅助操作，可编辑入口函数内部定义。':'给 '+spec.name+' 传入一个自由变量或另一个函数，观察它原样返回这个数据。'};
-    }
     if(example.successor){
       const source='λn.λf.λx.f (n f x)';
       return {core:'SUCC = '+source,symbols:[{name:'SUCC',source,meaning:'丘奇后继函数：保留原数字的迭代，再在外面增加一次 f 的作用。'}],featured:['SUCC'],compact:'SUCC 3',
@@ -339,6 +329,7 @@
         exercise:'把末尾的 3 改成 0 或 1，再连续应用两次后继，检查结果是否分别为 2 或 3。',
         encodingText:'输入和输出都是丘奇自然数。示例会选择丘奇编码；也可在实验中写 3_church 明确指定。',parameterNote:'完整表达式末尾只有一个参数 n。函数 f 与初值 x 是结果中的形式参数。'};
     }
+    if(example.recursiveSequence||example.digitOperation)return (root.LambdaRecursiveSequences||require('./recursive-sequences.js')).lesson(example);
     if(example.sequenceId)return (root.LambdaSequences||require('./sequences.js')).lesson(example);
     if(example.metaInterpreter){
       const C=root.LambdaCore||require('./core.js'),Meta=root.LambdaMeta||require('./meta-lambda.js');
@@ -386,8 +377,11 @@
     }
     const entry=lessons[example.name];
     if(!entry)throw new Error(`Missing explanation for ${example.name}`);
-    const compact={'S K K → I':'S K K','组合子 C · 交换参数 → 3':'C TRUE 2 3','组合子 W · 复制参数 → 9':'W MUL 3'}[example.name];
-    return Pairs.describe(example,{...Details.describe(example,precision),core:entry[0],principle:entry[1],walkthrough:entry[2],...(compact?{compact}:{}),...Advanced.describe(example,precision)});
+    const compact={'S K K → I':'S K K','组合子 C · 交换参数 → 3':'C TRUE 2 3','组合子 W · 复制参数 → 9':'W MUL 3','有序对 · 读取 (3, 5) 的第二项 → 5':'SECOND (PAIR 3 5)','丘奇列表 · 折叠求和 → 6':'[1,2,3] ADD 0','丘奇列表 · 折叠乘积 → 6':'[1,2,3] MUL 1'}[example.name];
+    const doc=Pairs.describe(example,{...Details.describe(example,precision),core:entry[0],principle:entry[1],walkthrough:entry[2],...(compact?{compact}:{}),...Advanced.describe(example,precision)});
+    if(example.name.startsWith('有序对'))doc.inputs=[{name:'a',value:'3_church',encoding:'丘奇自然数',role:'序对第一项'},{name:'b',value:'5_church',encoding:'丘奇自然数',role:'序对第二项；用 SECOND 读取'}];
+    if(example.name==='组合子 C · 交换参数 → 3')doc.inputs=[{name:'f',value:'TRUE',encoding:'丘奇布尔',role:'被交换参数的选择函数'},{name:'a',value:'2_church',encoding:'丘奇自然数',role:'第一项'},{name:'b',value:'3_church',encoding:'丘奇自然数',role:'第二项'}];
+    return doc;
   }
   const namedLessons=new Map();
   function catalog(){return Names?.catalog();}
@@ -396,10 +390,24 @@
     const program=P.programFor(example,precision);doc.argumentFunctions=program.argumentFunctions??[];
     if(!doc.compact){const call=program.call;if(!/[λ\\]/.test(call))doc.compact=call.replace(/^\(([^()]+)\)/,'$1');}
     publicContract(example,doc,precision);
+    const C=root.LambdaCore||require('./core.js'),L=root.LambdaLibrary||require('./library.js'),known=new Set(doc.symbols.map(symbol=>symbol.name));
+    const literal=()=>C.L('_',C.V('_')),parse=source=>C.parse(source,Infinity,literal,{suffixes:true});
+    const external=C.freeVars(parse(P.rawInputSourceFor(example,precision)));
+    const roots=new Set();
+    if(doc.compact?.trim()){for(const name of C.freeVars(parse(doc.compact)))if(known.has(name)&&!external.has(name))roots.add(name);}
+    else{for(const name of libraryNames(doc).concat(doc.argumentFunctions??[]))roots.add(name);}
+    for(const card of doc.pairExamples??[])if(card.compactSource)for(const name of C.freeVars(parse(card.compactSource)))if(known.has(name)&&!external.has(name))roots.add(name);
+    doc.argumentFunctions=doc.argumentFunctions.filter(name=>roots.has(name));
+    const graph=L.dependencies(doc.symbols,[...roots].filter(name=>known.has(name))),required=new Set(graph.definitions.map(symbol=>symbol.name));
+    const omitUnused=source=>source?.split('\n').filter(line=>{const name=/^([^\s=]+)\s*=/.exec(line.trim())?.[1];return !name||!known.has(name)||required.has(name);}).join('\n');
+    doc.symbols=graph.definitions;doc.dependencies={roots:graph.roots,nodes:graph.nodes};doc.core=omitUnused(doc.core);doc.foundation=omitUnused(doc.foundation);
+    if(!/^[^\n=]+\s*=\s*[^\n]*λ/m.test(doc.core)&&doc.symbols.length)doc.core=doc.symbols.map(symbol=>`${symbol.name} = ${symbol.source}`).join('\n')+'\n'+doc.core;
+    doc.featured=doc.featured?.filter(name=>required.has(name));
     namedLessons.set(key,doc);
   }return namedLessons.get(key);}
   function titleFor(example){return lesson(example).displayTitle??example.name;}
   function libraryNames(doc){
+    if(doc.dependencies)return doc.dependencies.roots.slice();
     if(doc.entryContract)return doc.entryContract.name?[doc.entryContract.name]:[];
     const known=new Set(doc.symbols.map(symbol=>symbol.name));let names=doc.libraryEntries;
     if(!names&&doc.compact){
@@ -413,13 +421,14 @@
     if(!name&&doc.compact){try{let head=C.parse(doc.compact,Infinity,()=>C.V('inputLiteral'),{suffixes:true});while(head.type==='app')head=head.fn;if(head.type==='var'&&known.has(head.name))name=head.name;}catch{}}
     if(!name)name=[...doc.core.matchAll(/^([^\s=]+)\s*=/gm)].map(match=>match[1]).find(key=>known.has(key));
     const args=P.callParts(example,precision).args;
-    if(!name){doc.entryContract={kind:'value',name:null,inputs:[]};return;}
+    if(!name){doc.entryContract={kind:'expression',name:null,inputs:doc.inputs??[]};return;}
     if(example.category==='归约与终止'){doc.compact=name;doc.inputs=[];}
     if(example.category==='丘奇列表'){
       if(example.name.includes('空表 []')&&!example.name.includes('判空'))doc.inputs=[];
       else if(doc.inputs?.length===args.length)doc.compact=name+' '+doc.inputs.map(input=>input.value.startsWith('[')||!/[\sλ\\()]/.test(input.value)?input.value:'('+input.value+')').join(' ');
     }
     if(!doc.compact)doc.compact=name+(args.length?' '+args.map(arg=>'('+arg+')').join(' '):'');
+    doc.compact=doc.compact.replace(/\(([a-z][a-z0-9']*)\)/g,'$1');
     const roles=[['加法',['第一个加数','第二个加数']],['乘法',['第一个因数','第二个因数']],['乘方',['底数','指数']],['零判断',['待判断的自然数']],['前驱',['原自然数']],['减法',['被减数','减数']],['比较',['第一项','第二项']],['阶乘',['求阶乘的自然数']],['斐波那契',['数列下标']]].find(([prefix])=>example.name.startsWith(prefix))?.[1];
     if(!doc.inputs)doc.inputs=args.map((value,index)=>({name:'p'+(index+1),value,encoding:/^[0-9]+(?:_church)?$/.test(value)?'丘奇自然数':'λ表达式',role:roles?.[index]??'实际输入'+(index+1)}));
     doc.libraryEntries=[name];doc.entryContract={kind:example.category==='归约与终止'?'program':args.length||doc.inputs.length?'function':'value',name,inputs:doc.inputs.map(input=>({...input})),variadic:!!example.booleanCircuit&&['bits','delay','delayi','delayat','allbits','anybits','parity','memory','memoryout','memoryvalue'].includes(example.booleanCircuit.name)};
@@ -437,7 +446,7 @@
     if(head.type!=='var')return null;
     const fn=functions.find(entry=>entry.name===head.name);if(!fn)return null;
     if(!callContracts.has(fn.term)){
-      if(!listCallTemplates)listCallTemplates=P.examples.filter(example=>example.listOperation).map(example=>{const doc=lesson(example),term=Library.importDefinitions([],doc.symbols,libraryNames(doc)).functions[0].term;return {term,inputs:doc.inputs};});
+      if(!listCallTemplates)listCallTemplates=P.examples.filter(example=>example.listOperation).flatMap(example=>{const doc=lesson(example),term=Library.importDefinitions([],doc.symbols,libraryNames(doc)).functions[0].term;return [{term,inputs:doc.inputs},{term:P.preparePlain(term),inputs:doc.inputs}];});
       const value=Library.functionValue(fn,functions);callContracts.set(fn.term,listCallTemplates.find(template=>C.equal(template.term,value))??null);
     }
     const contract=callContracts.get(fn.term);if(!contract||supplied>=contract.inputs.length)return null;
@@ -483,6 +492,19 @@
     // scope and ordinary context can discard unused divergent arguments.
     return found?Meta.compileTerm(values[0],expand):term;
   }
+  const functionExampleCache=new WeakMap();
+  function functionExamples(doc){
+    if(functionExampleCache.has(doc))return functionExampleCache.get(doc);
+    const data=(root.LambdaGuideNameData||require('./guide-name-data.js')).functionExamples??{},known=new Set(doc.symbols.map(symbol=>symbol.name)),samples=new Map();
+    for(const symbol of doc.symbols){
+      const saved=data[symbol.name];if(!saved||saved.source!==symbol.source)continue;
+      const sample=saved.listExample&&/空表|空列表|拼接/.test(symbol.meaning)?saved.listExample:saved;
+      const call=(sample.requires??[]).every(name=>known.has(name))?sample.call:sample.standaloneCall;
+      samples.set(symbol.name,{name:symbol.name,kind:'concrete',label:'调用示例',call,result:sample.result,context:sample.context,resultLabel:'归约结果'});
+    }
+    functionExampleCache.set(doc,samples);return samples;
+  }
+
   function init(api){
     const $=id=>document.getElementById(id),category=$('guide-category'),search=$('guide-search'),select=$('guide-example');
     function workedTable(spec,label){
@@ -494,15 +516,18 @@
     }
     const flow=document.createElement('section');flow.id='guide-flow-section';flow.hidden=true;
     flow.innerHTML='<h3>这一篇的目标与数据流</h3><p id="guide-overview"></p><div id="guide-flow"></div>';
-    $('guide-purpose').after(flow);
-    $('guide-purpose').after($('guide-source-section'));
+    $('guide-core-section').after(flow);
+    $('guide-core-section').after($('guide-source-section'));
     const completeProgram=document.createElement('details'),completeTitle=document.createElement('summary'),shortProgram=document.createElement('pre'),shortCode=document.createElement('code');
     completeProgram.id='guide-complete-expression';completeTitle.textContent='展开完整可运行的 λ 表达式';shortCode.id='guide-expression-short';shortProgram.append(shortCode);
     const completePre=$('guide-expression').parentElement;completePre.before(shortProgram,completeProgram);completeProgram.append(completeTitle,completePre);
     $('guide-source-section').querySelector('h3').textContent='示例写法';
-    $('guide-source-section').querySelector('p').textContent='讲解用函数名和数字简写，下方可查各函数定义；载入自由实验时使用完整可运行表达式。';
+    $('guide-source-section').querySelector('p').textContent='按前面依次给出的函数定义书写调用；载入自由实验时使用完整可运行表达式。';
+    const prerequisites=document.createElement('h3');prerequisites.textContent='依次定义所需函数：先依赖，后调用';$('guide-foundation').parentElement.before(prerequisites,$('guide-symbols'));
     const coreHeading=$('guide-core-section').querySelector('h3');coreHeading.textContent='本篇函数定义与辅助函数';
     const namingNote=document.createElement('p');namingNote.id='guide-naming-note';coreHeading.after(namingNote);
+    const dependencyDetails=document.createElement('details'),dependencySummary=document.createElement('summary'),dependencyTree=document.createElement('div');
+    dependencyDetails.id='guide-dependencies';dependencyTree.id='guide-dependency-tree';dependencyTree.className='guide-dependency-tree';dependencyDetails.append(dependencySummary,dependencyTree);namingNote.after(dependencyDetails);
     const pairSection=document.createElement('section');pairSection.id='guide-pair-section';pairSection.hidden=true;
     pairSection.innerHTML='<h3>序对计算结果</h3><div id="guide-pair-expressions"></div>';
     $('guide-core-section').after(pairSection);
@@ -547,7 +572,7 @@
         }return row;
       }));
       $('guide-parameter-note').textContent=doc.parameterNote??'讲解中的辅助函数名是完整表达式内部的局部绑定；不需要先把它们保存到函数库。';
-      $('guide-call-box').hidden=!doc.compact;$('guide-call').textContent=doc.compact?'按下方局部定义书写的调用：\n'+doc.compact:'';
+      $('guide-call-box').hidden=!doc.compact;$('guide-call').textContent=doc.compact?'按前面局部定义书写的调用：\n'+doc.compact:'';
       $('guide-core').textContent=doc.core;
       pairSection.hidden=!doc.pairExamples?.length;pairLink.hidden=pairSection.hidden;
       $('guide-pair-expressions').replaceChildren(...(doc.pairExamples??[]).map(example=>{
@@ -561,22 +586,31 @@
       const paragraphs=values=>values.map(text=>{const p=document.createElement('p');p.textContent=text;return p;});
       $('guide-basics').replaceChildren(...paragraphs(doc.basics.filter(text=>example===P.examples[0]||!text.startsWith('λx.body')&&!text.startsWith('f a b 按')&&!text.startsWith('箭头 →'))));
       const coreLines=new Set(doc.core.split('\n'));
-      $('guide-foundation').textContent=doc.foundation.split('\n').filter(line=>!coreLines.has(line)).join('\n');
+      const definedNames=new Set(doc.symbols.map(symbol=>symbol.name));$('guide-foundation').textContent=doc.foundation.split('\n').filter(line=>!coreLines.has(line)&&!definedNames.has(/^([^\s=]+)\s*=/.exec(line.trim())?.[1])).join('\n');
       $('guide-naming-note').textContent=doc.namingNote??'';
+      dependencyDetails.hidden=!doc.dependencies.nodes.length;dependencySummary.textContent=`函数依赖树 · ${doc.dependencies.nodes.length} 个函数（只列需要的定义）`;dependencyTree.replaceChildren();
+      const dependencyNodes=new Map(doc.dependencies.nodes.map(node=>[node.name,node])),shown=new Set(),tree=document.createElement('ul'),pending=doc.dependencies.roots.slice().reverse().map(name=>({name,parent:tree}));
+      while(pending.length){const {name,parent}=pending.pop(),node=dependencyNodes.get(name),item=document.createElement('li'),code=document.createElement('code');code.textContent=name;item.dataset.function=name;item.append(code);parent.append(item);
+        if(shown.has(name)){item.append('（已列出）');continue;}shown.add(name);
+        if(!node.children.length){item.dataset.leaf='true';item.append(' · 无下级依赖');continue;}
+        const children=document.createElement('ul');item.append(children);for(const child of node.children.slice().reverse())pending.push({name:child,parent:children});
+      }
+      dependencyTree.append(tree);
+      const samples=functionExamples(doc);
       const symbolItem=symbol=>{
-        const item=document.createElement('div'),details=document.createElement('details'),title=document.createElement('summary'),explanation=document.createElement('p'),pre=document.createElement('pre'),code=document.createElement('code');
+        const item=document.createElement('div'),details=document.createElement('details'),title=document.createElement('summary'),explanation=document.createElement('p'),pre=document.createElement('pre'),code=document.createElement('code');item.dataset.definition=symbol.name;
         title.textContent=symbol.name+'：'+symbol.meaning.split('。')[0];explanation.textContent=symbol.meaning;code.textContent=`${symbol.name} = ${symbol.source}`;
         const add=document.createElement('button');add.type='button';add.className='button';add.textContent='加入函数库';add.setAttribute('aria-label',`加入函数 ${symbol.name} 到函数库`);
         add.addEventListener('click',()=>addFunctions([symbol.name]));
-        pre.append(code);details.append(title,explanation,pre,add);item.append(details);return item;
+        pre.append(code);details.append(title,explanation,pre);
+        const sample=samples.get(symbol.name);
+        if(sample){const box=document.createElement('div'),heading=document.createElement('h4'),context=document.createElement('p'),examplePre=document.createElement('pre'),exampleCode=document.createElement('code');
+          box.className='guide-function-example';box.dataset.exampleFor=symbol.name;box.dataset.exampleKind='concrete';heading.textContent='示例';context.textContent=sample.context;
+          exampleCode.textContent=sample.call+'\n→ '+sample.result;examplePre.style.maxHeight='18rem';examplePre.style.overflow='auto';examplePre.append(exampleCode);box.append(heading);if(sample.context!=='独立的小输入示例。')box.append(context);box.append(examplePre);details.append(box);
+        }
+        details.append(add);item.append(details);return item;
       };
-      const uniqueSymbols=doc.symbols.filter(symbol=>!coreLines.has(symbol.name+' = '+symbol.source));
-      const keyNames=doc.featured??uniqueSymbols.slice(-5).map(symbol=>symbol.name),keySymbols=uniqueSymbols.filter(symbol=>keyNames.includes(symbol.name)),others=uniqueSymbols.filter(symbol=>!keyNames.includes(symbol.name));
-      $('guide-symbols').replaceChildren(...keySymbols.map(symbolItem));
-      if(others.length){const details=document.createElement('details'),summary=document.createElement('summary');
-        details.id='guide-all-symbols';summary.textContent=`其余 ${others.length} 个辅助函数：中文说明与完整 λ 定义`;
-        details.append(summary,...others.map(symbolItem));$('guide-symbols').append(details);
-      }
+      $('guide-symbols').replaceChildren(...doc.symbols.map(symbolItem));
       $('guide-principle').replaceChildren(...paragraphs(doc.principle));
       $('guide-walkthrough').textContent=doc.walkthrough;
       $('guide-steps').replaceChildren(...doc.steps.map(([title,explanation,expression,calculation])=>{
@@ -620,6 +654,6 @@
       selected=Math.max(0,P.examples.findIndex(example=>example.name===name));category.value='';search.value='';filter();
     }};
   }
-  const API={lesson,rawLesson,catalog,titleFor,libraryNames,pendingCall,compileInterpreterCall,init};root.LambdaGuide=API;
+  const API={lesson,rawLesson,catalog,titleFor,libraryNames,pendingCall,compileInterpreterCall,functionExamples,init};root.LambdaGuide=API;
   if(typeof module!=='undefined'&&module.exports)module.exports=API;
 })(typeof globalThis!=='undefined'?globalThis:window);

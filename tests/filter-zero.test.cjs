@@ -6,7 +6,8 @@ test('zero filtering encapsulates its predicate and accepts only the list',()=>{
   assert.equal(doc.compact,'dropzero [0,2,0,3]');assert.deepEqual(selected,['dropzero']);
   assert.equal(doc.inputs.length,1);assert.match(plan.call,/^\(dropzero\)/);
   assert.ok(!plan.argumentFunctions.includes('nonzero'));
-  assert.ok(plan.definitions.some(d=>d.originalName==='nonzero'));assert.match(plan.source,/λnonzero\./);
+  assert.ok(plan.definitions.some(d=>d.originalName==='nonzero'));
+  assert.ok(!C.freeVars(E.parse(plan.source).term).has('nonzero'),'linked predicate must not escape as a free variable');
   const main=doc.symbols.find(s=>s.name==='dropzero');assert.deepEqual([...C.freeVars(C.parse(main.source))].sort(),['filter','nonzero']);
   const {functions}=L.importDefinitions([],doc.symbols,selected);
   assert.deepEqual(functions.map(f=>f.name),['dropzero']);
@@ -29,5 +30,5 @@ test('argument functions import alongside the main program and preserve same-nam
   const r=C.normalize(L.expand(C.parse('dropzero [0,2,0,3]'),result.functions),10000);
   assert.equal(r.status,'normal');assert.ok(C.equal(r.term,C.parse('[2,3]')));
   const mapDoc=G.lesson(P.examples.find(e=>e.name.includes('映射 MAP')));
-  assert.deepEqual(G.libraryNames(mapDoc),['incmap']);
+  assert.deepEqual(G.libraryNames(mapDoc),['map','succ']);
 });
