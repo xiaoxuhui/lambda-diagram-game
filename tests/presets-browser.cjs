@@ -40,7 +40,10 @@ const P=require('../src/presets.js'),G=require('../src/guide.js');process.env.PO
     assert.equal(await group.getByRole('option',{name:/序对除法/}).count(),1);
     await select('序对除法');
     const source=await page.locator('#expression').inputValue();
-    for(const name of ['pair','succ','pred','true','false']){assert.ok(!new RegExp('\\b'+name+'[2-9]\\b').test(source));assert.equal([...source.matchAll(new RegExp('λ'+name+'\\.','g'))].length,1);}
+    const C=require('../src/core.js'),term=C.parse(source);
+    assert.equal(C.freeVars(term).size,0);
+    for(const name of ['pair','succ','pred','true','false'])assert.doesNotMatch(source,new RegExp('λ'+name+'[0-9]*\\.'));
+    assert.equal(C.churchNumber(term.fn.arg),7);assert.equal(C.churchNumber(term.arg),2);
     await page.locator('#fast-run').click();
     await page.waitForFunction(()=>document.getElementById('decoded').textContent==='余数 1，商 3');
    });
