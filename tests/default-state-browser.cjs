@@ -5,12 +5,15 @@ process.env.PORT='0';const server=require('../scripts/serve.cjs');
   if(!server.listening)await new Promise(resolve=>server.once('listening',resolve));
   const browser=await pw.chromium.launch({headless:true}),base=`http://127.0.0.1:${server.address().port}`,errors=[];let passed=0;
   const check=async(name,fn)=>{await fn();console.log(`PASS P${++passed} ${name}`);};
+  // Backup export awaits the timeline. A click or a download alone does not
+  // guarantee that the replacement (or its failure handler) has completed.
+  const feedback=(page,text)=>page.waitForFunction(value=>document.getElementById('save-feedback').textContent.includes(value),text);
   try{
     for(const width of [1280,390]){
       const context=await browser.newContext({viewport:{width,height:950},hasTouch:true,acceptDownloads:true}),page=await context.newPage();page.on('pageerror',error=>errors.push(error.message));await page.goto(base);
       const source=async text=>{await page.locator('#expression').fill(text);await page.locator('#convert').click();await page.waitForFunction(()=>!document.getElementById('expression').value||!document.getElementById('run').disabled);};
       const add=async(name,text)=>{await page.locator('#function-name').fill(name);await page.locator('#function-source').fill(text);await page.locator('#function-add').click();await page.waitForFunction(()=>!document.getElementById('function-name').value);assert.ok(await page.locator('#function-error').isHidden());};
-      const load=async()=>{const pending=page.waitForEvent('download');await page.locator('#load-default-state').click();const download=await pending,text=fs.readFileSync(await download.path(),'utf8');return {text,data:S.decode(text),name:download.suggestedFilename()};};
+      const load=async(expected='已清空并载入默认存档')=>{const pending=page.waitForEvent('download');await page.locator('#load-default-state').click();const download=await pending,text=fs.readFileSync(await download.path(),'utf8');await feedback(page,expected);return {text,data:S.decode(text),name:download.suggestedFilename()};};
       let original;
       await check(`${width}px default load exports the complete old workspace before replacing it`,async()=>{
         await add('USER_ID','λx.x');await page.locator('#custom-data-panel > summary').click();await page.locator('#encoding-name').fill('UserData');await page.locator('#encoding-source').fill('λn.λk.k n');await page.locator('#encoding-save').click();
@@ -43,26 +46,27 @@ process.env.PORT='0';const server=require('../scripts/serve.cjs');
       await check(`${width}px importing the automatic backup restores its functions, encodings, progress and checkpoint`,async()=>{
         await page.locator('#import-file').setInputFiles({name:'before-default.json',mimeType:'application/json',buffer:Buffer.from(original.text)});
         await page.waitForFunction(()=>document.getElementById('function-count').textContent==='1 个函数');assert.equal(await page.locator('#expression').inputValue(),'USER_ID 0_UserData');assert.equal(await page.locator('#number-encoding').inputValue(),'custom:UserData');
-        assert.equal(await page.locator('#function-name').inputValue(),'DRAFT');assert.equal(await page.locator('#input-format').inputValue(),'pending{n}');assert.ok(await page.locator('#restore-state').isEnabled());await page.locator('#restore-state').click();
+        assert.equal(await page.locator('#function-name').inputValue(),'DRAFT');assert.equal(await page.locator('#input-format').inputValue(),'pending{n}');assert.ok(await page.locator('#restore-state').isEnabled());await page.locator('#restore-state').click();await feedback(page,'已恢复保存时的状态');
         assert.equal(await page.locator('#expression').inputValue(),'(λx.x) (λy.y)');assert.equal(await page.locator('#step-count').textContent(),'1');
       });
       await check(`${width}px failed export and storage changes leave the old workspace intact`,async()=>{
         await page.evaluate(()=>{window.defaultBackupOriginal=LambdaDownload.saveBackup;LambdaDownload.saveBackup=()=>{throw Error('injected export failure');};});
         const before=await page.evaluate(()=>[localStorage.getItem('lambda-lab-v2'),localStorage.getItem('lambda-lab-checkpoint-v2')]);await page.locator('#load-default-state').click();
+        await feedback(page,'injected export failure');
         assert.match(await page.locator('#save-feedback').textContent(),/injected export failure/);assert.equal(await page.locator('#function-count').textContent(),'1 个函数');assert.deepEqual(await page.evaluate(()=>[localStorage.getItem('lambda-lab-v2'),localStorage.getItem('lambda-lab-checkpoint-v2')]),before);
         await page.evaluate(()=>{LambdaDownload.saveBackup=defaultBackupOriginal;window.defaultRemoveOriginal=Storage.prototype.removeItem;Storage.prototype.removeItem=function(key){if(key==='lambda-lab-v1')throw Error('injected storage failure');return defaultRemoveOriginal.call(this,key);};});
-        await load();assert.match(await page.locator('#save-feedback').textContent(),/injected storage failure/);assert.equal(await page.locator('#function-count').textContent(),'1 个函数');assert.deepEqual(await page.evaluate(()=>[localStorage.getItem('lambda-lab-v2'),localStorage.getItem('lambda-lab-checkpoint-v2')]),before);
+        await load('injected storage failure');assert.match(await page.locator('#save-feedback').textContent(),/injected storage failure/);assert.equal(await page.locator('#function-count').textContent(),'1 个函数');assert.deepEqual(await page.evaluate(()=>[localStorage.getItem('lambda-lab-v2'),localStorage.getItem('lambda-lab-checkpoint-v2')]),before);
         await page.evaluate(()=>Storage.prototype.removeItem=defaultRemoveOriginal);
       });
       await check(`${width}px native backup must confirm success before default data replaces the scene`,async()=>{
-        await page.evaluate(()=>window.LambdaAndroid={saveFile(){},saveFileConfirmed(){return false;}});await page.locator('#load-default-state').click();assert.equal(await page.locator('#function-count').textContent(),'1 个函数');assert.match(await page.locator('#save-feedback').textContent(),/保存失败/);
+        await page.evaluate(()=>window.LambdaAndroid={saveFile(){},saveFileConfirmed(){return false;}});await page.locator('#load-default-state').click();await feedback(page,'保存失败');assert.equal(await page.locator('#function-count').textContent(),'1 个函数');assert.match(await page.locator('#save-feedback').textContent(),/保存失败/);
         await page.evaluate(()=>window.LambdaAndroid={saveFile(){},saveFileConfirmed(name,content,mime){window.defaultNativeBackup={name,content,mime,draft:document.getElementById('expression').value};return true;}});await page.locator('#load-default-state').click();
-        const backup=await page.evaluate(()=>defaultNativeBackup);assert.equal(JSON.parse(backup.content).draft,backup.draft);assert.equal(backup.mime,'application/json');assert.equal(await page.locator('#function-count').textContent(),'15 个函数');
+        await feedback(page,'已清空并载入默认存档');const backup=await page.evaluate(()=>defaultNativeBackup);assert.equal(JSON.parse(backup.content).draft,backup.draft);assert.equal(backup.mime,'application/json');assert.equal(await page.locator('#function-count').textContent(),'15 个函数');
       });await context.close();
     }
     await check('offline HTML loads the default archive with a backup and runs the example',async()=>{
       const context=await browser.newContext({acceptDownloads:true}),page=await context.newPage();page.on('pageerror',error=>errors.push(error.message));await page.goto(base+'/dist/lambda-lab.html');
-      const pending=page.waitForEvent('download');await page.locator('#load-default-state').click();assert.ok(await pending);assert.equal(await page.locator('#function-count').textContent(),'15 个函数');
+      const pending=page.waitForEvent('download');await page.locator('#load-default-state').click();assert.ok(await pending);await feedback(page,'已清空并载入默认存档');assert.equal(await page.locator('#function-count').textContent(),'15 个函数');
       await page.locator('#convert').click();await page.locator('#fast-run').click();await page.waitForFunction(()=>document.getElementById('decoded').textContent==='3_Set');await context.close();
     });
     assert.deepEqual(errors,[]);console.log(`Default archive: ${passed} passed, 0 failed; Chromium ${browser.version()}; page errors 0.`);
