@@ -497,7 +497,8 @@
     const matches=ready&&!redex?E.lookup(state.term,dataEditor.entries(),customNames):[];
     const selectedBuiltin=state.encodings?.length===1?state.encodings[0]:!state.encodings?.length?state.numberEncoding:null;
     const builtInResult=ready&&!redex
-      ?E.readBuiltin(state.term,selectedBuiltin)??(state.encodings?.includes('list')?E.readChurchList(state.term):null)
+      ?(C.equal(state.term,FALSE)&&window.LambdaListOperations.returnsList(state.original)?E.readChurchList(state.term,true):null)
+        ??E.readBuiltin(state.term,selectedBuiltin)??(state.encodings?.includes('list')?E.readChurchList(state.term):null)
       :null;
     renderInterpretation(ready&&!redex?state.term:null);
     $('decoded').textContent=ready&&state.inputCall?state.inputCall.message:interpretedTerm?`解释器结果：${describeInterpretation(interpretedTerm)}`:ready&&!(state.running&&redex)?(matches.length?matches.map(match=>`${match.number}_${match.name}`).join(' / ')+(matches.length>1?'（多项匹配）':''):builtInResult??(hasCustomData?'自定义数据':decode(state.term))):'';

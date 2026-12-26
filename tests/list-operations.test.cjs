@@ -62,3 +62,13 @@ test('pending calls use the actual definition and public inputs without supplyin
     assert.equal(G.pendingCall('pickitem [1,2,3]',[{...functions[0],name:'pickitem'}]).missing.length,1);
   }finally{C.step=step;C.normalize=normalize;}
 });
+
+test('only saturated list-producing calls disambiguate an empty result from false or zero',()=>{
+ const X=require('../src/list-operations.js'),C=require('../src/core.js');
+ for(const [name,args] of [['init',['[]']],['positions',['[2,4]','3']],['take',['[1]','0']],['drop',['[1]','1']]]){
+  assert.ok(X.returnsList(C.parse(X.program(name,args))));
+  assert.ok(!X.returnsList(C.parse(X.program(name,args.slice(0,-1)))));
+ }
+ for(const name of ['contains','count','indexof'])assert.ok(!X.returnsList(C.parse(X.program(name,['[]','1']))));
+ assert.ok(!X.returnsList(C.parse('λx.λy.y')));
+});

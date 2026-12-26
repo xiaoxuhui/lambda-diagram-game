@@ -142,5 +142,18 @@
         'init空表或单元素表返回空表；take数量超过长度返回原表，drop数量超过长度返回空表，数量0分别返回空表、原表。'],
       exercise:isBinary?'修改两张表的位宽并测试进位；对n先执行tobits，再把结果传给frombits，应还原同一个丘奇数。':'修改列表，加入重复值0；分别核对首项、末项、所有命中位置以及空表行为。'};
   }
-  const API={definitions,examples,program,lesson,reachable};root.LambdaListOperations=API;if(typeof module!=='undefined'&&module.exports)module.exports=API;
+  // Empty Church lists, false and zero have identical normal forms.
+  // Classify only saturated applications of known list-returning functions.
+  function returnsList(term){
+    if(term?.type!=='app')return false;
+    for(const [name,arity] of [['init',1],['positions',2],['take',2],['drop',2]]){
+      let head=term;
+      for(let i=0;i<arity&&head;i++)head=head.type==='app'?head.fn:null;
+      if(head?.type!=='abs')continue;
+      if(!expanded.has(name))program(name);
+      if(C.equal(head,expanded.get(name)))return true;
+    }
+    return false;
+  }
+  const API={definitions,examples,program,lesson,reachable,returnsList};root.LambdaListOperations=API;if(typeof module!=='undefined'&&module.exports)module.exports=API;
 })(typeof globalThis!=='undefined'?globalThis:window);
