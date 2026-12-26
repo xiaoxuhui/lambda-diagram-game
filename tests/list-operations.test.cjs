@@ -66,9 +66,19 @@ test('pending calls use the actual definition and public inputs without supplyin
 test('only saturated list-producing calls disambiguate an empty result from false or zero',()=>{
  const X=require('../src/list-operations.js'),C=require('../src/core.js');
  for(const [name,args] of [['init',['[]']],['positions',['[2,4]','3']],['take',['[1]','0']],['drop',['[1]','1']]]){
-  assert.ok(X.returnsList(C.parse(X.program(name,args))));
-  assert.ok(!X.returnsList(C.parse(X.program(name,args.slice(0,-1)))));
+  assert.equal(X.resultEncoding(C.parse(X.program(name,args))),'list');
+  assert.ok(!X.resultEncoding(C.parse(X.program(name,args.slice(0,-1)))));
  }
- for(const name of ['contains','count','indexof'])assert.ok(!X.returnsList(C.parse(X.program(name,['[]','1']))));
- assert.ok(!X.returnsList(C.parse('λx.λy.y')));
+ for(const name of ['contains','count','indexof'])assert.ok(!X.resultEncoding(C.parse(X.program(name,['[]','1']))));
+ assert.ok(!X.resultEncoding(C.parse('λx.λy.y')));
+});
+
+test('binary operations on empty lists retain their bit-list encoding',()=>{
+ for(const name of ['xorbits','addbits']){
+  const term=C.parse(X.program(name,['[]','[]']));
+  assert.equal(X.resultEncoding(term),'binary');
+  assert.ok(!X.resultEncoding(term.fn));
+ }
+ assert.ok(!X.resultEncoding(C.parse(X.program('frombits',['[]']))));
+ assert.equal(X.resultEncoding(C.parse(X.program('nandrows',['[]']))),'bool');
 });

@@ -144,16 +144,23 @@
   }
   // Empty Church lists, false and zero have identical normal forms.
   // Classify only saturated applications of known list-returning functions.
-  function returnsList(term){
-    if(term?.type!=='app')return false;
-    for(const [name,arity] of [['init',1],['positions',2],['take',2],['drop',2]]){
+  function resultEncoding(term){
+    if(term?.type!=='app')return null;
+    const candidates=[
+      ['nandrows',1,'bool'],
+      ['init',1,'list'],['positions',2,'list'],['take',2,'list'],['drop',2,'list'],
+      ['notbits',1,'binary'],['andbits',2,'binary'],['orbits',2,'binary'],
+      ['xorbits',2,'binary'],['nandbits',2,'binary'],['norbits',2,'binary'],
+      ['xnorbits',2,'binary'],['addbits',2,'binary']
+    ];
+    for(const [name,arity,encoding] of candidates){
       let head=term;
       for(let i=0;i<arity&&head;i++)head=head.type==='app'?head.fn:null;
       if(head?.type!=='abs')continue;
       if(!expanded.has(name))program(name);
-      if(C.equal(head,expanded.get(name)))return true;
+      if(C.equal(head,expanded.get(name)))return encoding;
     }
-    return false;
+    return null;
   }
-  const API={definitions,examples,program,lesson,reachable,returnsList};root.LambdaListOperations=API;if(typeof module!=='undefined'&&module.exports)module.exports=API;
+  const API={definitions,examples,program,lesson,reachable,resultEncoding};root.LambdaListOperations=API;if(typeof module!=='undefined'&&module.exports)module.exports=API;
 })(typeof globalThis!=='undefined'?globalThis:window);

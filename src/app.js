@@ -497,8 +497,11 @@
     if(!state.encodings?.length&&state.numberEncoding.startsWith('custom:'))customNames.push(state.numberEncoding.slice(7));
     const matches=ready&&!redex?E.lookup(state.term,dataEditor.entries(),customNames):[];
     const selectedBuiltin=state.encodings?.length===1?state.encodings[0]:!state.encodings?.length?state.numberEncoding:null;
+    const resultEncoding=ready&&!redex?window.LambdaListOperations.resultEncoding(state.original):null;
+    const boolOutput=resultEncoding==='bool'?window.LambdaBooleanCircuits.read(state.term):null;
     const builtInResult=ready&&!redex
-      ?(C.equal(state.term,FALSE)&&window.LambdaListOperations.returnsList(state.original)?E.readChurchList(state.term,true):null)
+      ?(boolOutput!==null?'布尔输出 '+boolOutput:null)
+        ??(C.equal(state.term,FALSE)&&resultEncoding?E.readBuiltin(state.term,resultEncoding):null)
         ??E.readBuiltin(state.term,selectedBuiltin)??(state.encodings?.includes('list')?E.readChurchList(state.term):null)
       :null;
     renderInterpretation(ready&&!redex?state.term:null);

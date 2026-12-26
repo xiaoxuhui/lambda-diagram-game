@@ -24,6 +24,8 @@ process.env.PORT='0';const server=require('../scripts/serve.cjs');
     await page.locator('#save-state').click();const saved=await page.evaluate(()=>LambdaSnapshot.decodeStartingState(localStorage.getItem('lambda-lab-v2')));assert.equal(saved.draft,'addbits 3_binary 2_binary');assert.equal(saved.functions.find(fn=>fn.name==='addbits').source,G.lesson(add).symbols.find(fn=>fn.name==='addbits').source);
     assert.deepEqual(errors,[]);fs.mkdirSync(path.join(__dirname,'artifacts'),{recursive:true});await page.screenshot({path:path.join(__dirname,'artifacts',`list-operations-${width}.png`),fullPage:true});await context.close();
   }
-  const page=await browser.newPage();await page.goto(`http://127.0.0.1:${server.address().port}/dist/lambda-lab.html`);assert.equal(await page.locator('#examples optgroup[label="二进制列表"] option').count(),10);await page.close();
+  const page=await browser.newPage();await page.goto(`http://127.0.0.1:${server.address().port}/dist/lambda-lab.html`);const binary=X.examples.filter(example=>example.category==='二进制列表');
+  assert.equal(binary.length,30);
+  assert.deepEqual(await page.locator('#examples optgroup[label="二进制列表"] option').allTextContents(),binary.map(example=>G.titleFor(example)));await page.close();
   }finally{await browser.close();server.close();}
 })().catch(error=>{console.error(error);process.exitCode=1;server.close();});
