@@ -6,7 +6,14 @@
   const decode=text=>S.decode(text,{compact:true});
   const $=id=>document.getElementById(id);
   function init(api) {
-    const readOnly=!!root.LambdaReplay,localStorage=readOnly?root.LambdaReplay.local:root.localStorage,sessionStorage=readOnly?root.LambdaReplay.session:root.sessionStorage;
+    const readOnly=!!root.LambdaReplay;
+    // Some browsers reject access to the storage object itself. Let the existing
+    // restore and save handlers report that condition without blocking the editor.
+    function browserStorage(name){
+      try{return root[name];}catch{return null;}
+    }
+    const localStorage=readOnly?root.LambdaReplay.local:browserStorage('localStorage');
+    const sessionStorage=readOnly?root.LambdaReplay.session:browserStorage('sessionStorage');
     if($('storage-scope'))$('storage-scope').textContent=scope.id===null?'默认存档':'独立存档 '+scope.id;
     if(scope.id!==null)document.title+=' · 存档 '+scope.id;
     const cancel=document.createElement('button');cancel.id='function-cancel';cancel.type='button';cancel.className='button';cancel.textContent='取消编辑';cancel.hidden=true;
