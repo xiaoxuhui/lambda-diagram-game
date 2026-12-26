@@ -170,8 +170,9 @@
       if(controller.signal.aborted||conversionController!==controller)return false;
       if(staged.mappings.some(mapping=>!dataEditor.entries().some(entry=>entry.name===mapping.name&&entry.term===mapping.definition)))return false;
       if(!compiled){showTemporaryDefinitions(staged.program);definitionFeedback.textContent+=' 请在末行追加要运行的算式。';render();save();return true;}
-      state.inputCall=window.LambdaGuide.pendingCall(compiled.term,staged.functions);
-      const expanded=term=>window.LambdaLibrary.expand(term,staged.functions);
+      const definitions=state.unfoldFunctions?staged.functions:window.LambdaGuide.plainFunctions(compiled.term,staged.functions);
+      state.inputCall=window.LambdaGuide.pendingCall(compiled.term,definitions);
+      const expanded=term=>window.LambdaLibrary.expand(term,definitions);
       const interpreted=window.LambdaGuide.compileInterpreterCall(compiled.term,staged.functions,expanded);
       const parsed=window.LambdaMeta.repair(interpreted,expanded);
       if(interpreted!==compiled.term)toast('解释器输入已自动编码，环境已封装；运行时执行解释并还原表达式。');

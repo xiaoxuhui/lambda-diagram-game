@@ -78,3 +78,17 @@ test('decimal examples retain the original precision arguments and shared arithm
     assert.equal(C.inspect(loaded).nodes,C.inspect(raw).nodes,example.name);
   }
 });
+
+test('plain decimal calls reuse closed source only for an intact named graph',()=>{
+  const example=P.examples.find(e=>e.decimalOperation==='SIN'),doc=G.lesson(example,2);
+  const functions=L.importDefinitions([],doc.symbols,null,{exact:true}).functions;
+  const input=E.parse(doc.compact).term,original=E.parse(P.rawInputSourceFor(example,2)).term;
+  const term=L.expand(input,G.plainFunctions(input,functions));
+  assert.ok(C.equal(term,original));
+  assert.ok(C.inspect(term).nodes<10000);
+  assert.ok(functions.every(fn=>fn.named));
+  const edited=functions.map((fn,i)=>i?fn:{...fn,term:C.parse('λx.x')});
+  assert.equal(G.plainFunctions(input,edited),edited);
+  const missing=functions.slice(1);
+  assert.equal(G.plainFunctions(input,missing),missing);
+});

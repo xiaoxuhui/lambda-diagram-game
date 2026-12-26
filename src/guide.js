@@ -438,6 +438,26 @@
   let interpreterNamedTemplates;
   let listCallTemplates;
   const callContracts=new WeakMap();
+  // The exact tutorial graph can reuse its original closed Lambda source.
+  // Expanding every helper occurrence separately can exceed a million SVG nodes.
+  function plainFunctions(input,functions){
+    if(!functions.length)return functions;
+    const C=root.LambdaCore||require('./core.js'),free=C.freeVars(input);
+    let result=functions;
+    for(const example of P.examples){
+      if(!example.decimalOperation||example.category!=='高等小数')continue;
+      const name='decimal'+example.decimalOperation.toLowerCase();
+      if(!free.has(name))continue;
+      const doc=lesson(example),registry=new Map(functions.map(fn=>[fn.name,fn]));
+      if(libraryNames(doc)[0]!==name||!doc.symbols.every(symbol=>{
+        const fn=registry.get(symbol.name);
+        return fn?.named&&fn.source===symbol.source&&C.equal(fn.term,C.parse(symbol.source,Infinity));
+      }))continue;
+      const D=root.LambdaDecimal||require('./decimal.js');
+      result=result.map(fn=>fn.name===name?{name,term:D.genericProgram(example.decimalOperation)}:fn);
+    }
+    return result;
+  }
   function pendingCall(input,functions=[]){
     if(!functions.length)return null;
     const C=root.LambdaCore||require('./core.js'),Library=root.LambdaLibrary||require('./library.js');let head=input,supplied=0;
@@ -654,6 +674,6 @@
       selected=Math.max(0,P.examples.findIndex(example=>example.name===name));category.value='';search.value='';filter();
     }};
   }
-  const API={lesson,rawLesson,catalog,titleFor,libraryNames,pendingCall,compileInterpreterCall,functionExamples,init};root.LambdaGuide=API;
+  const API={lesson,rawLesson,catalog,titleFor,libraryNames,plainFunctions,pendingCall,compileInterpreterCall,functionExamples,init};root.LambdaGuide=API;
   if(typeof module!=='undefined'&&module.exports)module.exports=API;
 })(typeof globalThis!=='undefined'?globalThis:window);
