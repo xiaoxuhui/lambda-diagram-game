@@ -1,3 +1,4 @@
+const restoreCheckpoint=require('./restore-checkpoint.cjs');
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),S=require('../src/snapshot.js');
 let pw;try{pw=require('playwright');}catch{pw=require(path.resolve(path.dirname(process.execPath),'../node_modules/playwright'));}
 process.env.PORT='0';const server=require('../scripts/serve.cjs');
@@ -46,7 +47,7 @@ process.env.PORT='0';const server=require('../scripts/serve.cjs');
       await check(`${width}px importing the automatic backup restores its functions, encodings, progress and checkpoint`,async()=>{
         await page.locator('#import-file').setInputFiles({name:'before-default.json',mimeType:'application/json',buffer:Buffer.from(original.text)});
         await page.waitForFunction(()=>document.getElementById('function-count').textContent==='1 个函数');assert.equal(await page.locator('#expression').inputValue(),'USER_ID 0_UserData');assert.equal(await page.locator('#number-encoding').inputValue(),'custom:UserData');
-        assert.equal(await page.locator('#function-name').inputValue(),'DRAFT');assert.equal(await page.locator('#input-format').inputValue(),'pending{n}');assert.ok(await page.locator('#restore-state').isEnabled());await page.locator('#restore-state').click();await feedback(page,'已恢复保存时的状态');
+        assert.equal(await page.locator('#function-name').inputValue(),'DRAFT');assert.equal(await page.locator('#input-format').inputValue(),'pending{n}');assert.ok(await page.locator('#restore-state').isEnabled());await restoreCheckpoint(page);
         assert.equal(await page.locator('#expression').inputValue(),'(λx.x) (λy.y)');assert.equal(await page.locator('#step-count').textContent(),'1');
       });
       await check(`${width}px failed export and storage changes leave the old workspace intact`,async()=>{

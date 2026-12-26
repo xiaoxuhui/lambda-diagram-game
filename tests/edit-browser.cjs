@@ -1,3 +1,4 @@
+const restoreCheckpoint=require('./restore-checkpoint.cjs');
 const assert=require('node:assert/strict'),path=require('node:path'),fs=require('node:fs');
 const {pathToFileURL}=require('node:url');
 let pw;try{pw=require('playwright');}catch{pw=require(path.resolve(path.dirname(process.execPath),'../node_modules/playwright'));}
@@ -29,7 +30,7 @@ process.env.PORT='0';const server=require('../scripts/serve.cjs');
       await edit('IDENTITY');await page.locator('#function-name').fill('NEWNAME');await page.locator('#function-source').fill('λx.');await page.locator('#save-state').click();await page.reload();
       assert.equal(await page.locator('#function-add').textContent(),'保存修改 ✓');assert.equal(await page.locator('#function-source').inputValue(),'λx.');assert.equal(await page.locator('#function-name').inputValue(),'NEWNAME');
       const saved=await page.evaluate(()=>localStorage.getItem('lambda-lab-v2'));
-      await page.locator('#function-cancel').click();await page.locator('#restore-state').click();assert.equal(await page.locator('#function-add').textContent(),'保存修改 ✓');
+      await page.locator('#function-cancel').click();await restoreCheckpoint(page);assert.equal(await page.locator('#function-add').textContent(),'保存修改 ✓');
       await page.locator('#function-cancel').click();await page.locator('#import-file').setInputFiles({name:'edit.json',mimeType:'application/json',buffer:Buffer.from(saved)});await page.waitForFunction(()=>document.getElementById('save-feedback').textContent.includes('存档已导入'));
       assert.equal(await page.locator('#function-add').textContent(),'保存修改 ✓');await page.locator('#function-source').fill('λz.z');await page.locator('#function-add').click();assert.equal(await page.locator('.function-item[data-name="NEWNAME"]').count(),1);assert.equal(await page.locator('.function-item').count(),2);
     });
@@ -52,7 +53,7 @@ process.env.PORT='0';const server=require('../scripts/serve.cjs');
       const raw='  \\f x.\n COPY (f 3) x  ';await add('RAW',raw);await edit('RAW');assert.equal(await page.locator('#function-source').inputValue(),raw);
       await page.locator('#function-cancel').click();await page.locator('#save-state').click();await page.reload();await edit('RAW');assert.equal(await page.locator('#function-source').inputValue(),raw);await page.locator('#function-cancel').click();
       const saved=await page.evaluate(()=>localStorage.getItem('lambda-lab-v2'));await edit('RAW');await page.locator('#function-source').fill('COPY 2');await page.locator('#function-add').click();await edit('RAW');assert.equal(await page.locator('#function-source').inputValue(),'COPY 2');await page.locator('#function-cancel').click();
-      await page.locator('#restore-state').click();await edit('RAW');assert.equal(await page.locator('#function-source').inputValue(),raw);await page.locator('#function-cancel').click();
+      await restoreCheckpoint(page);await edit('RAW');assert.equal(await page.locator('#function-source').inputValue(),raw);await page.locator('#function-cancel').click();
       await page.locator('#import-file').setInputFiles({name:'original-source.json',mimeType:'application/json',buffer:Buffer.from(saved)});await page.waitForFunction(()=>document.getElementById('save-feedback').textContent.includes('存档已导入'));await edit('RAW');assert.equal(await page.locator('#function-source').inputValue(),raw);await page.locator('#function-cancel').click();
     });
     await check('saving unchanged alias source preserves compiled behavior after dependency editing or deletion',async()=>{

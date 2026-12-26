@@ -1,3 +1,4 @@
+const restoreCheckpoint=require('./restore-checkpoint.cjs');
 const assert=require('node:assert/strict'),path=require('node:path'),fs=require('node:fs');
 const {pathToFileURL}=require('node:url');
 let pw;try{pw=require('playwright');}catch{pw=require(path.resolve(path.dirname(process.execPath),'../node_modules/playwright'));}
@@ -39,7 +40,7 @@ process.env.PORT='0';const server=require('../scripts/serve.cjs');
       assert.equal(await page.locator('#reduction-order').inputValue(),'applicative');assert.equal(await current(page),'(λx.x) z');
       await order(page,'normal');await page.locator('#step').click();await page.locator('#save-state').click();
       const event=page.waitForEvent('download');await page.locator('#export-state').click();const file=await (await event).path(),saved=JSON.parse(fs.readFileSync(file,'utf8'));
-      assert.deepEqual(saved.session.choices,[[0,'applicative:left'],[1,null]]);assert.equal(saved.version,4);await source(page,'λq.q');await order(page,'applicative');await page.locator('#restore-state').click();assert.equal(await current(page),'z');assert.equal(await page.locator('#reduction-order').inputValue(),'normal');
+      assert.deepEqual(saved.session.choices,[[0,'applicative:left'],[1,null]]);assert.equal(saved.version,4);await source(page,'λq.q');await order(page,'applicative');await restoreCheckpoint(page);assert.equal(await current(page),'z');assert.equal(await page.locator('#reduction-order').inputValue(),'normal');
       await source(page,'λq.q');await page.locator('#import-file').setInputFiles({name:'direction.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(saved))});await page.waitForFunction(()=>document.getElementById('current-expression').textContent==='z');await page.locator('#back').click();assert.equal(await current(page),'(λx.x) z');await page.locator('#back').click();assert.equal(await current(page),nested);
     });
     await check('clear resets order, backup restores it, and legacy saves default to normal',async()=>{
@@ -79,7 +80,7 @@ process.env.PORT='0';const server=require('../scripts/serve.cjs');
     await check('direction and mixed history survive refresh checkpoints backup import undo and legacy reset',async()=>{
       await source(page,siblings);await order(page,'normal');await direction(page,'right');await page.locator('#step').click();await page.locator('#save-state').click();await page.reload();
       assert.equal(await page.locator('#reduction-direction').inputValue(),'right');assert.equal(await current(page),'(λa.a) u v');
-      await direction(page,'left');await page.locator('#step').click();await page.locator('#save-state').click();await source(page,'λq.q');await direction(page,'right');await page.locator('#restore-state').click();
+      await direction(page,'left');await page.locator('#step').click();await page.locator('#save-state').click();await source(page,'λq.q');await direction(page,'right');await restoreCheckpoint(page);
       assert.equal(await page.locator('#reduction-direction').inputValue(),'left');assert.equal(await current(page),'u v');await direction(page,'right');
       const event=page.waitForEvent('download');await page.locator('#clear-all').click();const file=await (await event).path(),saved=JSON.parse(fs.readFileSync(file,'utf8'));
       assert.equal(saved.view.direction,'right');assert.deepEqual(saved.session.choices,[[0,'normal:right'],[1,null]]);assert.equal(await page.locator('#reduction-direction').inputValue(),'left');

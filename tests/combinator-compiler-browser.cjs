@@ -1,3 +1,4 @@
+const restoreCheckpoint=require('./restore-checkpoint.cjs');
 const assert=require('node:assert/strict'),path=require('node:path'),C=require('../src/core.js');
 let pw;try{pw=require('playwright');}catch{pw=require(path.resolve(path.dirname(process.execPath),'../node_modules/playwright'));}
 process.env.PORT='0';const hall=process.env.LAMBDA_HALL_HTML_PATH;
@@ -20,7 +21,7 @@ const server=hall?require('node:http').createServer((req,res)=>res.writeHead(200
       assert.equal(await page.locator('.function-item[data-name="w"]').count(),1);
       assert.equal(await page.locator('.function-item[data-name="b"]').count(),1);
       assert.equal(await page.locator('#expression').evaluate(input=>document.activeElement===input&&input.selectionStart===input.value.length&&input.selectionEnd===input.value.length),true,'continue typing at the end of the compiled expression');
-      await page.locator('#save-state').click();await page.reload();if(hall)await page.locator('#restore-state').click();
+      await page.locator('#save-state').click();await page.reload();if(hall)await restoreCheckpoint(page);
       assert.match(await page.locator('#expression').inputValue(),/^w b /);
       await page.locator('#convert').click();await page.locator('#fast-run').click();
       await page.waitForFunction(()=>document.getElementById('state-badge').textContent==='已到正规形');

@@ -1,3 +1,4 @@
+const restoreCheckpoint=require('./restore-checkpoint.cjs');
 const assert=require('node:assert/strict'),path=require('node:path'),C=require('../src/core.js');
 let pw;try{pw=require('playwright');}catch{pw=require(path.resolve(path.dirname(process.execPath),'../node_modules/playwright'));}
 process.env.PORT='0';
@@ -37,7 +38,7 @@ const server=hall?require('node:http').createServer((req,res)=>res.writeHead(200
    await page.waitForFunction(()=>document.getElementById('normal-form-expression').textContent.length>0);
    assert.ok(C.equal(C.parse(await page.locator('#normal-form-expression').textContent()),C.parse('λx.x')));
    await page.locator('#expression').fill('(λx.x) idfn');await page.locator('#reduction-order').selectOption('normal');await page.locator('#convert').click();await page.locator('#step').click();
-   await page.locator('#save-state').click();await page.reload();if(hall)await page.locator('#restore-state').click();
+   await page.locator('#save-state').click();await page.reload();if(hall)await restoreCheckpoint(page);
    await page.waitForFunction(()=>document.getElementById('current-expression').textContent==='idfn');assert.equal(await page.locator('#unfold-functions').isChecked(),true);
    await page.locator('#back').click();assert.equal(await page.locator('#step-count').textContent(),'0');await page.locator('#fast-run').click();
    await page.waitForFunction(()=>document.getElementById('state-badge').textContent==='已到正规形');

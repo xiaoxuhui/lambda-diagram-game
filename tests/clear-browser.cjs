@@ -1,3 +1,4 @@
+const restoreCheckpoint=require('./restore-checkpoint.cjs');
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const {pathToFileURL}=require('node:url');
 let pw;try{pw=require('playwright');}catch{pw=require(path.resolve(path.dirname(process.execPath),'../node_modules/playwright'));}
@@ -48,7 +49,7 @@ const artifacts=path.join(__dirname,'artifacts');fs.mkdirSync(artifacts,{recursi
       assert.equal(await page.locator('#step-count').textContent(),'1');assert.equal(await page.locator('#current-expression').textContent(),'(λy.y) z');
       assert.equal(await page.locator('#function-name').inputValue(),'RENAMED');assert.equal(await page.locator('#function-source').inputValue(),'λx.');
       assert.equal(await page.locator('#progress-text').textContent(),'1 / 30 关已完成');assert.ok(await page.locator('#restore-state').isEnabled());
-      await page.locator('#restore-state').click();assert.equal(await page.locator('#expression').inputValue(),'λq.q');
+      await restoreCheckpoint(page);assert.equal(await page.locator('#expression').inputValue(),'λq.q');
     });
     await check('clearing during automatic execution stops the timer and stays empty',async()=>{
       await source('(λx.f ((λt.t) (x x))) (λx.f ((λt.t) (x x)))');await page.locator('#speed').selectOption('10');await page.locator('#run').click();

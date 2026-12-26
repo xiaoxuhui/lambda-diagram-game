@@ -1,3 +1,4 @@
+const restoreCheckpoint=require('./restore-checkpoint.cjs');
 const assert=require('node:assert/strict'),path=require('node:path');
 let pw;try{pw=require('playwright');}catch{pw=require(path.resolve(path.dirname(process.execPath),'../node_modules/playwright'));}
 const C=require('../src/core.js'),S=require('../src/snapshot.js'),L=require('../src/library.js');
@@ -11,6 +12,10 @@ process.env.PORT='0';const server=require('../scripts/serve.cjs');
   if(!server.listening)await new Promise(r=>server.once('listening',r));
   const base=`http://127.0.0.1:${server.address().port}`,browser=await pw.chromium.launch({headless:true});
   let passed=0;const errors=[];
+  const savedDraft=(page,draft,converted=false)=>page.waitForFunction(({draft,converted})=>{
+    const saved=JSON.parse(localStorage.getItem('lambda-lab-v2'));
+    return saved.draft===draft&&(!converted||(!saved.session.dirty&&saved.session.steps===0));
+  },{draft,converted});
   async function setup(text,recover=false){const context=await browser.newContext({acceptDownloads:true});
     const page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));await page.goto(base);
     await page.evaluate(text=>localStorage.setItem('lambda-lab-v2',text),text);
@@ -34,7 +39,7 @@ process.env.PORT='0';const server=require('../scripts/serve.cjs');
       await page.locator('#function-name').fill('kept');await page.locator('#function-source').fill('λx.x');await page.locator('#function-add').click();
       await page.waitForFunction(()=>JSON.parse(localStorage.getItem('lambda-lab-v2')).functions.length===1);
       assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('lambda-lab-v2')).session.steps),1);
-      await page.locator('#function-name').fill('unfinished');await page.locator('#function-source').fill('λx.');await page.waitForTimeout(300);
+      await page.locator('#function-name').fill('unfinished');await page.locator('#function-source').fill('λx.');await page.waitForFunction(()=>JSON.parse(localStorage.getItem('lambda-lab-v2')).functionDraft.source==='λx.');
       await page.reload();assert.equal(await page.locator('#function-count').textContent(),'1 个函数');
       assert.equal(await page.locator('#function-name').inputValue(),'unfinished');assert.equal(await page.locator('#function-source').inputValue(),'λx.');
       await page.goto(base);assert.equal(await page.locator('#step-count').textContent(),'1');
@@ -43,7 +48,7 @@ process.env.PORT='0';const server=require('../scripts/serve.cjs');
     });
     await check('stale second tab cannot overwrite newer saved state',async()=>{
       const {context,page}=await setup(seed),other=await context.newPage();await other.goto(base);
-      await page.locator('#expression').fill('λnewest.newest');await page.waitForTimeout(350);
+      await page.locator('#expression').fill('λnewest.newest');await savedDraft(page,'λnewest.newest');
       const latest=await page.evaluate(()=>localStorage.getItem('lambda-lab-v2'));
       await other.locator('#expression').fill('λstale.stale');await other.waitForTimeout(350);
       await other.evaluate(()=>dispatchEvent(new Event('pagehide')));
@@ -54,10 +59,10 @@ process.env.PORT='0';const server=require('../scripts/serve.cjs');
     });
     await check('recovery draft edits preserve old history until a new conversion starts',async()=>{
       const {context,page}=await setup(seed,true);
-      await page.locator('#expression').fill('λedited.edited');await page.waitForTimeout(350);
+      await page.locator('#expression').fill('λedited.edited');await savedDraft(page,'λedited.edited');
       let saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('lambda-lab-v2')));
       assert.equal(saved.draft,'λedited.edited');assert.equal(saved.session.steps,1);assert.equal(saved.session.dirty,true);
-      await page.locator('#expression').fill(draft);await page.locator('#convert').click();await page.waitForTimeout(350);
+      await page.locator('#expression').fill(draft);await page.locator('#convert').click();await savedDraft(page,draft,true);
       saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('lambda-lab-v2')));
       assert.equal(saved.session.steps,0);assert.equal(saved.session.dirty,false);
       await page.locator('#step').click();await page.waitForFunction(()=>document.getElementById('step-count').textContent==='1');
@@ -67,7 +72,7 @@ process.env.PORT='0';const server=require('../scripts/serve.cjs');
     await check('storage quota failure leaves original auto-save intact',async()=>{
       const {context,page}=await setup(seed),before=await page.evaluate(()=>localStorage.getItem('lambda-lab-v2'));
       await page.evaluate(()=>{const set=Storage.prototype.setItem;Storage.prototype.setItem=function(key,value){if(key==='lambda-lab-previous-v2')throw new DOMException('full','QuotaExceededError');return set.call(this,key,value);};});
-      await page.locator('#expression').fill('λunsaved.unsaved');await page.waitForTimeout(350);
+      await page.locator('#expression').fill('λunsaved.unsaved');await page.waitForFunction(()=>document.getElementById('storage-status').textContent.includes('不可用'));
       assert.equal(await page.evaluate(()=>localStorage.getItem('lambda-lab-v2')),before);
       assert.match(await page.locator('#storage-status').textContent(),/不可用/);await context.close();
     });
@@ -101,10 +106,10 @@ process.env.PORT='0';const server=require('../scripts/serve.cjs');
     });
     await check('failed checkpoint restore leaves the visible scene and auto-save unchanged',async()=>{
       const {context,page}=await setup(seed);await page.locator('#save-state').click();
-      await page.locator('#expression').fill('λcurrent.current');await page.locator('#convert').click();await page.waitForTimeout(350);
+      await page.locator('#expression').fill('λcurrent.current');await page.locator('#convert').click();await savedDraft(page,'λcurrent.current',true);
       const current=await page.locator('#current-expression').textContent(),before=await page.evaluate(()=>localStorage.getItem('lambda-lab-v2'));
       await page.evaluate(()=>{const set=Storage.prototype.setItem;Storage.prototype.setItem=function(key,value){if(key==='lambda-lab-v2')throw Error('injected restore write failure');return set.call(this,key,value);};});
-      await page.locator('#restore-state').click();assert.match(await page.locator('#save-feedback').textContent(),/失败/);
+      await restoreCheckpoint(page,{failure:true});assert.match(await page.locator('#save-feedback').textContent(),/失败/);
       assert.equal(await page.locator('#current-expression').textContent(),current);assert.equal(await page.evaluate(()=>localStorage.getItem('lambda-lab-v2')),before);await context.close();
     });
     await check('checkpoint write failure rolls back an already-written auto-save',async()=>{

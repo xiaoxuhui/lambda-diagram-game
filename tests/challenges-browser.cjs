@@ -1,3 +1,4 @@
+const restoreCheckpoint=require('./restore-checkpoint.cjs');
 const assert=require('node:assert/strict'),path=require('node:path'),fs=require('node:fs'),C=require('../src/core.js'),P=require('../src/presets.js'),D=require('../src/decimal.js'),G=require('../src/guide.js');
 let pw;try{pw=require('playwright');}catch{pw=require(path.resolve(path.dirname(process.execPath),'../node_modules/playwright'));}
 process.env.PORT='0';const server=require('../scripts/serve.cjs');
@@ -43,7 +44,7 @@ process.env.PORT='0';const server=require('../scripts/serve.cjs');
     await p.locator('#stage-select').selectOption('1');await p.locator('#hint-toggle').click();assert.ok(await p.locator('#hint').isHidden());await p.locator('#hint-toggle').click();
     await p.locator('#save-state').click();await p.reload();await noAnswers(p);assert.equal(await p.locator('#expression').inputValue(),'');assert.equal(await p.locator('#diagram-mount svg').count(),0);assert.ok(await p.locator('#error-message').isHidden());
     await p.locator('#expression').fill('(λa.a) (λb.b)');await p.locator('#convert').click();await p.locator('#save-state').click();await p.reload();assert.equal(await p.locator('#expression').inputValue(),'(λa.a) (λb.b)');await noAnswers(p);
-    await p.locator('#stage-select').selectOption('2');await p.locator('#restore-state').click();await noAnswers(p);assert.equal(await p.locator('#stage-select').inputValue(),'1');assert.equal(await p.locator('#expression').inputValue(),'(λa.a) (λb.b)');
+    await p.locator('#stage-select').selectOption('2');await restoreCheckpoint(p);await noAnswers(p);assert.equal(await p.locator('#stage-select').inputValue(),'1');assert.equal(await p.locator('#expression').inputValue(),'(λa.a) (λb.b)');
     await finish(p);await noAnswers(p);await p.locator('#next-level').click();await noAnswers(p);assert.equal(await p.locator('#step-count').textContent(),'0');
     assert.equal(await p.locator('#level-title').textContent(),'选择第一个');
     for(const expression of ['λx.λy.x','λa.λb.a','λa.λb.λx.a x']){await p.locator('#expression').fill(expression);await p.locator('#convert').click();await verify(p);assert.match(await p.locator('#challenge-feedback').textContent(),/第 2 关完成.*6 组输入/);}
@@ -71,7 +72,7 @@ process.env.PORT='0';const server=require('../scripts/serve.cjs');
    assert.ok(await page.locator('#hint').isVisible());await noAnswers(page);
    await page.locator('#hint-toggle').click();assert.ok(await page.locator('#hint').isHidden());await page.locator('#hint-toggle').click();assert.ok(await page.locator('#hint').isVisible());
    await page.locator('#save-state').click();await page.reload();await noAnswers(page);
-   await page.locator('#restore-state').click();await noAnswers(page);
+   await restoreCheckpoint(page);await noAnswers(page);
    await page.locator('#stage-select').selectOption('2');await noAnswers(page);await page.locator('#stage-select').selectOption('1');
   });
   for(const level of P.levels)await check(`desktop level ${level.id} reduces and advances through real controls`,async()=>{
