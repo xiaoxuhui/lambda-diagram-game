@@ -28,3 +28,14 @@ test('JSON archives carry an unbounded event timeline while preserving the exist
 test('storage failures retain page-local history, imports remap writers, and deletion removes all events',async()=>{
  const messages=[],journal=T.create({href:'http://localhost/?recover=test',status:message=>messages.push(message)});await journal.record(state());await journal.record({...state(),draft:'next'});assert.equal((await journal.list()).entries.length,2);await journal.importTimeline(log([{...state(),draft:'imported'}]));const all=await journal.list();assert.equal(all.entries.length,3);assert.equal([...T.snapshots(all)].at(-1).snapshot.draft,'imported');await journal.clear();assert.equal((await journal.list()).entries.length,0);assert.ok(messages.length);
 });
+test('records queued during a timeline clear start a new independently readable history',async()=>{
+ const journal=T.create({href:'http://localhost/?recover=clear-race'});
+ await journal.record(state());
+ const clearing=journal.clear();
+ const saving=journal.record({...state(),draft:'after reset'});
+ await Promise.all([clearing,saving]);
+ const log=T.validate(await journal.list());
+ assert.equal(log.entries.length,1);
+ assert.equal(log.entries[0].reset,true);
+ assert.equal([...T.snapshots(log)][0].snapshot.draft,'after reset');
+});

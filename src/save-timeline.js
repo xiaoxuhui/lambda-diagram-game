@@ -32,7 +32,24 @@
   async function list(){await ready;await queue;let saved=[];if(db)try{saved=await new Promise((resolve,reject)=>{const request=db.transaction(STORE).objectStore(STORE).index('scope').getAll(scope);request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error);});}catch{status('无法读取持久时间线，本页记录仍保留。',true);throw Error('无法读取全部持久时间线，已停止导出，原记录未改动。');}return {version:1,entries:[...saved,...memory].map(({writer,time,reset,set,remove,label})=>({writer,time,reset,set,remove,label}))};}
   async function seed(candidates){await ready;const existing=await list();if(existing.entries.length)return;const seen=new Set();for(const item of candidates.filter(Boolean).sort((a,b)=>(Date.parse(a.savedAt)||0)-(Date.parse(b.savedAt)||0))){const key=JSON.stringify(fields(item));if(seen.has(key))continue;seen.add(key);await record(item,{time:Date.parse(item.savedAt)||Date.now(),label:'升级前保留的保存点（中间时段未记录）'});}}
   async function importTimeline(raw){const archive=validate(raw),names=new Map();const entries=archive.entries.map(entry=>({...entry,writer:names.get(entry.writer)??(names.set(entry.writer,token()),names.get(entry.writer))}));await enqueue(entries);previous=null;}
-  async function clear(){await ready;await queue;if(db)await new Promise((resolve,reject)=>{const tx=db.transaction(STORE,'readwrite'),request=tx.objectStore(STORE).index('scope').openCursor(scope);request.onsuccess=()=>{const cursor=request.result;if(cursor){cursor.delete();cursor.continue();}};tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});memory.length=0;previous=null;}
+  function clear(){
+   // The next record must be a full snapshot, even if it arrives during the IndexedDB transaction.
+   previous=null;
+   const clearing=queue.then(async()=>{
+    await ready;
+    if(db)await new Promise((resolve,reject)=>{
+     const tx=db.transaction(STORE,'readwrite');
+     const request=tx.objectStore(STORE).index('scope').openCursor(scope);
+     request.onsuccess=()=>{const cursor=request.result;if(cursor){cursor.delete();cursor.continue();}};
+     tx.oncomplete=resolve;
+     tx.onerror=tx.onabort=()=>reject(tx.error??Error('时间线重置失败。'));
+    });
+    memory.length=0;
+   });
+   // Report a reset error to the caller without blocking subsequent saves.
+   queue=clearing.catch(()=>{});
+   return clearing;
+  }
   return {ready,record,list,seed,importTimeline,clear};
  }
  const API={fields,patch,apply,inflate,validate,snapshots,scopeKey,create};root.LambdaSaveTimeline=API;if(typeof module!=='undefined'&&module.exports)module.exports=API;
