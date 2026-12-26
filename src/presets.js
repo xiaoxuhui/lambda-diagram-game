@@ -275,7 +275,10 @@
   }
   function naming(){return root.LambdaGuideNames||(typeof require==='function'?require('./guide-names.js'):null);}
   function sourceFor(item,precision=item.decimalPlaces??6){const raw=rawSourceFor(item,precision);return naming()?.catalog().source(raw,item.name)??raw;}
-  function programFor(item,precision=item.decimalPlaces??6){const raw=rawInputSourceFor(item,precision),catalog=naming()?.catalog();return catalog?.program(raw,item.name)??{source:raw,call:raw,definitions:[]};}
+  function programFor(item,precision=item.decimalPlaces??6){const raw=rawInputSourceFor(item,precision),catalog=naming()?.catalog();const program=catalog?.program(raw,item.name)??{source:raw,call:raw,definitions:[]};
+    // Keep decimal algorithms as closed local bindings: eagerly substituting
+    // shared arithmetic helpers duplicates their bodies at every use site.
+    return item.decimalOperation&&catalog?{...program,source:catalog.source(raw,item.name)}:program;}
   function inputSourceFor(item,precision=item.decimalPlaces??6){return programFor(item,precision).source;}
   function prepare(term,functions=[]){
     const library=root.LambdaLibrary||(typeof require==='function'?require('./library.js'):null);

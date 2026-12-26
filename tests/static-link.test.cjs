@@ -69,3 +69,12 @@ test('plain conversion has no aliases or implicit functions and keeps its size b
   const pair=P.examples.find(e=>e.name.startsWith('序对除法')),term=P.preparePlain(E.parse(P.inputSourceFor(pair)).term);
   assert.ok(C.equal(C.normalize(term,30000).term,C.parse(pair.expected)));
 });
+
+test('decimal examples retain the original precision arguments and shared arithmetic bindings',()=>{
+  for(const example of P.examples.filter(e=>e.decimalOperation)){
+    const loaded=E.parse(P.inputSourceFor(example,3)).term;
+    const raw=E.parse(P.rawInputSourceFor(example,3)).term;
+    assert.ok(C.equal(loaded,raw),example.name);
+    assert.equal(C.inspect(loaded).nodes,C.inspect(raw).nodes,example.name);
+  }
+});
