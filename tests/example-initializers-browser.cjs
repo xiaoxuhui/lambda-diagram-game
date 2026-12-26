@@ -19,5 +19,25 @@ process.env.PORT='0';const server=require('../scripts/serve.cjs');
   await page.locator('#save-state').click();await page.reload();await page.waitForFunction(s=>document.getElementById('expression').value===s,typed);assert.equal(await page.locator('#step-count').textContent(),'0');
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));assert.deepEqual(errors,[]);console.log('PASS load, guide load, quick example, both unfold modes, real beta steps, undo, typed input and saved restoration: '+(mobile?'mobile offline':'desktop HTTP'));await context.close();
  }
- const context=await browser.newContext(),page=await context.newPage();await page.goto(`http://127.0.0.1:${server.address().port}`);const largest=P.examples.findIndex(e=>e.decimalOperation==='TAN');await page.locator('#examples').selectOption(String(largest));await page.waitForFunction(()=>!document.getElementById('convert').disabled);assert.ok((await page.locator('#expression').inputValue()).length>100000);assert.ok(await page.locator('#error-message').isHidden());console.log('PASS large trigonometric example remains loadable after linking');await context.close();
+ const context=await browser.newContext(),page=await context.newPage();await page.goto(`http://127.0.0.1:${server.address().port}`);const index=P.examples.findIndex(e=>e.decimalOperation==='TAN'),tan=P.examples[index];
+ await page.locator('#examples').selectOption(String(index));
+ await page.waitForFunction(()=>!document.getElementById('convert').disabled);
+ const source=await page.locator('#expression').inputValue();
+ assert.equal(source,P.inputSourceFor(tan));
+ const E=require('../src/data-encoding.js'),G=require('../src/guide.js');
+ const parsed=E.parse(source).term;
+ assert.ok(C.equal(parsed,E.parse(P.rawInputSourceFor(tan)).term));
+ assert.ok(C.inspect(parsed).nodes<10000);
+ assert.ok(await page.locator('#error-message').isHidden());
+ // Old saved and pasted programs can still use the fully inlined form.
+ const legacy=G.catalog().program(P.rawInputSourceFor(tan),tan.name).source;
+ assert.ok(legacy.length>100000);
+ await page.locator('#expression').fill(legacy);
+ await page.locator('#convert').click();
+ await page.waitForFunction(()=>!document.getElementById('convert').disabled);
+ assert.equal(await page.locator('#expression').inputValue(),legacy);
+ assert.ok(await page.locator('#error-message').isHidden());
+ assert.ok(C.equal(C.parse(await page.locator('#current-expression').textContent()),E.parse(legacy).term));
+ console.log('PASS compact and legacy 100k+ character trigonometric programs both load intact');
+ await context.close();
  }finally{await browser.close();server.close();}})().catch(e=>{console.error(e);server.close();process.exitCode=1;});
