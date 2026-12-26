@@ -544,14 +544,16 @@
         if(!advance(null,false))break;
       } while(state.running&&state.fast&&performance.now()-started<8);
       if(!state.running||performance.now()-lastRunPaint>=interval-4){
-        if(state.running&&state.fast&&window.LambdaMeta.isProgram(state.original)){
+        // Large reductions can produce tens of thousands of SVG elements per
+        // frame. Keep the exact step history, but paint the full diagram on pause.
+        if(state.running&&state.fast&&(window.LambdaMeta.isProgram(state.original)||C.inspect(state.term).nodes>1000||state.history.length>1000)){
           $('step-count').textContent=state.history.length-1;
           save();
         }else render(Math.min(180,interval*.8));
         lastRunPaint=performance.now();
       }
-      if(state.running)schedule((performance.now()-started)*1.5);
-    },Math.max(delay,state.fast?12:state.speed));
+      if(state.running)schedule(state.fast?0:(performance.now()-started)*1.5);
+    },Math.max(delay,state.fast?4:state.speed));
   }
   function renderSpeed() {
     $('speed').value=[1200,600,180,10].includes(state.speed)?String(state.speed):'custom';
