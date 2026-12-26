@@ -1,10 +1,12 @@
 # Lambda 线路实验室
 
+[打开网页版](https://38.47.238.74/game-hub/games/lambda-diagram-game/lambda-lab.html) · [下载游戏大厅 APK](https://38.47.238.74/game-hub/game-hub.apk)
+
 选择示例后，可点击下方「快速运行示例」直接载入并执行原示例。只选择示例仍停留在第0步；快速运行保留归约记录，可以暂停、回退或保存。输入框中自行修改过的式子可用原来的「快速运行」按钮执行。
 
 顶部新增独立的「加入函数库」页面，可搜索、按章节筛选和勾选示例，加入单个、所选多个、整章或全部示例的函数。整章与全部加入不受搜索筛选限制，完全相同的辅助定义只保存一次；函数名和原始表达式保持一致。同名定义不同会整批停止，选择「重名替换」才覆盖；保存成功后自动保留函数库。自由实验和原理讲解里的原有加入入口继续可用。
 
-当前源码及大厅资源版本：**0.3.9**。许可证：[MIT](LICENSE)。新版由[游戏大厅](https://github.com/xiaoxuhui/game-hub/releases)统一发行；独立 APK 保留历史版本 0.3.3。
+当前源码及大厅资源版本：**0.3.9**。许可证：[MIT](LICENSE)。新版由[游戏大厅](https://38.47.238.74/game-hub/)统一发行；独立 APK 保留历史版本 0.3.3。
 
 示例菜单的「布尔逻辑与电路」包含25个示例，覆盖基本门、异或／同或、半加器／全加器、选择器、分路、比较器、延迟和存储器，均可查看原理并加入函数库。半加器与全加器返回序对（和位，进位），真假和多拍结果直接以中文显示。
 
@@ -13,6 +15,10 @@
 一拍延迟的输入格式是 `delay 6_church 1_bool 0_bool 1_bool 1_bool 0_bool 1_bool`：先传数量，再传六个布尔输入，得到 `[假，真，假，真，真，假]`。`delayi` 在数量后多接收一个初始值；`delayat 6_church 4_church …` 读取第4拍输出；`bits` 按输入原顺序生成列表。它们是 λ 程序处理的离散拍序列，不使用真实时间。没有默认开启按需展开，也不修改现有存档。
 
 ## 安卓 APK
+
+新版请使用上方游戏大厅 APK。
+
+### 历史独立版
 
 在 [GitHub Releases](https://github.com/xiaoxuhui/lambda-diagram-game/releases) 下载 `lambda-lab-android-0.3.3-debug.apk` 安装。
 支持 Android 7.0 及以上，完整网页内置，无需联网、不申请权限。首次安装可能需要允许此来源安装应用。
@@ -236,6 +242,6 @@ node scripts/serve.cjs
 
 真实浏览器验收：安装 Playwright 与 Chromium 后运行 `node tests/browser.cjs` 与 `node tests/workspace-browser.cjs`。Codex 的捆绑 Node 环境会自动使用捆绑的 Playwright。测试采用临时端口，截图输出到 `tests/artifacts/`。
 
-安卓构建前执行 `npm run build`、`npm run sync:android`、`npm run check:android`，再执行 `npm test`（含安卓结构检查）。`npm run test:android-bridge` 验证完整 JSON/SVG 导出桥接。GitHub Actions 在 Node 20/22 验证测试，并通过 JDK 17、Gradle 8.7、AGP 8.5.2 构建 APK。
+安卓构建前执行 `npm run build`、`npm run sync:android`、`npm run check:android`，再执行 `npm test`（含安卓结构检查）。`npm run test:android-bridge` 验证完整 JSON/SVG 导出桥接。手动触发 GitHub Actions 后，在 Node 20/22 验证测试，并通过 JDK 17、Gradle 8.7、AGP 8.5.2 构建 APK。
 
 版本记录：[CHANGELOG.md](CHANGELOG.md)。问题反馈：[GitHub Issues](https://github.com/xiaoxuhui/lambda-diagram-game/issues)。

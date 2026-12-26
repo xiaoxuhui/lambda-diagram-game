@@ -1,19 +1,7 @@
 name: Android APK
 on:
-  push:
-    branches: ['**']
-    tags: ['v*']
-    paths:
-      - 'android/**'
-      - 'src/**'
-      - 'index.html'
-      - 'dist/lambda-lab.html'
-      - 'scripts/**'
-      - 'tests/**'
-      - 'package.json'
-      - '.github/workflows/**'
-  pull_request:
   workflow_dispatch:
+
 permissions:
   contents: read
 jobs:
@@ -96,35 +84,3 @@ jobs:
             android/app/build/outputs/apk/debug/app-debug.apk
             ${{ runner.temp }}/gradle-build.log
           if-no-files-found: ignore
-  release:
-    if: ${{ false }} # 独立 App 发布暂停，改由游戏大厅发行资源
-    needs: build
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/download-artifact@v4
-        with:
-          name: lambda-lab-android
-          path: release-assets
-      - uses: softprops/action-gh-release@v2
-        with:
-          name: 'Lambda 线路实验室 ${{ github.ref_name }} · Android'
-          files: release-assets/*
-          body: |
-            Lambda 线路实验室安卓版，内置完整离线游戏。
-            支持 Android 7.0 及以上，包名 com.xiaoxuhui.lambda，使用项目固定 debug 签名。
-
-            下载本页的 APK 安装；系统可能要求允许此来源安装应用。
-            修正轻微滑动被当作拖动：累计位移不超过 20 屏幕像素时图示保持不动并允许点按，超过后才开始拖动。
-            点击可归约项顶部的 λ 横条，执行所选项的一次归约，支持内部项与手机点按。
-            拖动平移、双指缩放不会归约；运行中点按会先暂停，手动顺序可保存、恢复和回退。
-            兼容 v1/v2/v3 存档；手动路径使用 v3 格式，旧 APK 会明确拒绝不支持的文件。
-            保留长表达式归约提速、全部线条与历史，以及确认备份成功后清空的功能。
-            包含完整函数编辑、存档、归约、缩放与运行速度设置，不申请网络或其他权限。
-            JSON 存档与 SVG 图示通过原生接口保存，JSON 导入使用系统文件选择器。
-            Android 10+ 保存到系统下载目录；Android 7–9 保存到应用外部文件目录。
-
-            已完成构建、网页回归、包内资源字节一致和固定签名核验。真机安装、转屏与系统文件选择器待用户确认。
-            lambda-lab.html 为可直接打开的离线网页版；SHA256SUMS.txt 提供文件校验。
-          generate_release_notes: true
