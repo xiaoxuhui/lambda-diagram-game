@@ -173,7 +173,7 @@
     advancedDecimal('双曲余弦 · cosh(0.5)','COSH',['0.5'],'1.127625',hyperbolicNote),
     advancedDecimal('双曲正切 · tanh(0.5)','TANH',['0.5'],'0.462117',hyperbolicNote)
   );
-  examples.push({name:'λ解释器 · 编码 → 解释 → 还原表达式',category:'高等数学',encoding:'church',metaInterpreter:true,metaInput:'(λx.λy.x) y',term:Meta.compile('(λx.λy.x) y'),expected:'λz.y',description:'先把输入表达式编码成语法数据，再用λ主函数解释，最后由λ解码器还原为普通表达式。本例得到 λz.y，自由变量y保持自由。'});
+  examples.push({name:'λ解释器 · 编码 → 解释 → 还原表达式',category:'高等数学',encoding:'church',metaInterpreter:true,metaInput:'(λx.λfreevar.x) freevar',term:Meta.compile('(λx.λfreevar.x) freevar'),expected:'λz.freevar',description:'先把输入表达式编码成语法数据，再用λ主函数解释，最后由λ解码器还原为普通表达式。本例得到 λz.freevar，自由变量 freevar 保持自由。'});
   examples.push({name:'后继 · 3 + 1 → 4',category:'基础数学',encoding:'church',successor:true,term:`(${SUCC}) 3`,expected:'4',parameters:['丘奇自然数 n = 3'],description:'丘奇后继函数 succ 把数字的迭代次数增加一次。3 次函数作用变成 4 次；可把末尾参数改为 0、1 或其他丘奇自然数。'});
   const Sequences=root.LambdaSequences||require('./sequences.js');
   examples.push(...Sequences.builtins.map(Sequences.example));

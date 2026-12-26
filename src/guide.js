@@ -343,14 +343,14 @@
         basics:['先区分表达式和表达式的语法数据。λx.x是函数；“抽象节点，里面是绑定变量0”则是描述这个函数的数据。','绑定变量用距离最近绑定的下标表示，所以改名不会改变它所指的绑定。自由变量单独放进值环境，避免被新λ意外捕获。'],
         foundation:'bound = λi b f l a.b i\nfreeTerm = λi b f l a.f i\nabs = λbody b f l a.l body\napp = λp q b f l a.a p q',
         principle:['在最外层写 interpret (表达式)；转换器先编码这一个参数，并封装自由变量环境。不要再手动传环境、标签或语法构造函数。只识别函数库中实际的解释器定义，不占用 interpret 这个名称。','生成器遍历输入的变量、抽象、应用，把它们编码成四种λ构造器。这里只转换语法，不先算出答案。','主函数先用normalize在语法数据上执行解释，再用decode把结果还原成可继续应用的普通λ式。最后的还原也在λ程序中执行，页面无需把语法节点另行拼成表达式。'],
-        overview:'普通表达式先编码；主函数执行解释；λ解码器输出普通表达式。示例的自由变量y在整个过程中保持自由。',
-        flow:{columns:['阶段','传递的内容','负责什么'],rows:[['输入编码',example.metaInput,'生成器转换语法节点，不执行β求值'],['主函数','normalize input','用λ环境解释器计算语法正规形'],['输出还原','decode freeenv nil 结果语法','在λ程序内部重建变量、函数和应用'],['最终结果','λz.y','普通表达式，可接着应用其他参数']]},
+        overview:'普通表达式先编码；主函数执行解释；λ解码器输出普通表达式。示例的自由变量 freevar 在整个过程中保持自由。',
+        flow:{columns:['阶段','传递的内容','负责什么'],rows:[['输入编码',example.metaInput,'生成器转换语法节点，不执行β求值'],['主函数','normalize input','用λ环境解释器计算语法正规形'],['输出还原','decode freeenv nil 结果语法','在λ程序内部重建变量、函数和应用'],['最终结果','λz.freevar','普通表达式，可接着应用其他参数']]},
         steps:[
-          ['先编码输入','本例把两个抽象、一次应用和变量分别编码。绑定变量用下标，自由变量y用自由环境下标0。',C.format(stages.encoded)],
-          ['只传一个表达式','转换器把自由环境与编码后的语法树封装成一个序对。主函数从这个参数中同时读出两项，用户不用分别传入。','interpret ((λx.λy.x) y)\ninterpret (λk.k freeenv syntax) → decode freeenv nil (normalize syntax)'],
+          ['先编码输入','本例把两个抽象、一次应用和变量分别编码。绑定变量用下标，自由变量 freevar 用自由环境下标0。',C.format(stages.encoded)],
+          ['只传一个表达式','转换器把自由环境与编码后的语法树封装成一个序对。主函数从这个参数中同时读出两项，用户不用分别传入。','interpret ((λx.λfreevar.x) freevar)\ninterpret (λk.k freeenv syntax) → decode freeenv nil (normalize syntax)'],
           ['主函数执行解释','evalTerm按环境解释语法。进入抽象时构造闭包，应用闭包时把实参压入环境；变量通过下标查回对应值。','normalize = λterm.reify (evalTerm nil term) 0'],
           ['把结果语法还原成普通λ式','decode处理绑定、自由、抽象、应用四个分支。抽象分支真的生成λ，应用分支真的应用两个已还原的子式。','decode = '+Meta.definitions.find(definition=>definition.name==='decode').source],
-          ['读取最终结果','结果是一个返回自由变量y的函数。绑定变量名称可以改变，y的自由身份保持不变。','(λx.λy.x) y → λz.y']
+          ['读取最终结果','结果是一个返回自由变量 freevar 的函数。绑定变量名称可以改变，freevar 的自由身份保持不变。','(λx.λfreevar.x) freevar → λz.freevar']
         ],
         walkthrough:'输入表达式 → 编码后的语法 → normalize → decode → 普通λ表达式',
         encodingText:'语法树使用四分支λ编码，运行环境使用Scott列表；最后输出普通λ表达式，不附带解释器结果标记。',
