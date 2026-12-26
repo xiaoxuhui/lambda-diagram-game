@@ -33,7 +33,13 @@
         if(draft.name||draft.source)sessionStorage.setItem(FUNCTION_DRAFT,JSON.stringify(draft));else sessionStorage.removeItem(FUNCTION_DRAFT);
       }catch{/* Export remains available when browser storage is disabled. */}
     }
-    const signature=snapshot=>{const {savedAt,...state}=snapshot;return JSON.stringify(state);};
+    // Scrolling and resizing belong to the recording, not to cross-tab edits.
+    // Manual checkpoints still include the complete viewport.
+    const signature=snapshot=>{
+      const {savedAt,view,...state}=snapshot;
+      const {pageX,pageY,windowWidth,windowHeight,...settings}=view;
+      return JSON.stringify({...state,view:settings});
+    };
     function syncCollisionControls(){document.querySelectorAll('[data-function-collision]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.functionCollision===collision)));}
     function attachCollisionControls(parent,before=null){
       const group=document.createElement('div');group.className='function-collision-controls';group.setAttribute('role','group');group.setAttribute('aria-label','函数重名处理');
