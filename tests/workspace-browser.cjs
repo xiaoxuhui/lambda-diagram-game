@@ -70,7 +70,7 @@ const artifacts=path.join(__dirname,'artifacts');fs.mkdirSync(artifacts,{recursi
     });
     await check('unfinished function draft is saved and restored',async()=>{
       await page.locator('#function-name').fill('NEXT');await page.locator('#function-source').fill('λx.');await page.locator('#save-state').click();
-      await page.locator('#function-name').fill('OTHER');await page.locator('#restore-state').click();assert.equal(await page.locator('#function-name').inputValue(),'NEXT');assert.equal(await page.locator('#function-source').inputValue(),'λx.');
+      await page.locator('#function-name').fill('OTHER');await page.locator('#restore-state').click();await page.waitForFunction(()=>document.getElementById('save-feedback').textContent.includes('已恢复保存时'));assert.equal(await page.locator('#function-name').inputValue(),'NEXT');assert.equal(await page.locator('#function-source').inputValue(),'λx.');
     });
     await check('export and import restore functions, progress, input, and frame',async()=>{
       await page.locator('#mode-challenge').click();await source('(λx.x) (λy.y)');await page.locator('#step').click();await page.locator('#check-answer').click();

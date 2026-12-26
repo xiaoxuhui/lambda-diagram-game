@@ -92,7 +92,7 @@ process.env.PORT='0';const server=require('../scripts/serve.cjs');
         assert.equal(await page.locator('#number-encoding option[data-custom-encoding]').count(),0);assert.equal(await page.locator('#encoding-name').inputValue(),'');
         await page.locator('#import-file').setInputFiles({name:'backup.json',mimeType:'application/json',buffer:Buffer.from(backup)});
         await page.waitForFunction(count=>document.getElementById('number-encoding').options.length===count,optionCount);assert.equal(await page.locator('#decoded').textContent(),'小数 0.3');
-        await page.locator('#restore-state').click();await result('λk.k 3 3');
+        await page.locator('#restore-state').click();await page.waitForFunction(()=>document.getElementById('save-feedback').textContent.includes('已恢复保存时'));await result('λk.k 3 3');
       });
       await check(`${width}px long names and converter inputs fit and remain editable`,async()=>{
         await page.locator('#number-encoding').selectOption('custom:Box');assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
