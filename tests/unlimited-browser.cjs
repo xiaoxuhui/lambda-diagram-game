@@ -53,7 +53,14 @@ const factorial=`(${Y}) (λr n.(${ZERO}) n 1 ((${MULT}) n (r ((${PRED}) n)))) 3`
           selection:{start:0,end:0},error:''};
         await p.addInitScript(snapshot=>localStorage.setItem('lambda-lab-v2',JSON.stringify(snapshot)),snapshot);
         await p.goto(`http://127.0.0.1:${server.address().port}/`);
+        await p.locator('#restore-progress[open]').waitFor();
+        assert.equal(await p.evaluate(()=>{
+          document.querySelector('#expression').focus();
+          return document.querySelector('#restore-progress').matches(':modal') &&
+            document.activeElement!==document.querySelector('#expression');
+        }),true,'the modal keeps the workspace inaccessible while allowing cancellation');
         await p.locator('#cancel-restore').click();
+        await p.waitForFunction(()=>!document.body.inert&&!document.querySelector('#restore-progress').open);
         await p.waitForFunction(()=>document.getElementById('save-feedback').textContent.includes('已取消重放'));
         assert.equal(await p.locator('#expression').inputValue(),draft);
         assert.equal(await p.locator('#step-count').textContent(),'0');

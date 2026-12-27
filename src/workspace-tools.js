@@ -56,14 +56,28 @@
     function cancelReplay(){replayController?.abort();}
     $('cancel-restore').addEventListener('click',cancelReplay);
     restoreDialog.addEventListener('cancel',event=>{event.preventDefault();cancelReplay();});
+    let restoreInert=false;
     async function replaySave(text){
       cancelReplay();
       const controller=new AbortController();replayController=controller;
       try{return await S.decodeAsync(text,{signal:controller.signal,onProgress:(step,total)=>{
         $('restore-progress-text').textContent=`正在重放存档 ${step} / ${total} 步…`;
-        if(!restoreDialog.open)restoreDialog.showModal();
+        if(!restoreDialog.open){
+          // The modal blocks the rest of the page. Explicit body inertness
+          // would also make its cancel control inaccessible to some clients.
+          restoreInert=document.body.inert;
+          restoreDialog.showModal();
+          document.body.inert=false;
+          $('cancel-restore').focus();
+        }
       }});}finally{
-        if(replayController===controller){replayController=null;restoreDialog.close();}
+        if(replayController===controller){
+          replayController=null;
+          if(restoreDialog.open){
+            document.body.inert=restoreInert;
+            restoreDialog.close();
+          }
+        }
       }
     }
     function abortFunctionCompile(){functionController?.abort();functionController=null;}
