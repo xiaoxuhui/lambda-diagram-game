@@ -23,9 +23,9 @@
     const restoreDialog=$('restore-progress');
     let lastAuto=null,lastCaptured=null,draftReady=false;
     const timeline=readOnly?{record:()=>{},list:async()=>({version:1,entries:[]}),seed:async()=>{},clear:async()=>{},importTimeline:async()=>{}}:root.LambdaSaveTimeline.create({href:root.location.href,status:(message,error)=>{const label=$('timeline-status');if(label){label.textContent=message;label.classList.toggle('storage-error',error);}}});
-    let timelineBooted=false,resolveTimelineReady;
+    let replacing=false,timelineBooted=false,resolveTimelineReady;
     const timelineReady=new Promise(resolve=>{resolveTimelineReady=resolve;});
-    function recordTimeline(snapshot){if(!timelineBooted||restoring||storageLocked)return;try{writableCurrent();}catch(error){storageStatus(false);feedback(error.message,true);return;}try{timeline.record(snapshot??captured());}catch{if($('timeline-status'))$('timeline-status').textContent='本次时间点记录失败，当前自动存档仍独立保存。';}}
+    function recordTimeline(snapshot){if(replacing||!timelineBooted||restoring||storageLocked)return;try{writableCurrent();}catch(error){storageStatus(false);feedback(error.message,true);return;}try{timeline.record(snapshot??captured());}catch{if($('timeline-status'))$('timeline-status').textContent='本次时间点记录失败，当前自动存档仍独立保存。';}}
     async function timelineArchive(snapshot=null,base=null){await timelineReady;snapshot??=captured();recordTimeline(snapshot);return {...(base?JSON.parse(base):JSON.parse(S.encode(snapshot))),recordingTimeline:await timeline.list()};}
     function rememberFunctionDraft(){
       if(!draftReady)return;
@@ -95,7 +95,7 @@
       if(storageLocked&&!allowProtected)throw new C.LambdaError('原自动存档仍在保护中，请先导出原存档，或导入有效的备份。');
       return current;
     }
-    function storeSnapshot(snapshot,{checkpointText,removeLegacy=false,removeRecovery=false,allowProtected=false}={}){
+    function stageSnapshot(snapshot,{checkpointText,removeLegacy=false,removeRecovery=false,allowProtected=false}={}){
       const encoded=S.encode(snapshot),current=writableCurrent(allowProtected),targets=[[AUTO,encoded,current]];
       if(checkpointText!==undefined)targets.push([CHECKPOINT,checkpointText,localStorage.getItem(CHECKPOINT)]);
       if(removeLegacy)targets.push([LEGACY,null,localStorage.getItem(LEGACY)]);
@@ -104,23 +104,37 @@
       const oldCheckpoint=targets.find(([key])=>key===CHECKPOINT);
       if(!removeRecovery&&oldCheckpoint&&oldCheckpoint[2]!==null&&oldCheckpoint[1]!==oldCheckpoint[2])localStorage.setItem(CHECKPOINT_PREVIOUS,oldCheckpoint[2]);
       const changed=[];
+      const rollback=()=>{
+        let failed=false;
+        for(const [key,value,written]of changed.reverse()){
+          try{
+            if(localStorage.getItem(key)!==written){failed=true;continue;}
+            if(value===null)localStorage.removeItem(key);else localStorage.setItem(key,value);
+          }catch{failed=true;}
+        }
+        return !failed;
+      };
       try{
         for(const [key,value,previous]of targets){
           if(value===previous&&key!==LEGACY)continue;
           if(value===null)localStorage.removeItem(key);else localStorage.setItem(key,value);
-          changed.push([key,previous]);
+          changed.push([key,previous,value]);
         }
       }catch(error){
-        let rollbackFailed=false;
-        for(const [key,value]of changed.reverse()){try{if(value===null)localStorage.removeItem(key);else localStorage.setItem(key,value);}catch{rollbackFailed=true;}}
+        const rollbackFailed=!rollback();
         throw new C.LambdaError(`存档写入失败：${error.message}${rollbackFailed?'。回滚未能全部完成，上一版原文备份仍保留。':''}`);
       }
+      return {encoded,rollback};
+    }
+    function storeSnapshot(snapshot,options){
+      if(replacing)throw new C.LambdaError('正在替换存档，请稍后重试。');
+      const {encoded}=stageSnapshot(snapshot,options);
       lastAuto=encoded;lastCaptured=signature(snapshot);storageLocked=false;storageStatus(true);recordTimeline(snapshot);return encoded;
     }
     function persist(force=false) {
       if(readOnly)return true;
       rememberFunctionDraft();
-      clearTimeout(saveTimer);if(restoring||replayController||storageLocked)return false;
+      clearTimeout(saveTimer);if(replacing||restoring||replayController||storageLocked)return false;
       try{
         const snapshot=captured();
         if(!force&&signature(snapshot)===lastCaptured)return true;
@@ -261,12 +275,36 @@
       try{const text=JSON.stringify(await timelineArchive());root.LambdaDownload.save(`lambda-lab-save-${new Date().toISOString().replace(/[-:]/g,'').slice(0,15)}.json`,text,'application/json');feedback('完整存档及已记录的全部时间线已导出。可以在另一台设备导入继续。');}
       catch(e){feedback(e.message,true);}
     });
+    async function replaceWorkspace(snapshot){
+      if(replacing)throw new C.LambdaError('正在替换存档，请稍后重试。');
+      writableCurrent();clearTimeout(saveTimer);replacing=true;
+      const oldInert=document.body.inert;
+      document.body.inert=true;
+      let staged;
+      try{
+        await timelineReady;
+        try{
+          await timeline.clear(()=>{
+            staged=stageSnapshot(snapshot,{checkpointText:null,removeLegacy:true,removeRecovery:true});
+          });
+        }catch(error){
+          if(staged&&!staged.rollback()){
+            storageLocked=true;storageStatus(false);
+            throw new C.LambdaError('存档回滚未完成，请立即导出本页现场。');
+          }
+          throw error;
+        }
+        lastAuto=staged.encoded;
+        storageStatus(true);
+        finishReplacement(snapshot);
+      }finally{replacing=false;document.body.inert=oldInert;}
+    }
     async function replaceWithBackup(snapshot,prefix='lambda-lab-backup'){
       api.pauseForRestore();clearTimeout(saveTimer);
       writableCurrent();
       const backup=JSON.stringify(await timelineArchive(captured(),S.encodeBackup(captured(),checkpoint)));
       const result=root.LambdaDownload.saveBackup(`${prefix}-${new Date().toISOString().replace(/[:.]/g,'-')}.json`,backup);
-      writableCurrent();clearTimeout(saveTimer);storeSnapshot(snapshot,{checkpointText:null,removeLegacy:true,removeRecovery:true});finishReplacement(snapshot);await timeline.clear();return result;
+      await replaceWorkspace(snapshot);return result;
     }
     function finishReplacement(snapshot){clearTimeout(saveTimer);apply(snapshot);clearEditor();checkpoint=null;$('restore-state').disabled=true;lastCaptured=signature(captured());}
     function emptySnapshot(){return decode(S.encode({version:2,draft:'',functions:[],functionDraft:{name:'',source:''},completed:[],mode:'free',level:0,
@@ -286,7 +324,7 @@
     $('delete-cancel').addEventListener('click',()=>deleteDialog.close());
     $('delete-confirm-button').addEventListener('click',async()=>{
       try{
-        api.pauseForRestore();clearTimeout(saveTimer);const empty=emptySnapshot();storeSnapshot(empty,{checkpointText:null,removeLegacy:true,removeRecovery:true});finishReplacement(empty);await timeline.clear();
+        api.pauseForRestore();await replaceWorkspace(emptySnapshot());
         deleteDialog.close();feedback('当前表达式、函数库、数据编码、运行记录、关卡进度和保存点已删除。');api.toast('已删除全部数据');
       }catch(error){$('delete-confirm-error').textContent=`删除未完成：${error.message}。当前现场保留。`;$('delete-confirm-error').hidden=false;}
     });

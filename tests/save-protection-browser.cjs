@@ -23,6 +23,47 @@ process.env.PORT='0';const server=require('../scripts/serve.cjs');
     return {context,page};}
   async function check(name,fn){await fn();console.log('PASS',++passed,name);}
   try{
+    for(const action of ['load-default-state','clear-all','delete-confirm-button']){
+      await check(action+' preserves the workspace when the timeline cannot be reset',async()=>{
+        const {context,page}=await setup(seed);
+        await page.locator('#save-state').click();
+        const stored=()=>page.evaluate(()=>Object.fromEntries(Object.entries(localStorage).filter(([k])=>k.startsWith('lambda-lab'))));
+        const before=await stored();
+        assert.ok(before['lambda-lab-checkpoint-v2']);
+        const history=await page.evaluate(async action=>{
+          window.LambdaAndroid={saveFile(){},saveFileConfirmed(){return true;}};
+          const journal=LambdaSaveTimeline.create();
+          const entries=(await journal.list()).entries;
+          const open=IDBIndex.prototype.openCursor,remove=Storage.prototype.removeItem;
+          let tx;
+          IDBIndex.prototype.openCursor=function(...args){
+            if(action!=='clear-all')throw Error('injected cursor failure');
+            tx=this.objectStore.transaction;
+            return open.apply(this,args);
+          };
+          // Force a late abort after the local checkpoint was staged.
+          Storage.prototype.removeItem=function(key){
+            remove.call(this,key);
+            if(tx&&key==='lambda-lab-v1'){tx.abort();tx=null;}
+          };
+          return entries;
+        },action);
+        if(action==='delete-confirm-button')await page.locator('#delete-all').click();
+        await page.locator('#'+action).click();
+        const message=action==='delete-confirm-button'?'delete-confirm-error':'save-feedback';
+        await page.waitForFunction(id=>/injected cursor failure|时间线重置失败/.test(document.getElementById(id).textContent),message);
+        assert.deepEqual(await stored(),before);
+        assert.equal(await page.locator('#expression').inputValue(),draft);
+        assert.ok(await page.locator('#restore-state').isEnabled());
+        const after=await page.evaluate(async()=>(await LambdaSaveTimeline.create().list()).entries);
+        assert.ok(history.length);assert.deepEqual(after.slice(0,history.length),history);
+        await page.reload();
+        await page.waitForFunction(()=>document.getElementById('step-count').textContent==='1');
+        assert.equal(await page.locator('#expression').inputValue(),draft);
+        assert.ok(await page.locator('#restore-state').isEnabled());
+        await context.close();
+      });
+    }
     await check('corrupt auto-save survives startup, refresh and pagehide byte for byte',async()=>{
       const raw='{ broken original save', {context,page}=await setup(raw);
       await page.locator('#export-original-save').waitFor();await page.waitForTimeout(300);
