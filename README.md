@@ -310,7 +310,7 @@ node scripts/serve.cjs
 
 开发预览默认 `http://127.0.0.1:4189/`，可通过 `PORT` 环境变量改端口。源码在 `src/`，过程文档在 `doc/`。
 
-真实浏览器验收：安装 Playwright 与 Chromium 后运行 `node tests/browser.cjs` 与 `node tests/workspace-browser.cjs`。Codex 的捆绑 Node 环境会自动使用捆绑的 Playwright。测试采用临时端口，截图输出到 `tests/artifacts/`。
+安装 Playwright 与 Chromium 后先执行 `npm run build` 和 `npm run sync:android`，再运行 `npm run test:browser`。本地与手动 Web 工作流共用同一入口，自动发现 78 个浏览器脚本并单独检查关卡提示。用 `npm run test:browser -- --list` 查看清单，用 `--jobs=1` 串行复验。日志和退出结果写入 `tests/artifacts/browser-*`。Codex 的捆绑 Node 环境会自动使用捆绑的 Playwright。测试采用临时端口，截图输出到 `tests/artifacts/`。
 
 安卓构建前执行 `npm run build`、`npm run sync:android`、`npm run check:android`，再执行 `npm test`（含安卓结构检查）。`npm run test:android-bridge` 验证完整 JSON/SVG 导出桥接。手动触发 GitHub Actions 后，在 Node 20/22 验证测试，并通过 JDK 17、Gradle 8.7、AGP 8.5.2 构建 APK。
 
