@@ -8,7 +8,6 @@ catch { pw = require(path.resolve(path.dirname(process.execPath), '../node_modul
 const url = pathToFileURL(path.resolve(__dirname, '../dist/lambda-lab.html')).href;
 async function openPage(browser) {
   const page = await browser.newPage();
-  page.setDefaultTimeout(10000);
   await page.addInitScript(() => {
     // Hold the archive after its final timeline read, before any file is written.
     let api;
@@ -72,11 +71,62 @@ async function verifyConflict(browser, button) {
   } finally { await page.close(); }
 }
 
+async function verifyPendingEdit(browser) {
+  const page = await openPage(browser);
+  try {
+    await startBackup(page, '#clear-all');
+    await page.evaluate(() => {
+      const editor = document.querySelector('#expression');
+      editor.value = 'pendingDraft';
+      editor.dispatchEvent(new Event('input', {bubbles:true}));
+      // Resume within this event turn, before the autosave timer can fire.
+      window.finishRead(false);
+    });
+    await page.waitForFunction(() => document.querySelector('#save-feedback').textContent.includes('备份期间'));
+    await page.waitForFunction(() => JSON.parse(localStorage.getItem('lambda-lab-v2')).draft === 'pendingDraft');
+    assert.equal(await page.evaluate(() => window.backups.length), 0);
+    console.log('PASS pending input is preserved and autosaved');
+  } finally { await page.close(); }
+}
+
+async function verifyCheckpoint(browser) {
+  const page = await openPage(browser);
+  try {
+    await startBackup(page, '#load-default-state');
+    await page.click('#save-state');
+    await page.evaluate(() => window.finishRead(false));
+    await page.waitForFunction(() => document.querySelector('#save-feedback').textContent.includes('备份期间'));
+    assert.equal(await page.evaluate(() => window.backups.length), 0);
+    assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('lambda-lab-checkpoint-v2')).draft), 'oldDraft');
+    console.log('PASS checkpoint created while backing up is preserved');
+  } finally { await page.close(); }
+}
+
+async function verifyRetry(browser) {
+  const page = await openPage(browser);
+  try {
+    await startBackup(page, '#clear-all');
+    await page.click('#load-default-state');
+    await page.waitForFunction(() => document.querySelector('#save-feedback').textContent.includes('正在备份'));
+    await page.evaluate(() => window.finishRead(true));
+    await page.waitForFunction(() => document.querySelector('#save-feedback').textContent.includes('模拟读取失败'));
+    assert.equal(await page.inputValue('#expression'), 'oldDraft');
+    assert.equal(await page.evaluate(() => window.backups.length), 0);
+    await edit(page, 'retryDraft');
+    await page.click('#clear-all');
+    await page.waitForFunction(() => document.querySelector('#expression').value === '' && !document.querySelector('#clear-all').disabled);
+    assert.deepEqual(await page.evaluate(() => window.backups.map(save => save.draft)), ['retryDraft']);
+    console.log('PASS concurrent requests rejected and retry works after failed read');
+  } finally { await page.close(); }
+}
+
 (async () => {
   const browser = await pw.chromium.launch();
   try {
-    const results = await Promise.allSettled(['#clear-all', '#load-default-state'].map(button => verifyConflict(browser, button)));
-    for (const result of results) if (result.status === 'rejected') console.error(result.reason);
-    assert.ok(results.every(result => result.status === 'fulfilled'));
+    await verifyConflict(browser, '#clear-all');
+    await verifyConflict(browser, '#load-default-state');
+    await verifyPendingEdit(browser);
+    await verifyCheckpoint(browser);
+    await verifyRetry(browser);
   } finally { await browser.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });

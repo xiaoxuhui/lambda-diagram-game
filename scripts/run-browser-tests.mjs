@@ -8,7 +8,7 @@ const suites = readdirSync(join(root, 'tests')).sort()
   .filter(name => /(?:^|-)browser[.]cjs$/.test(name))
   .map(name => ['tests/' + name]);
 suites.push(['tests/challenges-browser.cjs', '--hints-only']);
-if (suites.length < 79) throw Error('Expected at least 78 browser scripts and the challenge hints run');
+if (suites.length < 80) throw Error('Expected at least 79 browser scripts and the challenge hints run');
 const args = process.argv.slice(2);
 if (args.includes('--list')) {
   console.log(suites.map(s => s.join(' ')).join('\n'));
