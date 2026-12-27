@@ -299,12 +299,23 @@
         finishReplacement(snapshot);
       }finally{replacing=false;document.body.inert=oldInert;}
     }
+    let backupPending=false;
     async function replaceWithBackup(snapshot,prefix='lambda-lab-backup'){
-      api.pauseForRestore();clearTimeout(saveTimer);
-      writableCurrent();
-      const backup=JSON.stringify(await timelineArchive(captured(),S.encodeBackup(captured(),checkpoint)));
-      const result=root.LambdaDownload.saveBackup(`${prefix}-${new Date().toISOString().replace(/[:.]/g,'-')}.json`,backup);
-      await replaceWorkspace(snapshot);return result;
+      if(backupPending||replacing)throw new C.LambdaError('正在备份或替换存档，请稍后重试。');
+      backupPending=true;
+      try{
+        api.pauseForRestore();
+        writableCurrent();
+        // Keep autosave active while reading the timeline. Compare live state too:
+        // the latest edit may still be waiting for its debounce timer.
+        const source=captured(),before=signature(source),savedCheckpoint=checkpoint;
+        const archive=await timelineArchive(source,S.encodeBackup(source,savedCheckpoint));
+        writableCurrent();
+        if(replacing||savedCheckpoint!==checkpoint||signature(captured())!==before)
+          throw new C.LambdaError('备份期间内容已变化，已取消替换，请重新操作。');
+        const result=root.LambdaDownload.saveBackup(`${prefix}-${new Date().toISOString().replace(/[:.]/g,'-')}.json`,JSON.stringify(archive));
+        await replaceWorkspace(snapshot);return result;
+      }finally{backupPending=false;}
     }
     function finishReplacement(snapshot){clearTimeout(saveTimer);apply(snapshot);clearEditor();checkpoint=null;$('restore-state').disabled=true;lastCaptured=signature(captured());}
     function emptySnapshot(){return decode(S.encode({version:2,draft:'',functions:[],functionDraft:{name:'',source:''},completed:[],mode:'free',level:0,
