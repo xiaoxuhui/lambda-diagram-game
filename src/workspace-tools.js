@@ -181,7 +181,13 @@
       $('storage-status').textContent='已保留原自动存档';
       feedback(message);
     }
-    async function restoreInitial() {
+    async function restoreInitial(){
+      const oldInert=document.body.inert;
+      document.body.inert=true;
+      try{return await exclusive(restoreStartup);}
+      finally{document.body.inert=oldInert;}
+    }
+    async function restoreStartup() {
       if(readOnly){storageLocked=false;draftReady=true;resolveTimelineReady();return true;}
       let restored=false,text,blocked=false;
       // 浏览器禁用存储时 getItem 会直接抛错，这和「存档内容坏了」不是一回事：
@@ -394,7 +400,28 @@
       $('storage-status').textContent='另一个页面已更新存档，本页自动保存暂停';$('storage-status').classList.add('storage-error');
       feedback('另一个页面已保存新状态。本页内容保留，已暂停写入以防覆盖；可导出本页现场，再重新载入最新存档。未提交的函数草稿会在本页重新载入后恢复。',true);
     });
-    return {preview:snapshot=>{if(!readOnly)throw Error('界面回放只能在隔离画面中执行。');apply(snapshot);},recordingArchive:()=>timelineArchive(),prepareVersionSwitch:async()=>{if(restoring||replayController||functionController)throw new C.LambdaError('正在恢复存档或保存函数，请完成或取消后再切换版本。');clearTimeout(saveTimer);const snapshot=captured(),archive=S.encodeBackup(snapshot,checkpoint);storeSnapshot(snapshot);lastCaptured=signature(snapshot);rememberFunctionDraft();return JSON.stringify(await timelineArchive(snapshot,archive));},expand:t=>L.expand(t,functions),encodingsFor:t=>L.encodingsFor(t,functions),persist,queueSave,restoreInitial,attachCollisionControls,collisionPolicy:()=>collision,
+    function prepareVersionSwitch(){
+      return exclusive(async()=>{
+        if(restoring||functionController)throw new C.LambdaError('正在恢复存档或保存函数，请完成或取消后再切换版本。');
+        api.pauseForRestore();
+        const dialog=$('versions-dialog');
+        let cancelled=false;
+        const cancel=()=>{cancelled=true;};
+        dialog.addEventListener('close',cancel);
+        try{
+          const snapshot=captured(),before=signature(snapshot),savedCheckpoint=checkpoint;
+          const archive=S.encodeBackup(snapshot,savedCheckpoint);
+          storeSnapshot(snapshot);rememberFunctionDraft();
+          const backup=await timelineArchive(snapshot,archive);
+          writableCurrent();
+          if(cancelled||!dialog.open)throw new C.LambdaError('已取消切换版本。');
+          if(savedCheckpoint!==checkpoint||before!==signature(captured()))
+            throw new C.LambdaError('备份期间内容已变化，请重新选择版本。');
+          return JSON.stringify(backup);
+        }finally{dialog.removeEventListener('close',cancel);}
+      });
+    }
+    return {preview:snapshot=>{if(!readOnly)throw Error('界面回放只能在隔离画面中执行。');apply(snapshot);},recordingArchive:()=>timelineArchive(),prepareVersionSwitch,expand:t=>L.expand(t,functions),encodingsFor:t=>L.encodingsFor(t,functions),persist,queueSave,restoreInitial,attachCollisionControls,collisionPolicy:()=>collision,
       beginSession:()=>{recoveredDraft=null;recoveredSession=null;},
       functionEntries:()=>functions.slice(),
       commitFunctions:(next,expected,policy=collision)=>{

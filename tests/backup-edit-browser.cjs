@@ -94,6 +94,97 @@ async function verifyImport(browser) {
   } finally { await page.close(); }
 }
 
+async function verifyAbort(browser) {
+  const page = await openPage(browser);
+  try {
+    const file = await archiveFor(page);
+    const saved = await page.evaluate(async () => {
+      const add = IDBObjectStore.prototype.add, set = Storage.prototype.setItem;
+      let transaction;
+      IDBObjectStore.prototype.add = function(...args) {
+        transaction = this.transaction;
+        return add.apply(this, args);
+      };
+      Storage.prototype.setItem = function(key, value) {
+        set.call(this, key, value);
+        if (key === 'lambda-lab-v2' && JSON.parse(value).draft === 'importedDraft') {
+          transaction.abort();
+          window.aborted = true;
+          Storage.prototype.setItem = set;
+          IDBObjectStore.prototype.add = add;
+        }
+      };
+      return {...localStorage};
+    });
+    await page.locator('#import-file').setInputFiles(file);
+    await page.waitForFunction(() => window.aborted && !document.body.inert && document.querySelector('#save-feedback').textContent.includes('导入失败'));
+    assert.deepEqual(await page.evaluate(() => ({...localStorage})), saved);
+    assert.equal(await page.inputValue('#expression'), 'beforeImport');
+    await page.reload();
+    await page.waitForFunction(() => document.querySelector('#expression').value === 'beforeImport');
+    await page.locator('#import-file').setInputFiles(file);
+    await page.waitForFunction(() => document.querySelector('#expression').value === 'importedDraft');
+    console.log('PASS late transaction abort rolls back autosave, recovery keys and checkpoint, then retry works');
+  } finally { await page.close(); }
+}
+
+async function verifySwitch(browser) {
+  const page = await openPage(browser);
+  try {
+    await page.click('#mode-versions');
+    await startBackup(page, '[data-version-select="0.7.2"]');
+    await page.keyboard.press('Escape');
+    await edit(page, 'afterClosingDialog');
+    await page.evaluate(() => window.finishRead(false));
+    await page.waitForFunction(() => !document.querySelector('#version-error').hidden || window.backups.length);
+    assert.equal(page.url(), url);
+    assert.equal(await page.evaluate(() => window.backups.length), 0);
+    await page.reload();
+    await page.waitForFunction(() => document.querySelector('#expression').value === 'afterClosingDialog');
+    console.log('PASS closing the version picker cancels pending navigation and retains edits');
+  } finally { await page.close(); }
+}
+
+async function verifyReplay(browser) {
+  const page = await openPage(browser);
+  try {
+    await page.click('#save-state');
+    await edit(page, 'afterCheckpoint');
+    await page.evaluate(() => {
+      const decode = LambdaSnapshot.decodeAsync;
+      LambdaSnapshot.decodeAsync = async (...args) => {
+        await new Promise(resolve => { window.resumeReplay = resolve; });
+        return decode(...args);
+      };
+    });
+    await page.click('#restore-state');
+    await page.waitForFunction(() => !!window.resumeReplay);
+    assert.equal(await page.evaluate(() => document.body.inert), true);
+    await page.evaluate(() => window.resumeReplay());
+    await page.waitForFunction(() => !document.body.inert && document.querySelector('#expression').value === 'oldDraft');
+    await page.addInitScript(() => {
+      let api;
+      Object.defineProperty(window, 'LambdaSnapshot', {
+        configurable:true, get() { return api; }, set(value) {
+          api = value;
+          const decode = api.decodeAsync;
+          api.decodeAsync = async (...args) => {
+            await new Promise(resolve => { window.resumeBoot = resolve; });
+            return decode(...args);
+          };
+        }
+      });
+    });
+    await page.reload();
+    await page.waitForFunction(() => !!window.resumeBoot);
+    assert.equal(await page.evaluate(() => document.body.inert), true);
+    await page.evaluate(() => window.resumeBoot());
+    await page.waitForFunction(() => !document.body.inert && document.querySelector('#expression').value === 'oldDraft');
+    await edit(page, 'afterBoot');
+    console.log('PASS checkpoint and startup replay block editing and release controls after apply');
+  } finally { await page.close(); }
+}
+
 async function verifyConflict(browser, button) {
   const page = await openPage(browser);
   try {
@@ -161,6 +252,9 @@ async function verifyRetry(browser) {
 (async () => {
   const browser = await pw.chromium.launch();
   try {
+    await verifyAbort(browser);
+    await verifyReplay(browser);
+    await verifySwitch(browser);
     await verifyImport(browser);
     await verifyConflict(browser, '#clear-all');
     await verifyConflict(browser, '#load-default-state');
