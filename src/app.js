@@ -895,6 +895,8 @@
   }});
   workspace=window.LambdaWorkspace.init({capture,apply:applySnapshot,toast,
     pauseForRestore:()=>{
+      // Freeze the current zoom before comparing backup snapshots across an async read.
+      viewer?.cancelZoom();
       const busy=state.running||rewindJob||valueJob||conversionController;
       if(busy){stop();cancelRewind();cancelConversion();if(valueJob)clearValue();render();}
     },
