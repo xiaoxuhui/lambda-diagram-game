@@ -7,6 +7,7 @@ import re
 from pathlib import Path
 import subprocess
 import zipfile
+from offline_assets import verify_pages
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -31,7 +32,7 @@ def main():
     with zipfile.ZipFile(args.apk) as archive:
         identity = manifest_module.extract(archive.read('AndroidManifest.xml'))
         webpage = archive.read('assets/lambda-lab.html')
-        assert [name for name in archive.namelist() if name.startswith('assets/') and not name.endswith('/')] == ['assets/lambda-lab.html'], 'APK 内出现额外网页资源'
+        asset_count = verify_pages(archive, 'assets/')
     expected_version = json.loads((ROOT / 'package.json').read_text(encoding='utf-8'))['version']
     codes = re.findall(r'^\s*versionCode\s*=\s*(\d+)\s*$', (ROOT / 'android/app/build.gradle.kts').read_text(encoding='utf-8'), re.MULTILINE)
     assert len(codes) == 1, 'Gradle versionCode 必须唯一'
@@ -46,6 +47,7 @@ def main():
         'certificateByteEqual': True,
         'certificateSha256': hashlib.sha256(cert).hexdigest(),
         'certificateDetails': certificate_details,
+        'verifiedAssetCount': asset_count,
         'webpageByteEqual': True,
         'webpageBytes': len(webpage),
         'webpageSha256': hashlib.sha256(webpage).hexdigest(),
