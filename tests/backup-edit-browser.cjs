@@ -94,6 +94,59 @@ async function verifyImport(browser) {
   } finally { await page.close(); }
 }
 
+async function verifyFileRead(browser) {
+  const context = await browser.newContext();
+  const page = await openPage(context);
+  try {
+    const file = await archiveFor(page);
+    await page.evaluate(() => {
+      const read = File.prototype.text;
+      File.prototype.text = async function() {
+        window.reads = (window.reads || 0) + 1;
+        await new Promise((resolve, reject) => {
+          window.finishFile = fail => fail ? reject(Error('模拟文件读取失败')) : resolve();
+        });
+        return read.call(this);
+      };
+    });
+    // Start within the same event as the edit, before debounce. An interrupted
+    // import must not cost the user the last input even if the page closes.
+    await page.evaluate(() => {
+      const editor = document.querySelector('#expression');
+      editor.value = 'pendingBeforeImport';
+      editor.dispatchEvent(new Event('input', {bubbles:true}));
+      const transfer = new DataTransfer();
+      transfer.items.add(new File(['{}'], 'slow.json'));
+      const input = document.querySelector('#import-file');
+      input.files = transfer.files;
+      input.dispatchEvent(new Event('change'));
+    });
+    await page.waitForFunction(() => !!window.finishFile);
+    assert.equal(await page.evaluate(() => document.body.inert), true);
+    assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('lambda-lab-v2')).draft), 'pendingBeforeImport');
+    await page.locator('#import-file').setInputFiles(file);
+    await page.waitForFunction(() => document.querySelector('#save-feedback').textContent.includes('正在备份'));
+    assert.equal(await page.evaluate(() => window.reads), 1);
+    await page.evaluate(() => window.finishFile(true));
+    await page.waitForFunction(() => !document.body.inert && document.querySelector('#save-feedback').textContent.includes('模拟文件读取失败'));
+    await edit(page, 'afterReadError');
+    console.log('PASS pending draft saved before file read, duplicate blocked and failed read unlocks editor');
+
+    await page.locator('#import-file').setInputFiles(file);
+    await page.waitForFunction(() => window.reads === 2);
+    const peer = await page.context().newPage();
+    await peer.goto(url);
+    await peer.waitForFunction(() => document.querySelector('#expression').value === 'afterReadError');
+    await edit(peer, 'newerTabDraft');
+    await page.evaluate(() => window.finishFile(false));
+    await page.waitForFunction(() => !document.body.inert && document.querySelector('#save-feedback').textContent.includes('另一个页面'));
+    assert.equal(await page.inputValue('#expression'), 'afterReadError');
+    assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('lambda-lab-v2')).draft), 'newerTabDraft');
+    await peer.close();
+    console.log('PASS concurrent save from another tab survives a delayed import');
+  } finally { await context.close(); }
+}
+
 async function verifyAbort(browser) {
   const page = await openPage(browser);
   try {
@@ -252,6 +305,7 @@ async function verifyRetry(browser) {
 (async () => {
   const browser = await pw.chromium.launch();
   try {
+    await verifyFileRead(browser);
     await verifyAbort(browser);
     await verifyReplay(browser);
     await verifySwitch(browser);

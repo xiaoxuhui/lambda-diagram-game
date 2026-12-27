@@ -267,7 +267,7 @@
     for(const id of ['function-name','function-source'])$(id).addEventListener('input',()=>{abortFunctionCompile();renderEditMode();queueSave();});
     document.querySelectorAll('[data-function-insert]').forEach(b=>{b.addEventListener('mousedown',e=>e.preventDefault());b.addEventListener('click',()=>{abortFunctionCompile();renderEditMode();const field=$('function-source');field.setRangeText(b.dataset.functionInsert,field.selectionStart,field.selectionEnd,'end');field.focus();queueSave();});});
     $('save-state').addEventListener('click',()=>{
-      clearTimeout(saveTimer);
+      clearTimeout(saveTimer);saveTimer=null;
       try{const snapshot=captured(),text=S.encode(snapshot);storeSnapshot(snapshot,{checkpointText:text});checkpoint=text;$('restore-state').disabled=false;feedback('当前状态和关卡进度已保存。可随时恢复到这个位置。');api.toast('当前状态已保存');}
       catch(e){storageStatus(false);feedback(`未能保存到浏览器：${e.message}。请使用「导出存档」备份当前状态。`,true);}
     });
@@ -287,9 +287,12 @@
       pendingOperation=true;
       try{return await run();}finally{pendingOperation=false;}
     }
-    async function frozen(run){
+    async function frozen(run,{flush=false}={}){
       api.pauseForRestore();
       abortFunctionCompile();renderEditMode();
+      // Flush queued input before a slow read can suspend autosave or the page exits.
+      if(flush&&saveTimer!==null&&!storageLocked&&!persist())
+        throw new C.LambdaError('当前草稿未能保存，已停止替换，请先导出备份。');
       const oldInert=document.body.inert,pending=saveTimer!==null;
       clearTimeout(saveTimer);saveTimer=null;
       replacing=true;document.body.inert=true;
@@ -337,7 +340,7 @@
         await frozen(async()=>{
           const snapshot=await replaySave(await read());
           await commitWorkspace(snapshot);
-        });
+        },{flush:true});
         recordTimeline();
       });
     }
