@@ -37,11 +37,11 @@ test('rational, signed integer and signed decimal records have exactly the reque
   assert.equal(D.format(D.read(term)),'-12.375');assert.equal(D.read(term,{legacyOnly:true}),null);
 });
 
-test('arithmetic accepts old and new decimal input, but outputs only three fields',async()=>{
-  for(const encode of [D.encodeLiteral,D.encodeInternal]){
-    const result=await run(C.A(C.A(D.program('ADD'),encode('-0.2')),encode('0.5')));
-    assert.equal(fields(result).length,3);assert.equal(D.format(D.read(result)),'0.3');
-  }
+test('current arithmetic stays in three fields and explicit legacy programs retain old-record support',async()=>{
+  const result=await run(C.A(C.A(D.program('ADD'),D.encodeLiteral('-0.2')),D.encodeLiteral('0.5')));
+  assert.equal(fields(result).length,3);assert.equal(D.format(D.read(result)),'0.3');
+  const legacyResult=await run(C.A(C.A(D.internalProgram('ADD'),D.encodeInternal('-0.2')),D.encodeInternal('0.5')));
+  assert.equal(fields(legacyResult).length,5);assert.equal(D.format(D.read(legacyResult)),'0.3');
   const oldInt=C.parse('λk.k (λa b c d.d) (λa b.a) 3');assert.equal(E.readBuiltin(oldInt,'int'),'丘奇整数 -3');
   const old=D.encodeInternal('-1.25');assert.equal(D.format(D.read(old)),'-1.25');
 });

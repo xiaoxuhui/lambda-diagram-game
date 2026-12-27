@@ -9,6 +9,7 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Environment
 import android.provider.MediaStore
+import android.util.Base64
 import android.view.View
 import android.webkit.JavascriptInterface
 import android.webkit.ValueCallback
@@ -72,6 +73,7 @@ class MainActivity : ComponentActivity() {
             setSupportZoom(false); builtInZoomControls = false; displayZoomControls = false
             mediaPlaybackRequiresUserGesture = true; cacheMode = WebSettings.LOAD_DEFAULT; textZoom = 100
         }
+        val navigation = AssetNavigation(ASSET_DOMAIN, ASSET_FILE, assets.list("versions")?.toList().orEmpty())
         val loader = WebViewAssetLoader.Builder().setDomain(ASSET_DOMAIN)
             .addPathHandler("/assets/", WebViewAssetLoader.AssetsPathHandler(this)).build()
         view.webViewClient = object : WebViewClient() {
@@ -81,7 +83,8 @@ class MainActivity : ComponentActivity() {
             }
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
                 val url = request.url
-                if (url.scheme == "https" && url.host == ASSET_DOMAIN && url.path == "/assets/$ASSET_FILE") return false
+                if (navigation.accepts(url.scheme, url.encodedAuthority, url.encodedPath)) return false
+                if (url.host == ASSET_DOMAIN) return true
                 if (url.scheme == "https" || url.scheme == "http") runCatching { startActivity(Intent(Intent.ACTION_VIEW, url)) }
                 return true
             }
@@ -107,6 +110,19 @@ class MainActivity : ComponentActivity() {
         webView.removeJavascriptInterface("LambdaAndroid"); webView.destroy(); super.onDestroy()
     }
     private inner class Bridge {
+        @JavascriptInterface
+        fun saveBinaryFile(name: String, content: String, mime: String): Boolean {
+            return try {
+                require(mime == "video/webm" || mime == "video/mp4") { "不支持的视频类型" }
+                val bytes = Base64.decode(content, Base64.DEFAULT)
+                val destination = writeBytesToDownloads(sanitizeName(name), bytes, mime)
+                runOnUiThread { Toast.makeText(this@MainActivity, "已保存到「$destination」", Toast.LENGTH_LONG).show() }
+                true
+            } catch (error: Exception) {
+                runOnUiThread { Toast.makeText(this@MainActivity, "视频保存失败：${error.message ?: "未知错误"}", Toast.LENGTH_LONG).show() }
+                false
+            }
+        }
         // JavascriptInterface runs on WebView's bridge thread, not the UI thread.
         @JavascriptInterface
         fun saveFileConfirmed(name: String, content: String, requestedMime: String): Boolean {
@@ -132,6 +148,9 @@ class MainActivity : ComponentActivity() {
     }
     private fun writeToDownloads(name: String, content: String, mime: String): String {
         val bytes = content.toByteArray(Charsets.UTF_8)
+        return writeBytesToDownloads(name, bytes, mime)
+    }
+    private fun writeBytesToDownloads(name: String, bytes: ByteArray, mime: String): String {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             val values = ContentValues().apply {
                 put(MediaStore.Downloads.DISPLAY_NAME, name); put(MediaStore.Downloads.MIME_TYPE, mime)

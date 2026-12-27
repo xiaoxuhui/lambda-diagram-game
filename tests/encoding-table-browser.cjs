@@ -39,7 +39,7 @@ process.env.PORT='0';const server=require('../scripts/serve.cjs');
       });
       await check(`${width}px tables survive save, export-before-clear, import and reload`,async()=>{
         await source('3_Box');await fast();await page.locator('#save-state').click();await page.reload();assert.equal(await page.locator('#decoded').textContent(),'3_Box');assert.equal(await page.locator('#encoding-table-body tr').count(),3);
-        const pending=page.waitForEvent('download');await page.locator('#clear-all').click();const download=await pending,backup=fs.readFileSync(await download.path(),'utf8');
+        const pending=page.waitForEvent('download');await page.locator('#clear-all').click();await page.waitForFunction(()=>!document.getElementById('clear-all').disabled);const download=await pending,backup=fs.readFileSync(await download.path(),'utf8');
         assert.equal(await page.locator('#encoding-table-body tr').count(),0);
         await page.locator('#import-file').setInputFiles({name:'table-backup.json',mimeType:'application/json',buffer:Buffer.from(backup)});
         await page.waitForFunction(()=>document.getElementById('encoding-table-body').rows.length===3);assert.equal(await page.locator('#decoded').textContent(),'3_Box');

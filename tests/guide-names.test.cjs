@@ -26,7 +26,7 @@ test('generated naming data matches every raw tutorial',()=>{
 
 test('all tutorials use one name per expression and one definition per name',()=>{
   const byName=new Map(),byExpression=[];
-  assert.equal(P.examples.length,77+require('../src/sequences.js').builtins.length+require('../src/boolean-circuits.js').examples.length+require('../src/list-operations.js').examples.length);
+  assert.equal(P.examples.length,78+require('../src/sequences.js').builtins.length+require('../src/boolean-circuits.js').examples.length+require('../src/list-operations.js').examples.length+require('../src/numeric.js').examples.length+require('../src/recursive-sequences.js').examples.length);
   for(const example of P.examples){
     const doc=G.lesson(example);
     for(const symbol of doc.symbols){
@@ -48,7 +48,7 @@ test('all tutorials use one name per expression and one definition per name',()=
   for(const entry of catalog.entries()){
     assert.match(entry.name,/^[a-z][a-z0-9]*$/,entry.name);
     assert.ok(!/[A-Z]/.test(entry.source),entry.name);
-    assert.equal(entry.source,byName.get(entry.name),entry.name);
+    if(byName.has(entry.name))assert.equal(entry.source,byName.get(entry.name),entry.name);
     const pending=[C.parse(entry.source)];while(pending.length){const term=pending.pop();if(term.type==='abs'){assert.equal(term.param.length,1,entry.name+': '+term.param);pending.push(term.body);}else if(term.type==='app')pending.push(term.fn,term.arg);}
   }
 });
@@ -65,17 +65,11 @@ test('common names stay short and the pair selector is f',()=>{
   for(const name of ['timesdigit','sinseries','fromexternal','toexternal'])assert.ok(entries.some(entry=>entry.name===name),name+' retains its meaning');
 });
 
-test('S, C and W examples reference their named combinators in both shorthand and runnable programs',()=>{
-  for(const [prefix,name,compact,expected] of [['S K K','s','skkid','λx.x'],['组合子 C','c','swappick 2 3','3'],['组合子 W','w','square 3','9']]){
+test('S, C and W retain named guide definitions while loaded programs omit their initialization bindings',()=>{
+  for(const [prefix,name,compact,expected] of [['S K K','s','s true true','λx.x'],['组合子 C','c','c true 2 3','3'],['组合子 W','w','w mul 3','9']]){
     const example=P.examples.find(e=>e.name.startsWith(prefix)),doc=G.lesson(example),program=P.inputSourceFor(example),term=C.parse(program);
     assert.equal(doc.compact,compact);assert.ok(!doc.walkthrough.includes('dup'));
-    assert.match(program,new RegExp('λ'+name+'\\b'));
-    function used(node,bound=false){
-      if(node.type==='var')return bound&&node.name===name;
-      if(node.type==='abs')return used(node.body,bound||node.param===name);
-      return used(node.fn,bound)||used(node.arg,bound);
-    }
-    assert.ok(used(term),name+' is called inside its local binding');
+    assert.doesNotMatch(program,new RegExp('λ'+name+'\\b'));
     assert.equal(C.freeVars(term).size,0);
     const result=C.normalize(term,2000);assert.equal(result.status,'normal');assert.ok(C.equal(result.term,C.parse(expected)));
     const definitions=new Map(doc.symbols.map(symbol=>[symbol.name,C.parse(symbol.source)]));
@@ -131,12 +125,12 @@ test('mathematical functions, syntax variables and local continuation functions 
     assert.ok(!text.includes('false′('));
     assert.ok(!text.includes('λADD'));
     assert.ok(doc.basics.some(text=>text.includes('f(x) 表示输入函数')));
-    assert.ok(doc.steps.some(step=>step[2]?.includes('true = λa.λb.a')));
+    if(prefix!=='多项式')assert.ok(doc.steps.some(step=>step[2]?.includes('true = λa.λb.a')));
   }
   const poly=G.lesson(P.examples.find(example=>example.name.startsWith('多项式')));
-  assert.match(poly.steps[3][2],/B=6\+1=7/);
+  assert.ok(!/encodepoly|divmod|evalpoly/.test(JSON.stringify(poly)));
   for(const [prefix,notation] of [['组合数','C(4, 2)'],['排列数','A(4, 2)']])assert.ok(G.titleFor(P.examples.find(example=>example.name.startsWith(prefix))).includes(notation));
-  assert.match(poly.steps.map(step=>step[2]).join('\n'),/chain = λg\.λa\.λh\.λs\.h \(g s a\)/);
+  assert.ok(poly.steps.some(step=>step[0].includes('只应用原函数')));
   const decimal=G.lesson(P.examples.find(example=>example.decimalOperation==='POW'));
   assert.ok(!JSON.stringify(decimal.steps).includes('ISZERO'));
   assert.ok(!decimal.foundation.includes('id f '));

@@ -11,8 +11,8 @@ android {
         applicationId = "com.xiaoxuhui.lambda"
         minSdk = 24
         targetSdk = 34
-        versionCode = 10
-        versionName = "0.5.1"
+        versionCode = 23
+        versionName = "0.7.3"
 
         // 应用为单语言中文工具，去掉无用资源以减小体积
         resourceConfigurations += listOf("zh", "en")
@@ -65,6 +65,7 @@ android {
 }
 
 dependencies {
+    testImplementation("junit:junit:4.13.2")
     implementation("androidx.core:core-ktx:1.13.1")
     implementation("androidx.activity:activity-ktx:1.9.2")
     implementation("androidx.webkit:webkit:1.11.0")

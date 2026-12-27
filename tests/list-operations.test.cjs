@@ -1,7 +1,14 @@
 const {test}=require('node:test'),assert=require('node:assert/strict');
 const C=require('../src/core.js'),X=require('../src/list-operations.js'),P=require('../src/presets.js'),G=require('../src/guide.js'),L=require('../src/library.js'),Lazy=require('../src/lazy-eval.js');
 const normal=source=>Lazy.normalize(C.parse(source),{signal:AbortSignal.timeout(15000)});
-async function check(name,args,expected){const result=await normal(X.program(name,args));assert.ok(C.equal(result,C.parse(expected)),name+' '+args.join(' '));return result;}
+const boolBits=source=>source.replace(/\[[01,\s]*\]/g,list=>list.replace(/\b[01]\b/g,bit=>bit==='1'?'(λa.λb.a)':'(λa.λb.b)'));
+const binaryNames=new Set(['notbits','andbits','orbits','xorbits','nandbits','norbits','xnorbits','addbits','frombits','tobits']);
+test('boolean bit operations have no Church arithmetic dependencies',()=>{
+ for(const name of ['notbits','andbits','orbits','xorbits','nandbits','norbits','xnorbits','addbits','incbits']){
+  assert.ok(!X.reachable(name).some(fn=>['ISZERO','SUCC','PRED','SUB'].includes(fn.name)),name);
+ }
+});
+async function check(name,args,expected){if(binaryNames.has(name)){args=args.map(boolBits);expected=boolBits(expected);}const result=await normal(X.program(name,args));assert.ok(C.equal(result,C.parse(expected)),name+' '+args.join(' '));return result;}
 test('all list and binary examples compute their documented result with ordinary Lambda definitions',async()=>{
   for(const example of X.examples){assert.ok(P.examples.includes(example));const result=await normal(example.term);assert.ok(C.equal(result,C.parse(example.expected)),example.name);}
 });
@@ -41,7 +48,7 @@ test('Church/binary conversions round-trip, with canonical zero and leading-zero
 });
 test('new tutorials import exactly one closed public entry and ordinary stepping uses the same computation',()=>{
   for(const example of X.examples){const doc=G.lesson(example),names=G.libraryNames(doc),imported=L.importDefinitions([],doc.symbols,names);assert.equal(imported.functions.length,1,example.name);assert.equal(C.freeVars(imported.functions[0].term).size,0);assert.equal(doc.inputs.length,example.listOperation.args.length);assert.ok(doc.steps.length>=5);assert.ok(doc.boundaries.length>=4);}
-  for(const [name,args,want]of [['nth',['[4,7,2]','2'],'7'],['addbits',['[1,1]','[1]'],'[1,0,0]'],['tobits',['5'],'[1,0,1]']]){const result=C.normalize(C.parse(X.program(name,args)),30000);assert.equal(result.status,'normal');assert.ok(C.equal(result.term,C.parse(want)));}
+  for(const [name,args,want]of [['nth',['[4,7,2]','2'],'7'],['addbits',['[1,1]','[1]'],'[1,0,0]'],['tobits',['5'],'[1,0,1]']]){const result=C.normalize(C.parse(X.program(name,binaryNames.has(name)?args.map(boolBits):args)),30000);assert.equal(result.status,'normal');assert.ok(C.equal(result.term,C.parse(binaryNames.has(name)?boolBits(want):want)));}
 });
 test('pending calls use the actual definition and public inputs without supplying or evaluating arguments',()=>{
   const doc=G.lesson(X.examples.find(example=>example.listOperation.name==='nth')),functions=L.importDefinitions([],doc.symbols,G.libraryNames(doc)).functions;
@@ -54,4 +61,24 @@ test('pending calls use the actual definition and public inputs without supplyin
     assert.equal(G.pendingCall('λnth.nth [1,2,3]',functions),null);assert.equal(G.pendingCall('unknown [1,2,3]',functions),null);
     assert.equal(G.pendingCall('pickitem [1,2,3]',[{...functions[0],name:'pickitem'}]).missing.length,1);
   }finally{C.step=step;C.normalize=normalize;}
+});
+
+test('only saturated list-producing calls disambiguate an empty result from false or zero',()=>{
+ const X=require('../src/list-operations.js'),C=require('../src/core.js');
+ for(const [name,args] of [['init',['[]']],['positions',['[2,4]','3']],['take',['[1]','0']],['drop',['[1]','1']]]){
+  assert.equal(X.resultEncoding(C.parse(X.program(name,args))),'list');
+  assert.ok(!X.resultEncoding(C.parse(X.program(name,args.slice(0,-1)))));
+ }
+ for(const name of ['contains','count','indexof'])assert.ok(!X.resultEncoding(C.parse(X.program(name,['[]','1']))));
+ assert.ok(!X.resultEncoding(C.parse('λx.λy.y')));
+});
+
+test('binary operations on empty lists retain their bit-list encoding',()=>{
+ for(const name of ['xorbits','addbits']){
+  const term=C.parse(X.program(name,['[]','[]']));
+  assert.equal(X.resultEncoding(term),'binary');
+  assert.ok(!X.resultEncoding(term.fn));
+ }
+ assert.ok(!X.resultEncoding(C.parse(X.program('frombits',['[]']))));
+ assert.equal(X.resultEncoding(C.parse(X.program('nandrows',['[]']))),'bool');
 });

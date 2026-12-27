@@ -1,10 +1,11 @@
 (function(root){
   'use strict';
   const C=root.LambdaCore||require('./core.js');
-  const builtinLabels={church:'丘奇数',decimal:'列表小数',list:'丘奇列表',bool:'丘奇布尔',int:'丘奇整数'};
+  const builtinLabels={church:'丘奇数',decimal:'列表小数',list:'丘奇列表',bool:'丘奇布尔',int:'丘奇整数',rational:'有理数',binary:'二进制数位列表',digits:'十进制数位列表'};
   const builtinKeys=Object.keys(builtinLabels);
   const isBuiltin=name=>builtinKeys.includes(name);
   const builtins=new Map(Object.entries(builtinLabels).flatMap(([key,label])=>[[key,key],[label,key]]));
+  builtins.set('q','rational');builtins.set('bits','binary');builtins.set('d10','digits');builtins.set('churchdigits','list');builtins.set('丘奇十进制数位列表','list');
   const literalCache=new WeakMap();
   const reductionStepsFor=entry=>entry?.reductionSteps??(entry?.reduceInput===false?0:Infinity);
   const validStoredName=name=>C.validName(name)&&!['church','丘奇数','decimal','列表小数'].includes(name);
@@ -23,20 +24,24 @@
     for(const spec of specs){
       validateTemplate(spec.template);
       // These new default spellings must not invalidate older custom formats.
-      if(['list','bool','int'].includes(spec.key)&&spec.template===spec.canonical)continue;
+      if(['list','bool','int','rational','binary','digits'].includes(spec.key)&&spec.template===spec.canonical)continue;
       const owner=reserved.get(spec.template);
-      if(owner&&owner!==spec.key&&!['list','bool','int'].includes(owner))throw new C.LambdaError('这个写法属于另一种编码的标准后缀，请换一个输入形式。');
+      if(owner&&owner!==spec.key&&!['list','bool','int','rational','binary','digits'].includes(owner))throw new C.LambdaError('这个写法属于另一种编码的标准后缀，请换一个输入形式。');
       if(seen.has(spec.template))throw new C.LambdaError('这个输入形式已被另一种编码使用。');seen.add(spec.template);
     }
     return specs;
   }
   function inputFormatFor(selection,entries=[],numberFormats={}){return formatSpecs(entries,numberFormats).find(spec=>spec.key===selection)?.template??'{n}_church';}
-  function literalMatcher(entries,numberFormats={}){
+  function literalMatcher(entries,numberFormats={},selection=null){
     const escape=text=>[...text].map(char=>'^$.*+?()[]{}|'.includes(char)?String.fromCharCode(92)+char:char).join('');
-    const patterns=formatSpecs(entries,numberFormats).filter(spec=>spec.template!==spec.canonical).map(spec=>{const {prefix,suffix}=validateTemplate(spec.template);return {...spec,pattern:new RegExp('^'+escape(prefix)+'(-?[0-9]+(?:[.][0-9]+)?)'+escape(suffix),'u')};});
+    const patterns=formatSpecs(entries,numberFormats).filter(spec=>spec.template!==spec.canonical).map(spec=>{const {prefix,suffix}=validateTemplate(spec.template),number=spec.encoding==='rational'?'[+-]?[0-9]+(?:/[+-]?[0-9]+|[.][0-9]+)?':'-?[0-9]+(?:[.][0-9]+)?';return {...spec,pattern:new RegExp('^'+escape(prefix)+'('+number+')'+escape(suffix),'u')};});
     const word=char=>!!char&&/[\p{L}\p{N}_']/u.test(char);
     return (source,position)=>{
       const matches=[];
+      const fraction=/^[+-]?[0-9]+\/[+-]?[0-9]+(?:_(q|rational|有理数))?/u.exec(source.slice(position));
+      if(fraction&&(fraction[1]||selection==='rational')&&!word(source[position-1])&&!word(source[position+fraction[0].length]))matches.push({value:fraction[0].replace(/_(q|rational|有理数)$/u,''),encoding:fraction[1]??'rational',length:fraction[0].length});
+      const plus=/^\+[0-9]+(?:\.[0-9]+)?(?:_(int|decimal|rational|q|丘奇整数|列表小数|有理数))?/u.exec(source.slice(position));
+      if(plus&&(plus[1]||['int','decimal','rational'].includes(selection))&&!word(source[position-1])&&!word(source[position+plus[0].length]))matches.push({value:plus[0].replace(/_(int|decimal|rational|q|丘奇整数|列表小数|有理数)$/u,'').slice(1),encoding:plus[1]??selection,length:plus[0].length});
       for(const spec of patterns){
         const match=spec.pattern.exec(source.slice(position));if(!match)continue;
         if((word(match[0][0])&&word(source[position-1]))||(word(match[0].at(-1))&&word(source[position+match[0].length])))continue;
@@ -97,13 +102,15 @@
           const D=root.LambdaDecimal||require('./decimal.js');encodings.add('decimal');return D.encodeLiteral(value);
         }
         if(encoding==='int'){
-          if(!/^-?[0-9]+$/.test(value))throw new C.LambdaError('丘奇整数只接受整数；小数请使用 _decimal。');
+          if(!/^[+-]?[0-9]+$/.test(value))throw new C.LambdaError('丘奇整数只接受整数；小数请使用 _decimal。');
           const negative=value.startsWith('-')&&!/^-0+$/.test(value);
-          const magnitude=C.parse(value.replace(/^-/, ''));
+          const magnitude=C.parse(value.replace(/^[+-]/, ''));
           encodings.add(encoding);
           return C.L('k',C.A(C.A(C.V('k'),negative?FALSE:TRUE),magnitude));
         }
+        if(encoding==='rational'){encodings.add(encoding);return (root.LambdaNumeric||require('./numeric.js')).encodeRational(value);}
         if(!/^[0-9]+$/.test(value))throw new C.LambdaError('这个编码需要非负整数；负整数可用 _int，负小数可用 _decimal。');
+        if(encoding==='binary'||encoding==='digits'){const N=root.LambdaDigitNumbers||require('./digit-numbers.js'),term=encoding==='digits'?N.encodeDigits(value):N.encodeBinary(value);encodings.add(encoding);dataTerms.push({term,kind:'list'});return term;}
         if(encoding==='bool'){
           const number=BigInt(value);
           if(number>1n)throw new C.LambdaError('丘奇布尔只接受 0（假）或 1（真）。');
@@ -120,7 +127,7 @@
         encodings.add(name);const definition=registry.get(name),term=C.A(definition,church);
         literals.push({name,number:naturalNumber(value),definition,term});return term;
       }catch(error){if(error.position===null||error.position===undefined)error.position=position;throw error;}
-    },{suffixes:true,literalMatcher:literalMatcher(entries,numberFormats),onList:term=>{encodings.add('list');dataTerms.push({term,kind:'list'});}});
+    },{suffixes:true,literalMatcher:literalMatcher(entries,numberFormats,selected),onList:term=>{encodings.add('list');dataTerms.push({term,kind:'list'});}});
     return {term,encodings:[...encodings],literals,dataTerms};
   }
   async function compile(source,entries=[],defaultEncoding='church',options={}){
@@ -166,13 +173,15 @@
     return {...parsed,term:rebuilt.get(parsed.term),mappings,deferred,partial,dataTerms:parsed.dataTerms.map(entry=>({...entry,term:rebuilt.get(entry.term)??entry.term}))};
   }
   function isLiteral(source,entries=[],numberFormats={}){
-    source=source.trim();const numeric=/^-?[0-9]+(?:\.[0-9]+)?(?:_(.*))?$/u.exec(source);
+    source=source.trim();const numeric=/^[+-]?[0-9]+(?:\/[+-]?[0-9]+|\.[0-9]+)?(?:_(.*))?$/u.exec(source);
     if(numeric&&(numeric[1]===undefined||C.validName(numeric[1])))return true;
     try{const match=literalMatcher(entries,numberFormats)(source,0);return !!match&&match.length===source.length;}catch{return false;}
   }
   const TRUE=C.parse('λx y.x'),FALSE=C.parse('λx y.y'),integerTag=C.parse('λa b c d.d');
   const label=name=>isBuiltin(name)?builtinLabels[name]:`${name}（自定义）`;
   function readBuiltin(term,encoding,{legacyOnly=false}={}){
+    if(encoding==='binary'||encoding==='digits')return (root.LambdaDigitNumbers||require('./digit-numbers.js')).describe(term,encoding);
+    if(encoding==='rational'){const N=root.LambdaNumeric||require('./numeric.js'),error=N.readError(term),value=N.rationalValue(term);return error?'错误：'+error:value?'有理数 '+N.formatRational(value):null;}
     if(encoding==='bool')return C.equal(term,TRUE)?'丘奇布尔 TRUE（1）':C.equal(term,FALSE)?'丘奇布尔 FALSE（0）':null;
     if(encoding==='int'){
       if(term.type!=='abs')return null;
@@ -242,6 +251,6 @@
     const result=entries.map(entry=>{if(entry.name!==name)return entry;const changed={...entry};if(template===`{n}_${name}`)delete changed.inputFormat;else changed.inputFormat=template;return changed;});
     validate(result);formatSpecs(result,numberFormats);return result;
   }
-  const API={isBuiltin,readBuiltin,readChurchList,validName,validate,define,parse,compile,isLiteral,label,naturalNumber,putMapping,removeMapping,lookup,validateTemplate,validateFormats:formatSpecs,inputFormatFor,withInputFormat,reductionStepsFor};root.LambdaDataEncoding=API;
+  const API={isBuiltin,readBuiltin,readChurchList,validName,validate,define,parse,compile,isLiteral,label,naturalNumber,putMapping,removeMapping,lookup,validateTemplate,validateFormats:formatSpecs,inputFormatFor,withInputFormat,reductionStepsFor,literalMatcher};root.LambdaDataEncoding=API;
   if(typeof module!=='undefined'&&module.exports)module.exports=API;
 })(typeof globalThis!=='undefined'?globalThis:window);

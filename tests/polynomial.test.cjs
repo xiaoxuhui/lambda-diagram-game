@@ -2,6 +2,23 @@ const {test}=require('node:test'),assert=require('node:assert/strict'),C=require
 const Library=require('../src/library.js');
 let M;try{M=require('../src/polynomial.js');}catch{}
 const normal=source=>{const r=C.normalize(C.parse(source),100000);assert.equal(r.status,'normal');return r.term;};
+
+test('function evaluation applies the original function and returns its original encoding',()=>{
+ assert.ok(C.equal(C.parse(M.churchProgram('EVAL')),C.parse('λp.λx.p x')));
+ for(const coefficients of [[0],[7],[0,1],[1,3,2],[5,0,1]])for(const x of [0,1,2,3]){
+  const source=M.churchFunction(coefficients),result=normal(M.churchExpression('EVAL',source,String(x))),direct=normal('('+source+') '+x);
+  assert.ok(C.equal(result,direct));assert.equal(C.churchNumber(result),coefficients.reduceRight((sum,a)=>sum*x+a,0));
+ }
+ const pairResult=normal(M.churchExpression('EVAL','λx.λk.k x x','2'));
+ assert.ok(C.equal(pairResult,C.parse('λk.k 2 2')));
+});
+
+test('evaluation does not probe the function at 1 to extract coefficients',()=>{
+ const pred='λn.λf.λx.n (λg.λh.h (g f)) (λu.x) (λu.u)';
+ const source='λx.(λn.n (λz.λa.λb.b) (λa.λb.a)) (('+pred+') x) ((λz.z z) (λz.z z)) 7';
+ const result=normal(M.churchExpression('EVAL',source,'2'));
+ assert.equal(C.churchNumber(result),7);
+});
 test('symbolic operations are executable Lambda programs on original coefficient data',()=>{
  assert.ok(M,'missing symbolic calculus module');
  for(const [input,derivative,integral] of [[[0,3,1],'2x + 3','1/3x³ + 3/2x²'],[[0,2],'2','x²'],[[5],'0','5x'],[[0,0,3],'6x','x³'],[[0],'0','0']]){

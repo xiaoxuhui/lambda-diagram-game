@@ -13,21 +13,42 @@ process.env.PORT='0';const server=require('../scripts/serve.cjs');
       await page.locator('#function-name').fill(name);await page.locator('#function-source').fill(source);await page.locator('#function-add').click();
       await page.waitForSelector(`.function-item[data-name="${name}"]`);
     }
+    // Capture the actual insertion, even if the 180 ms animation ends
+    // before Playwright finishes the next round trip.
+    const withMotion=async action=>{
+      const probe=await page.evaluateHandle(()=>{
+        const counts=[];
+        const observer=new MutationObserver(records=>{
+          for(const record of records)for(const node of record.addedNodes){
+            if(node.matches?.('.diagram-wire-motion'))counts.push(node.querySelectorAll('canvas').length);
+          }
+        });
+        observer.observe(document.body,{childList:true,subtree:true});
+        return {counts,observer};
+      });
+      try{
+        await action();
+        await page.waitForFunction(({counts})=>counts.length>0,probe);
+        assert.deepEqual(await probe.evaluate(({counts})=>counts),[1]);
+      }finally{
+        await probe.evaluate(({observer})=>observer.disconnect());
+        await probe.dispose();
+      }
+    };
     const current=()=>page.locator('#current-expression').textContent();
     const source=async text=>{await page.locator('#expression').fill(text);await page.locator('#convert').click();};
     const hit=name=>page.getByRole('button',{name:`点击函数 ${name}，展开一层`,exact:true});
     await source('(λz.z) (outer arg)');
     // Click the visible name itself, through the transparent diagram hit area.
     const label=page.locator('#diagram-mount text').filter({hasText:'outer'}).first();await label.scrollIntoViewIfNeeded();const box=await label.boundingBox();
-    await page.mouse.click(box.x+box.width/2,box.y+box.height/2);
+    await withMotion(()=>page.mouse.click(box.x+box.width/2,box.y+box.height/2));
     assert.equal(await current(),'(λz.z) (inner arg)');assert.equal(await page.locator('#step-count').textContent(),'1');
-    assert.equal(await page.locator('.diagram-wire-motion canvas').count(),1);
     await hit('inner').focus();await hit('inner').press('Enter');assert.equal(await current(),'(λz.z) ((λx.x) arg)');
     await page.locator('#save-state').click();await page.reload();
     assert.equal(await current(),'(λz.z) ((λx.x) arg)');
     const choices=await page.evaluate(()=>JSON.parse(localStorage.getItem('lambda-lab-v2')).session.choices);
     assert.deepEqual(choices,[[0,{unfold:['arg','fn']}],[1,{unfold:['arg','fn']}]]);
-    await page.locator('#back').click();assert.equal(await current(),'(λz.z) (inner arg)');assert.equal(await page.locator('.diagram-wire-motion canvas').count(),1);
+    await withMotion(()=>page.locator('#back').click());assert.equal(await current(),'(λz.z) (inner arg)');
     await page.locator('#back').click();assert.equal(await current(),'(λz.z) (outer arg)');
     for(const strategy of ['normal','applicative'])for(const direction of ['left','right']){
       await page.locator('#reduction-order').selectOption(strategy);await page.locator('#reduction-direction').selectOption(direction);

@@ -1,3 +1,4 @@
+const restoreCheckpoint=require('./restore-checkpoint.cjs');
 const assert=require('node:assert/strict'),path=require('node:path'),fs=require('node:fs');
 const C=require('../src/core.js'),P=require('../src/presets.js');
 let pw;try{pw=require('playwright');}catch{pw=require(path.resolve(path.dirname(process.execPath),'../node_modules/playwright'));}
@@ -79,7 +80,7 @@ process.env.PORT='0';const server=require('../scripts/serve.cjs');
         await page.getByRole('button',{name:'删除数据编码 Box',exact:true}).click();assert.equal(await page.locator('#number-encoding option[value="custom:Box"]').count(),0);await result('λk.k 3 3');
         await source('VALUE');await fast();await result('λk.k 2 2');assert.match(await page.locator('#expression-encoding').textContent(),/Box/);
         await page.getByRole('button',{name:'编辑函数 VALUE',exact:true}).click();await page.locator('#function-name').fill('RENAMED');await page.locator('#function-add').click();assert.ok(await page.locator('#function-error').isHidden());
-        await page.locator('#restore-state').click();assert.equal(await page.locator('#number-encoding option[value="custom:Box"]').count(),1);await result('λk.k 3 3');
+        await restoreCheckpoint(page);assert.equal(await page.locator('#number-encoding option[value="custom:Box"]').count(),1);await result('λk.k 3 3');
       });
       await check(`${width}px decimal example remains exact and labelled`,async()=>{
         await page.locator('#growth-window').selectOption('0'); // This check verifies the result, not timed growth pauses.
@@ -88,11 +89,11 @@ process.env.PORT='0';const server=require('../scripts/serve.cjs');
       });
       await check(`${width}px export-before-clear and import roundtrip all encodings and checkpoint`,async()=>{
         const optionCount=await page.locator('#number-encoding option').count();
-        const pending=page.waitForEvent('download');await page.locator('#clear-all').click();const download=await pending,backup=fs.readFileSync(await download.path(),'utf8');
+        const pending=page.waitForEvent('download');await page.locator('#clear-all').click();await page.waitForFunction(()=>!document.getElementById('clear-all').disabled);const download=await pending,backup=fs.readFileSync(await download.path(),'utf8');
         assert.equal(await page.locator('#number-encoding option[data-custom-encoding]').count(),0);assert.equal(await page.locator('#encoding-name').inputValue(),'');
         await page.locator('#import-file').setInputFiles({name:'backup.json',mimeType:'application/json',buffer:Buffer.from(backup)});
         await page.waitForFunction(count=>document.getElementById('number-encoding').options.length===count,optionCount);assert.equal(await page.locator('#decoded').textContent(),'小数 0.3');
-        await page.locator('#restore-state').click();await result('λk.k 3 3');
+        await restoreCheckpoint(page);await result('λk.k 3 3');
       });
       await check(`${width}px long names and converter inputs fit and remain editable`,async()=>{
         await page.locator('#number-encoding').selectOption('custom:Box');assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));

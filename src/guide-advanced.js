@@ -20,15 +20,15 @@
     BINOM:['λa b n.(SUCC n (λp.(λk.PAIR (SUCC k) (ADD (p FALSE) (MUL (CHOOSE n k) (MUL (POW a (SUB n k)) (POW b k))))) (p TRUE)) (PAIR 0 0)) FALSE','二项式展开。n+1 轮覆盖 k=0 至 n；每轮计算组合数、两个幂和本项，再累加。'],
     TET:['λb h.h (POWER b) 1','超幂：高度 h 反复调用“以 b 为底求幂”，初值为 1。上一轮的值成为新指数。'],
     PENT:['λb h.h (TET b) 1','超超幂：反复调用“以 b 为底做超幂”，上一轮的值成为新幂塔高度。'],
-    ATMOST:['λm n.m (λlater fuel.fuel (λrest.later rest) FALSE) (λfuel.TRUE) (n (λrest next done.next rest) (λnext done.done))','判断 m≤n。n 先生成 n 个 Scott 标记；m 每迭代一次消耗一个。提前耗尽返回假，m 次完成后仍未耗尽则返回真。'],
-    SEARCH:['λop target start.(Y (λsearch candidate previous.(λvalue.ATMOST value target (ATMOST target value candidate (search (SUCC candidate) candidate)) previous) (op candidate))) start 0','单调逆搜索。op 是待求逆的函数；candidate 是当前候选，previous 是上次未超过目标的候选。小于目标则前进，相等直接返回，超过则返回 previous。'],
+    LE:[(root.LambdaNaturalCompare||require('./natural-compare.js')).namedSource,'判断 m≤n。先用 SUB 计算截断差 m−n，再用 ISZERO 判断差是否为零。'],
+    SEARCH:['λop target start.(Y (λsearch candidate previous.(λvalue.LE value target (LE target value candidate (search (SUCC candidate) candidate)) previous) (op candidate))) start 0','单调逆搜索。op 是待求逆的函数；candidate 是当前候选，previous 是上次未超过目标的候选。小于目标则前进，相等直接返回，超过则返回 previous。'],
     ROOT:['λn degree.ISZERO degree I (SEARCH (λbase.POWER base degree) n 1)','自然数根：固定次数 degree，递增底数 base，搜索 base^degree≤n。'],
     QUOT:['λn divisor.ISZERO divisor (λk.k (λa b c.a) 0) (SEARCH (MUL divisor) n 0)','整数商：把“商乘除数”当作待求逆函数，从商零开始搜索；除数零先返回错误记录。'],
-    LOG:['λbase n.ATMOST base 1 I (ISZERO n I (SEARCH (POWER base) n 0))','整数对数：底数至少为二、目标至少为一；固定底数，搜索指数。'],
-    SLOG:['λbase n.ATMOST base 1 I (ISZERO n I (SEARCH (TET base) n 0))','整数超对数：固定底数，搜索幂塔高度。'],
+    LOG:['λbase n.LE base 1 I (ISZERO n I (SEARCH (POWER base) n 0))','整数对数：底数至少为二、目标至少为一；固定底数，搜索指数。'],
+    SLOG:['λbase n.LE base 1 I (ISZERO n I (SEARCH (TET base) n 0))','整数超对数：固定底数，搜索幂塔高度。'],
     SROOT:['λn degree.ISZERO degree I (SEARCH (λbase.TET base degree) n 1)','整数超根号：固定幂塔高度，搜索底数。'],
     PROOT:['λn degree.ISZERO degree I (SEARCH (λbase.PENT base degree) n 1)','整数超超根号：固定超超幂的重复次数，搜索底数。'],
-    PLOG:['λbase n.ATMOST base 1 I (ISZERO n I (SEARCH (PENT base) n 0))','整数超超对数：固定底数，搜索超超幂的重复次数。']
+    PLOG:['λbase n.LE base 1 I (ISZERO n I (SEARCH (PENT base) n 0))','整数超超对数：固定底数，搜索超超幂的重复次数。']
   };
   for(const power of [1,2,3])helpers['SUM'+power]=[
     `λn.(n (λp.(λi.PAIR i (ADD (p FALSE) (POW i ${power}))) (SUCC (p TRUE))) (PAIR 0 0)) FALSE`,
@@ -121,17 +121,17 @@
     let previous=0;
     const rows=candidates.map(([candidate,value])=>{const old=previous,action=value>target?`返回上次 ${old}`:value===target?`相等，返回 ${candidate}`:`继续：候选 ${candidate+1}，上次 ${candidate}`;if(value<target)previous=candidate;return [String(candidate),String(old),String(value),String(target),action];});
     return {key,args,inputs:[natural(label1,a,root||key==='QUOT'?'固定目标值，搜索时保持不变':'固定底数，搜索时保持不变'),natural(label2,b,root?'固定次数，搜索时改变底数':key==='QUOT'?'每份的大小，搜索时改变整数商':`固定目标值，搜索时改变${key==='LOG'?'指数':key==='SLOG'?'幂塔高度':'超超幂次数'}`)],
-      basics:['输入、候选和返回值都是丘奇自然数：0=λf.λx.x，1=λf.λx.f x。_church 后缀可以在选用其他编码时明确指定这种输入。','本篇把逆运算变成单调搜索：先固定已知参数，得到只缺一个参数的函数 op，再从较小的候选依次试起。op 是真正的 λ 函数。','搜索把 candidate 和 previous 作为递归函数的两个独立参数传递。比较器内部使用 Scott 标记链；这些标记只帮助比较，不是输出数据。'],
+      basics:['输入、候选和返回值都是丘奇自然数：0=λf.λx.x，1=λf.λx.f x。_church 后缀可以在选用其他编码时明确指定这种输入。','本篇把逆运算变成单调搜索：先固定已知参数，得到只缺一个参数的函数 op，再从较小的候选依次试起。op 是真正的 λ 函数。','搜索把 candidate 和 previous 作为递归函数的两个独立参数传递。比较器用 SUB 计算截断差，再用 ISZERO 判断差是否为零。'],
       foundation:'TRUE = λa.λb.a\nFALSE = λa.λb.b\nSUCC = '+helpers.SUCC[0]+'\nY = '+helpers.Y[0],
-      encodingText:'两个输入和最终返回值都使用丘奇自然数。比较中的 TRUE、FALSE 选择计算分支；内部 Scott 标记链仅供比较器消耗。列表小数和自定义数值须先转换成相应输入编码。',
+      encodingText:'两个输入和最终返回值都使用丘奇自然数。比较中的 TRUE、FALSE 选择计算分支；比较本身只调用截断减法和零判断。列表小数和自定义数值须先转换成相应输入编码。',
       principle:[meaning,`把未知数放进一个单参数函数：本例 op = ${op}。SEARCH 接收这个函数、目标 ${target}、候选起点 ${start}；每次只给 op 传一个候选数。`, '搜索保存两个丘奇自然数：candidate 是这次要试的数，previous 是上次通过比较的数。小于目标就同时更新这两个数，相等直接返回候选，超过目标返回 previous。'],
       overview:`本例调用 ${key} ${args}，把输入转成一元函数后，从 ${start} 开始搜索；最终输出丘奇自然数。`,
       flow:{columns:['阶段','传入内容','作用'],rows:[['公开调用',`${key} ${args}`,'两个参数的顺序见下表'],['固定已知参数',`op = ${op}`,'保留一个未知参数给搜索器'],['开始搜索',`SEARCH (${op}) ${target} ${start}`,'另带初始 previous=0'],['返回结果',String(candidates.at(-1)[1]===target?candidates.at(-1)[0]:candidates.at(-2)[0]),'候选本身就是丘奇数，可以继续参与计算']]},
       steps:[
       ['先确认到底在求哪个参数',meaning,`${key} ${args}\nop = ${op}\nSEARCH (${op}) ${target} ${start}`],
       ['把候选和上次有效值传进递归','SEARCH 的三个参数依次是单参数函数 op、目标 target、候选起点 start。递归体的 search 由 Y 提供；candidate 与 previous 都是函数参数，并不是宿主语言变量。最初 previous=0，所以第一个候选已超过目标时返回零。','SEARCH = '+helpers.SEARCH[0]],
-      ['丘奇数怎样完成大小比较','ATMOST m n 先让丘奇数 n 建立 n 格 Scott 链。每格是 λnext done.next rest，空链是 λnext done.done。丘奇数 m 控制消费次数：每次取下一格；先遇到空链则 FALSE，完成全部消费则 TRUE。因此比较不要求先把巨大的 m 完整归约成一长串 f。','ATMOST = '+helpers.ATMOST[0]+'\nATMOST 2 3 → TRUE：消耗两格后完成\nATMOST 4 3 → FALSE：第四次发现空链'],
-      ['布尔选择器决定继续还是返回','TRUE a b 返回 a，FALSE a b 返回 b。先检查 value≤target；不成立时直接选择 previous。成立后再检查 target≤value：相等选择 candidate，严格小于才选择下一次 search。正规序先选择分支，可丢掉未选中的递归调用；应用序可能提前展开递归分支而无法结束。','ATMOST value target\n  (ATMOST target value candidate (search (SUCC candidate) candidate))\n  previous\nvalue < target → search (candidate+1) candidate\nvalue = target → candidate\nvalue > target → previous'],
+      ['丘奇数怎样完成大小比较','LE m n 就是 ISZERO (SUB m n)。先相减，结果在零处截断；差为零说明 m≤n，差为正说明 m>n。SUB 与 ISZERO 的定义见本篇实际依赖。','LE = '+helpers.LE[0]+'\nLE 2 3 → ISZERO (SUB 2 3) → ISZERO 0 → TRUE\nLE 4 3 → ISZERO (SUB 4 3) → ISZERO 1 → FALSE'],
+      ['布尔选择器决定继续还是返回','TRUE a b 返回 a，FALSE a b 返回 b。先检查 value≤target；不成立时直接选择 previous。成立后再检查 target≤value：相等选择 candidate，严格小于才选择下一次 search。正规序先选择分支，可丢掉未选中的递归调用；应用序可能提前展开递归分支而无法结束。','LE value target\n  (LE target value candidate (search (SUCC candidate) candidate))\n  previous\nvalue < target → search (candidate+1) candidate\nvalue = target → candidate\nvalue > target → previous'],
       ['逐轮追踪同一条更新规则','上次值列记录进入本轮前的 previous。只有严格小于目标才进入下一轮；相等与超过都会结束。',trace,{columns:['候选 candidate','上次 previous','op(candidate)','目标 target','选择的分支'],rows}],
       ['返回值为什么是向下取整','不超过目标的候选逐次增加；首次超过时，上次候选就是所求整数。相等时已经得到精确逆像，直接返回，不计算下一项。返回的是丘奇数，不是包装着答案的搜索状态。',`${key} ${args} → ${candidates.at(-1)[1]===target?candidates.at(-1)[0]:candidates.at(-2)[0]}`]
     ],parameterNote:`加入函数库保存的是接收两个参数的 ${key} 函数及其依赖，不保存本例的答案。调用时依次传入「${label1}」「${label2}」。若当前选用其他数字编码，请显式写 ${args.split(' ').map(n=>n+'_church').join(' ')}。`,
@@ -235,6 +235,7 @@
   }
   function decimal(example,precision){
     const D=root.LambdaDecimal||require('./decimal.js');
+    const syntax=(root.LambdaGuideDetails||require('./guide-details.js')).syntax;
     const op=example.decimalOperation;if(!op)return null;
     const inputs=example.operands.map((value,index)=>{
       const encoding=example.operandEncodings?.[index]??'decimal';
@@ -242,6 +243,64 @@
     });
     const parameterized=D.precisionOperations.has(op);
     if(parameterized)inputs.unshift(input('requested',`${precision}_church`,'丘奇自然数','最终输出需要的小数位数；0表示只留整数部分'));
+    if(op==='NEG'||op==='ABS'){
+      const negate=op==='NEG';
+      return {inputs,featured:[],
+        basics:[...syntax,'小数直接保存为λk.k 正负标记 数位列表 小数位数。真表示正，假表示负。','本运算直接读取这三个字段。数位列表和小数位数原样传递，不翻转列表、不添加工作字段。',negate?'非零值翻转符号；所有数位为零时仍输出正零。':'直接把符号设为真，得到非负的绝对值。'],
+        principle:[negate?'取负只需改变符号。用数位表的右折叠判断是否全零，以保持零的正号。':'绝对值只需把符号设为真，不需要遍历数位表。','整个运算始终使用公开的三字段编码，不转换成五字段工作记录。'],
+        steps:[
+          ['读取三个字段','将接收s、d、p的函数交给输入：s是正负标记，d是书写顺序的数位列表，p是小数位数。','a (λs.λd.λp.…)'],
+          negate?['判断是否为零','数位n为零时保留后缀结果r，非零时返回假；空表初值为真。这里只检查每一位，不把整段数字合成丘奇大数。','d (λn.λr.n (λx.λu.λv.v) r) (λu.λv.u)']:
+            ['直接指定正号','λu.λv.u就是真；原符号不影响绝对值的正负标记。','λu.λv.u'],
+          negate?['选择输出符号','全零时选真；否则把假、真依次交给旧符号，翻转它原来的选择。','(d (λn.λr.n (λx.λu.λv.v) r) (λu.λv.u)) (λu.λv.u) (s (λu.λv.v) (λu.λv.u))']:
+            ['保留数位表','输出直接引用原输入中的d，数位和位序均保持原样。','输出的数位列表 = d'],
+          ['构造三个字段的结果',negate?'新符号、原数位表d和原小数位数p一起交给结果的接收者k。':'正号、原数位表d和原小数位数p一起交给结果的接收者k。',negate?'λk.k 新符号 d p':'λk.k (λu.λv.u) d p'],
+          ['核对数值与字段',negate?'1.25变成−1.25，−1.25变成1.25，零仍为正零。数位[1,2,5]与位数2不变。':'−2.75变成2.75，2.75保持2.75。数位[2,7,5]与位数2不变。',negate?'λk.k true [1,2,5] 2 → λk.k false [1,2,5] 2':'λk.k false [2,7,5] 2 → λk.k true [2,7,5] 2']
+        ],
+        walkthrough:negate?'读取(s,d,p) → 判断数位是否全零 → 非零时翻转s → 原样保留d、p':'读取(s,d,p) → 符号设为真 → 原样保留d、p',
+        encodingText:'输入与输出均为λk.k 正负标记 丘奇数位列表 小数位数；数位保持书写顺序。',
+        boundaries:['本入口接收当前的三字段列表小数。','输出原样保留数位表、小数位数、前导零与尾部零。',negate?'零判断只检查数位，零统一为正。':'绝对值无需检查数位，只把符号设为正。','既有存档中的旧函数定义保持原文；此处展示当前入口的直接算法。'],
+        exercise:negate?'用正数、负数和零各试一次，核对只有符号字段改变。':'对很长的负小数取绝对值，核对数位表和小数位数完全保留。'};
+    }
+    if(D.nativeOperations.has(op)){
+      const detail={
+        ADD:{title:'按位加法',rule:'同号相加；异号以较大绝对值减较小绝对值。',expression:'0.1+0.2：对齐位数1，有效数位[1]与[2] → 数位3 → 输出[0,3] → 0.3',featured:['alignplaces','adddigits','subdigits','makedecimal'],steps:[
+          ['对齐小数位数','取较大位数p。在小数位数不足的一边右侧补零；例如1.2和0.03对齐后有效数位为[1,2,0]与[3]，共同位数2；zipdigits随后对齐总位宽。','alignplaces a b emit'],
+          ['选择加法或减法','符号相同时进入adddigits；符号不同时用ledigits比较绝对值，调用subdigits。','同号：adddigits x z\n异号：ledigits z x，选择x−z或z−x'],
+          ['从最低位传递进位','zipdigits在高位补零对齐宽度。右折叠先处理最低位，状态保存进位和已生成的结果。','本位和 = 左数位+右数位+进位\n小于10：保留本位和，进位0\n达到10：本位减10，进位1'],
+          ['完成本位后再传递','canonicaldigit通过纯λ计算选择当前0至9的丘奇数位，再构造结果列表，避免下轮重复计算本位的算式。','adddigits [0,9] [0,2] → [1,1] → 1.1']
+        ]},
+        SUB:{title:'按位减法',rule:'直接翻转第二个三字段小数的符号，再使用同一套按位加减。',expression:'1−2 → 1+(−2) → 负号与数位[1]，位数0',featured:['flipdecimal','sumdecimal','subdigits','makedecimal'],steps:[
+          ['读取原三字段数值','第一个参数是被减数，第二个参数是减数。','a=(sa,da,pa)；b=(sb,db,pb)'],
+          ['翻转减数符号','flipdecimal直接操作当前三个字段；不改变数位表和位数。','sumdecimal a (flipdecimal b)'],
+          ['比较绝对值后借位','以较大的绝对值减较小者；本位不足时加10，并向高一位传递借位1。','本位差 = 左数位−右数位−借位\n不足减：左数位加10再减，向上一位借1'],
+          ['确定结果符号','异号合并时沿用绝对值较大者的符号，相等时归零。','1−2 → −1；−1−(−2) → 1；1−1 → 正零']
+        ]},
+        MUL:{title:'数位乘法',rule:'从乘数高位到低位执行累计值乘10加当前部分积，位数相加。',expression:'0.2×0.3：2×3=6，位数1+1=2 → [0,0,6] → 0.06',featured:['timesdigits','digitproduct','adddigits','makedecimal'],steps:[
+          ['分开处理符号和小数点','符号相同结果为正；结果小数位数等于两边位数之和。','p = pa+pb；结果正号 = samesign sa sb'],
+          ['计算一个部分积','当前乘数位在0至9之间，用它决定将被乘数的数位表重复相加几次，每轮完成结果列表后再继续。','digitproduct [1,2] 3 → [3,6]'],
+          ['按位权累计','读下一乘数位时，已有累计值先在末尾补零，即乘10，再加本位部分积。','12×13：0×10+12×1=12\n12×10+12×3=156'],
+          ['保留全部结果数位','最高位进位不会丢弃；很小的有限小数通过补足整数位和小数位保持精确。','0.02×0.03 → 数位6，位数4 → 0.0006']
+        ]},
+        DIV:{title:'按位长除法',rule:'直接对数位列表长除；输出位数由第一个丘奇自然数参数决定。',expression:'1÷8：输出3位 → 0.125；输出2位 → 0.12',featured:['alignplaces','quotdigit','quotdigits','makedecimal'],steps:[
+          ['读取输出位数与输入','requested指定最终小数位数。两个数都以当前三字段小数传入，先对齐原小数位数。','decimaldiv requested a b'],
+          ['检查除数并准备被除数','除数数位全零时返回除零错误；对齐后在被除数末尾补requested个零，商再以requested位小数解释。','1÷8保留3位：对数位1000与8做长除'],
+          ['从最高位逐位带入','状态保存余数数位表和已生成的商数位表；带入下一位h时，新余数为旧余数乘10加h。','next = appenddigits remainder (node h nil)'],
+          ['本位商最多为9','上一轮余数小于除数，因此带入一位后小于除数的10倍。quotdigit至多减9次，不够减就停止本位更新。','10÷8 → 商位1，余2\n20÷8 → 商位2，余4\n40÷8 → 商位5，余0']
+        ]},
+        POW:{title:'自然数次幂',rule:'从三字段小数1开始，按丘奇指数重复直接数位乘法。',expression:'(−0.5)³ → 1×(−0.5)×(−0.5)×(−0.5) → −0.125',featured:['productdecimal','timesdigits','makedecimal'],steps:[['区分两种输入','底数是三字段小数，指数是决定重复次数的丘奇自然数。','decimalpow a n'],['准备单位值','零次方直接保留小数1。','λk.k true [1] 0'],['重复直接乘法','每轮接收上一轮的三字段结果，数位运算仍在同一种丘奇列表上进行。','n (productdecimal a) 初值1'],['合并符号与位数','负底数乘偶数次为正，奇数次为负；每轮位数按乘法相加。','(−0.5)²=0.25；(−0.5)³=−0.125']]},
+        SHL:{title:'左移一位',rule:'数位列表加上自身，位数保持不变，数值翻倍。',expression:'−1.25 → 数位125+125=250，位数2 → −2.5',featured:['adddigits','makedecimal'],steps:[['读取三个字段','保留正负标记和小数位数。','a (λs ds p.…)'],['执行一次按位加法','两份相同数位表直接交给adddigits。','adddigits ds ds'],['传递全部进位','最低位向高位折叠，最高进位保留。','0.09+0.09 → 0.18'],['重复使用同一入口','左移多位可让丘奇次数重复调用一位左移函数。','3_church 左移函数 小数 → 数值乘8']]},
+        SHR:{title:'右移一位',rule:'数位列表乘5，小数位数加1，精确得到原值的一半。',expression:'1.25 → 数位125×5=625，位数2+1=3 → 0.625',featured:['digitproduct','makedecimal'],steps:[['读取三个字段','保留原符号，用原数位表计算乘5。','a (λs ds p.…)'],['计算数位部分积','digitproduct执行五次原生列表加法。','digitproduct ds 5'],['小数位数增加一','乘5后除以额外的10，相当于除以2。','新位数 = succ p'],['重复精确减半','有限十进制数除以2仍有有限小数表示，不截断任何输入数位。','0.1 → 0.05 → 0.025']]}
+      }[op];
+      return {inputs,featured:detail.featured,
+        basics:[...syntax,'当前小数全程保存三个字段：正号标记、书写顺序的丘奇数位列表、小数位数。','真表示正，假表示负；零统一为正。数位是0至9的小丘奇数，不把整个小数合成一个大丘奇数。','进位、借位和长除状态也保存丘奇数位列表；数位对齐通过在原列表左右补零实现。'],
+        principle:[detail.rule,'函数定义与下方依赖树都来自当前实际执行程序，所有步骤均为普通λ归约。'],
+        steps:[...detail.steps,['直接输出三个字段','makedecimal规范零的符号，去掉多余前导零，并补足小数点前至少一位。输出数位仍按书写顺序。',detail.expression]],
+        walkthrough:detail.expression,encodingText:'输入与输出都是λk.k 正号标记 丘奇数位列表 小数位数；当前入口全程使用此编码。',
+        boundaries:['数位列表没有固定长度上限；实际计算受设备时间和内存约束。','加减乘及一位左右移保留全部有限输入数位，最高进位不截断。',op==='DIV'?'requested为非负丘奇自然数，除数必须非零；输出按请求位数向零截断。':'零统一为正；异号加减通过比较绝对值确定结果符号。','已保存的旧函数定义保留原文；重新选取本示例或显式保存新定义才使用当前算法。'],
+        parameterNote:op==='DIV'?'依次输入输出小数位数（_church）、被除数（_decimal）、除数（_decimal）。':op==='POW'?'底数使用_decimal，指数使用_church。':'只传本节输入表中的小数参数，每个小数均使用当前三字段编码。',
+        exercise:'尝试不同符号、位数、连续进位和零；用单步归约核对实际数位变化。'};
+    }
     const operationSteps=op==='DIV'?[
       ['读取输出位数与输入','第一个参数是丘奇自然数位数，后面是被除数和除数。公开小数值只有正负标记、丘奇数位列表、位数三项。','decimaldiv requested a b'],
       ['转为内部工作记录','fromexternal 将书写顺序的丘奇表反转成低位在前的Scott工作表，并将外部正标记换成内部负标记。这里保留内部近似位以跟踪截断。','fromexternal a；fromexternal b'],
@@ -348,7 +407,7 @@
     let inputs=[input('list',name.includes('空表')||name.includes('判空 []')?'[]':'[1,2,3]','丘奇列表','要操作的原列表，元素按丘奇自然数表示')];
     if(name.includes('头部插入'))inputs=[natural('h',1,'新插入的首元素'),input('tail','[2,3]','丘奇列表','已有尾表，不作为单个元素插入')];
     else if(name.includes('首项'))inputs.push(natural('d',0,'空表时返回的默认值'));
-    else if(name.includes('映射'))inputs=[input('f','λn f x.f (n f x)','丘奇数→丘奇数','SUCC：对每个元素加一'),...inputs];
+    else if(name.includes('映射'))inputs=[input('f','SUCC','丘奇数→丘奇数','SUCC：对每个元素加一'),...inputs];
     else if(name.includes('拼接'))inputs=[input('a','[1,2]','丘奇列表','排在前面的列表'),input('b','[3]','丘奇列表','接在后面的列表')];
     else if(name.includes('过滤'))inputs=[input('list','[0,2,0,3]','丘奇列表','唯一需要传入的参数；非零谓词已在 dropzero 内部固定')];
     else if(name.includes('折叠'))inputs.push(input('c',name.includes('乘积')?'MUL':'ADD','组合函数','组合当前元素和已折叠的后缀结果'),natural('n',name.includes('乘积')?1:0,'空表初值'));

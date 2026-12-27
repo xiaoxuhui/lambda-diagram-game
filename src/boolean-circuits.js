@@ -6,9 +6,8 @@
     ['pair','λa.λb.λk.k a b','序对把两个输出交给读取函数。'],['nil','λc.λn.n','空丘奇列表。'],['cons','λh.λt.λc.λn.c h (t c n)','将一个输出接在丘奇列表前面。'],
     ['not','λa.a FALSE TRUE','非：交换真假两个分支。'],['and','λa.λb.a b FALSE','与：第一个为真才返回第二个。'],['or','λa.λb.a TRUE b','或：第一个为真直接返回真，否则返回第二个。'],
     ['xor','λa.λb.a (not b) b','异或：第一个为真就取反第二个，否则保留第二个。'],
-    ['notgate','λa.not a','非门入口。'],['andgate','λa.λb.and a b','与门入口。'],['orgate','λa.λb.or a b','或门入口。'],
     ['nand','λa.λb.not (and a b)','与非：先与，再取反。'],['nor','λa.λb.not (or a b)','或非：先或，再取反。'],
-    ['xorgate','λa.λb.xor a b','异或门入口。'],['xnor','λa.λb.not (xor a b)','同或：输入相同为真。'],
+    ['xnor','λa.λb.not (xor a b)','同或：输入相同为真。'],
     ['implies','λa.λb.a b TRUE','蕴含：只有真推出假时为假。'],
     ['flip','λf.λx.λy.f y x','C 组合子交换两个候选输入。'],
     ['mux','λs.λa.λb.flip s a b','二选一：选择位为假取 a，为真取 b。'],
@@ -39,12 +38,12 @@
   const pair=(a,b)=>`λk.k (${a}) (${b})`,truth=value=>registry.get(boolean(value)).source;
   const signal=[true,false,true,true,false,true];
   const specs=[
-    ['非门','notgate',[true],false,'交换真假选择器的候选分支。'],
-    ['与门','andgate',[true,false],false,'只有两个输入都为真，输出才为真。'],
-    ['或门','orgate',[false,true],true,'至少一个输入为真，输出就为真。'],
+    ['非门','not',[true],false,'交换真假选择器的候选分支。'],
+    ['与门','and',[true,false],false,'只有两个输入都为真，输出才为真。'],
+    ['或门','or',[false,true],true,'至少一个输入为真，输出就为真。'],
     ['与非门','nand',[true,true],false,'将与门的结果取反。'],
     ['或非门','nor',[false,false],true,'将或门的结果取反。'],
-    ['异或门','xorgate',[true,false],true,'两个输入不同为真，相同为假。'],
+    ['异或门','xor',[true,false],true,'两个输入不同为真，相同为假。'],
     ['同或门','xnor',[true,true],true,'两个输入相同为真，不同为假。'],
     ['蕴含门','implies',[true,false],false,'真推出假为假，其余组合都为真。'],
     ['二选一','mux',[true,false,true],true,'参数依次是选择位、0路输入、1路输入；选择位为真取1路。'],
@@ -69,7 +68,7 @@
     const input=args.map(value=>typeof value==='boolean'?literal(value):value+'_church'),raw=args.map(value=>'('+(typeof value==='boolean'?truth(value):C.format(C.parse(String(value))))+')');
     return {name:title+' · '+name,category:'布尔逻辑与电路',encoding:'bool',booleanCircuit:{name,args,input,title},term:program(name,raw),expected:typeof expected==='boolean'?truth(expected):expected,description,parameters:input.map((value,index)=>`参数${index+1}：${value}`)};
   });
-  const tables={notgate:a=>!a,andgate:(a,b)=>a&&b,orgate:(a,b)=>a||b,nand:(a,b)=>!(a&&b),nor:(a,b)=>!(a||b),xorgate:(a,b)=>a!==b,xnor:(a,b)=>a===b,implies:(a,b)=>!a||b};
+  const tables={not:a=>!a,and:(a,b)=>a&&b,or:(a,b)=>a||b,nand:(a,b)=>!(a&&b),nor:(a,b)=>!(a||b),xor:(a,b)=>a!==b,xnor:(a,b)=>a===b,implies:(a,b)=>!a||b};
   const memoryNames=new Set(['delaystep','memorystep','memory','memoryout','memoryvalue']);
   function memoryLesson(example){
     const {name,args,input}=example.booleanCircuit,entries=reachable(name),entry=registry.get(name),compact=name+' '+input.join(' '),single=name==='delaystep'||name==='memorystep',delay=name==='delaystep';
@@ -95,7 +94,7 @@
     const roles={mux:['选择位','0路输入','1路输入'],demux:['选择位','数据位'],halfadd:['第一位','第二位'],fulladd:['第一位','第二位','低位进位'],bitcmp:['第一位','第二位']};
     const inputs=input.map((value,index)=>({name:typeof args[index]==='number'?(index===0?'n':'position'):'b'+(index+1),value,encoding:typeof args[index]==='number'?'丘奇自然数':'丘奇布尔',role:serial?(index===0?'输入数量，同时决定接收多少个布尔输入':name==='delayat'&&index===1?'想读取的输出位置（从1开始）':name==='delayi'&&index===1?'第一拍之前保存的初始值':'依次输入的布尔值'):roles[name]?.[index]??'布尔输入'}));
     let rows,columns;
-    if(tables[name]){const unary=name==='notgate';columns=unary?['输入','输出']:['第一位','第二位','输出'];rows=(unary?[[false],[true]]:[[false,false],[false,true],[true,false],[true,true]]).map(values=>[...values.map(v=>v?'真':'假'),tables[name](...values)?'真':'假']);}
+    if(tables[name]){const unary=name==='not';columns=unary?['输入','输出']:['第一位','第二位','输出'];rows=(unary?[[false],[true]]:[[false,false],[false,true],[true,false],[true,true]]).map(values=>[...values.map(v=>v?'真':'假'),tables[name](...values)?'真':'假']);}
     else if(delayed){columns=['拍数','输入','本拍输出','拍后保存'];const initial=name==='delayi',start=name==='delayat'||initial?2:1,values=args.slice(start);let previous=initial?args[1]:false;rows=values.map((value,index)=>{const row=[String(index+1),value?'真':'假',previous?'真':'假',value?'真':'假'];previous=value;return row;});}
     else if(name==='halfadd'||name==='fulladd'){columns=name==='halfadd'?['a','b','和位','进位']:['a','b','低位进位','和位','高位进位'];rows=[];for(const a of [0,1])for(const b of [0,1])for(const c of name==='fulladd'?[0,1]:[0]){const total=a+b+c;rows.push([a,b,...(name==='fulladd'?[c]:[]),total%2,Math.floor(total/2)].map(String));}}
     else{columns=['阶段','传入内容','输出含义'];rows=[['输入',input.join(' '),'按照参数表依次应用'],['处理',name,'执行下方实际 λ 定义'],['结果',typeof example.expected==='string'?format(C.parse(example.expected)):'','多项结果保留为序对或列表']];}

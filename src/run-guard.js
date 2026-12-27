@@ -10,9 +10,10 @@
       const duration=typeof windowMs==='function'?windowMs():windowMs;
       if(!duration){reset(size);return false;}
       if(now()-started<duration)return false;
-      const shouldPause=!requireGrowth||size>baseline;reset(size);return shouldPause;
+      const growthRequired=typeof requireGrowth==='function'?requireGrowth():requireGrowth;const shouldPause=!growthRequired||size>baseline;reset(size);return shouldPause;
     }};
   }
-  const API={DEFAULT_MS,message,waitingMessage,create};root.LambdaRunGuard=API;
+  const randomMessage='随机归约已达到本次等待时长，已暂停；尚未确认是否会终止，可以继续运行或取消。';
+  const API={DEFAULT_MS,message,waitingMessage,randomMessage,create};root.LambdaRunGuard=API;
   if(typeof module!=='undefined'&&module.exports)module.exports=API;
 })(typeof globalThis!=='undefined'?globalThis:window);

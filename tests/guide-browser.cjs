@@ -44,12 +44,15 @@ process.env.PORT='0';const server=require('../scripts/serve.cjs');
     });
     await check('s, c and w are visible shorthand calls and are actually called by the runnable examples',async()=>{
       const C=require('../src/core.js');
-      for(const [name,helper,short,expected] of [['S K K','s','skkid','λx.x'],['组合子 C','c','swappick 2 3','3'],['组合子 W','w','square 3','9']]){
+      for(const [name,helper,short,expected] of [['S K K','s','s true true','λx.x'],['组合子 C','c','c true 2 3','3'],['组合子 W','w','w mul 3','9']]){
         const index=P.examples.findIndex(e=>e.name.startsWith(name));
         await page.locator('#guide-example').selectOption(String(index));
         assert.equal(await page.locator('#guide-expression-short').textContent(),short);
         await page.locator('#guide-load').click();
-        assert.match(await page.locator('#expression').inputValue(),new RegExp('λ'+helper+'\\b'));
+        const loaded=await page.locator('#expression').inputValue();
+        assert.equal(loaded,P.inputSourceFor(P.examples[index]));
+        assert.doesNotMatch(loaded,new RegExp('λ'+helper+'\\b'));
+        assert.equal(C.freeVars(C.parse(loaded)).size,0);
         await page.locator('#convert').click();await page.locator('#fast-run').click();
         await page.waitForFunction(()=>document.getElementById('state-badge').textContent==='已到正规形');
         assert.ok(C.equal(C.parse(await page.locator('#current-expression').textContent()),C.parse(expected)));
@@ -98,10 +101,9 @@ process.env.PORT='0';const server=require('../scripts/serve.cjs');
       await page.locator('#guide-example').selectOption(String(derivative));
       assert.match(await page.locator('#guide-steps').textContent(),/\[2\/1,3\/1\]/);
       assert.match(await page.locator('#guide-inputs').textContent(),/接收丘奇数/);
-      await page.locator('#guide-all-symbols > summary').click();
       const encoderName=G.lesson(P.examples[derivative]).symbols.find(symbol=>symbol.uses.includes('encodepoly')).name;
       const encoder=page.locator('#guide-symbols details').filter({has:page.locator('summary',{hasText:new RegExp('^'+encoderName+'：')})}).last();
-      await encoder.locator('summary').click();assert.match(await encoder.locator('code').textContent(),new RegExp('^'+encoderName+' = λ'));
+      await encoder.locator('summary').click();assert.match(await encoder.locator(':scope > pre > code').textContent(),new RegExp('^'+encoderName+' = λ'));
       await page.locator('#guide-example').selectOption(String(P.examples.findIndex(e=>e.decimalOperation==='POW')));
       assert.match(await page.locator('#guide-inputs').textContent(),/3_church/);
       await page.locator('#guide-example').selectOption(String(P.examples.findIndex(e=>e.decimalOperation==='TAN')));
@@ -144,7 +146,7 @@ process.env.PORT='0';const server=require('../scripts/serve.cjs');
         assert.equal(await page.locator('.guide-pair-expression').count(),doc.pairExamples.length);
         assert.deepEqual(await page.locator('.guide-pair-source').allTextContents(),doc.pairExamples.map(item=>item.source));
         assert.deepEqual(await page.locator('.guide-pair-result code').allTextContents(),doc.pairExamples.map(item=>item.expected));
-        assert.ok(await page.evaluate(()=>document.getElementById('guide-source-section').compareDocumentPosition(document.getElementById('guide-core-section'))&Node.DOCUMENT_POSITION_FOLLOWING));
+        assert.ok(await page.evaluate(()=>document.getElementById('guide-core-section').compareDocumentPosition(document.getElementById('guide-source-section'))&Node.DOCUMENT_POSITION_FOLLOWING));
         assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
       }
       const index=P.examples.findIndex(example=>example.name.startsWith('有序对'));

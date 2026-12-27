@@ -1,3 +1,4 @@
+const restoreCheckpoint=require('./restore-checkpoint.cjs');
 const assert=require('node:assert/strict'),path=require('node:path'),fs=require('node:fs');
 const {pathToFileURL}=require('node:url');
 let pw;try{pw=require('playwright');}catch{pw=require(path.resolve(path.dirname(process.execPath),'../node_modules/playwright'));}
@@ -21,7 +22,7 @@ process.env.PORT='0';const server=require('../scripts/serve.cjs');
       await page.mouse.move(c.x-21,c.y);const moved=await world();assert.ok(moved.scrollX>=before.scrollX+20);
       await page.mouse.move(c.x-22,c.y);assert.ok((await world()).scrollX>moved.scrollX);await page.mouse.up();
     });
-    await check('manual zoom reaches 1600 percent and retains pan on save restore',async()=>{for(let i=0;i<10;i++)await page.locator('#zoom-in').click();assert.equal(await page.locator('#zoom-label').textContent(),'1600%');const before=await world();await page.locator('#save-state').click();await page.locator('#fit').click();await page.locator('#restore-state').click();const after=await world();assert.equal(await page.locator('#zoom-label').textContent(),'1600%');assert.ok(Math.abs(before.scrollX-after.scrollX)<2);assert.ok(Math.abs(before.scrollY-after.scrollY)<2);await page.reload();assert.equal(await page.locator('#zoom-label').textContent(),'1600%');});
+    await check('manual zoom reaches 1600 percent and retains pan on save restore',async()=>{for(let i=0;i<10;i++)await page.locator('#zoom-in').click();assert.equal(await page.locator('#zoom-label').textContent(),'1600%');const before=await world();await page.locator('#save-state').click();await page.locator('#fit').click();await restoreCheckpoint(page);const after=await world();assert.equal(await page.locator('#zoom-label').textContent(),'1600%');assert.ok(Math.abs(before.scrollX-after.scrollX)<2);assert.ok(Math.abs(before.scrollY-after.scrollY)<2);await page.reload();assert.equal(await page.locator('#zoom-label').textContent(),'1600%');});
     await check('wheel zoom during automatic reduction remains fixed on later steps',async()=>{await source('(λm n f x.m f (n f x)) 20 20');await page.locator('#speed-ms').fill('400');await page.locator('#actual-size').click();await page.locator('#run').click();const c=await center();await page.mouse.move(c.x,c.y);await page.mouse.wheel(0,-200);await page.waitForFunction(()=>document.getElementById('zoom-label').textContent!=='100%');const zoom=await page.locator('#zoom-label').textContent();assert.equal(await page.locator('#run-label').textContent(),'暂停');await page.waitForFunction(()=>Number(document.getElementById('step-count').textContent)>=2);assert.equal(await page.locator('#zoom-label').textContent(),zoom);await page.locator('#run').click();});
     await check('keyboard zoom and fit reset work',async()=>{await page.locator('#diagram-viewport').focus();await page.locator('#diagram-viewport').press('0');assert.equal(await page.locator('#zoom-label').textContent(),'100%');await page.locator('#diagram-viewport').press('+');assert.equal(await page.locator('#zoom-label').textContent(),'125%');await page.locator('#fit').click();assert.equal(await page.locator('#fit').getAttribute('aria-pressed'),'true');});
     await check('real mobile pinch enlarges the diagram',async()=>{
@@ -134,7 +135,7 @@ process.env.PORT='0';const server=require('../scripts/serve.cjs');
       await stroke('[data-active]','#00ff00');await stroke('[data-kind="variable"][stroke-dasharray]','#00ffff');
       await summary.click();await page.locator('#palette-reset').click();
       await stroke('[data-active]','#ff91b7');await stroke('[data-kind="variable"][stroke-dasharray]','#aeb9ce');
-      await page.locator('#restore-state').click();await stroke('[data-active]','#00ff00');
+      await restoreCheckpoint(page);await stroke('[data-active]','#00ff00');
     });
     await check('viewport navigation has no script errors',async()=>assert.deepEqual(errors,[]));
     console.log(`Viewport browser checks: ${count} passed, 0 failed.`);

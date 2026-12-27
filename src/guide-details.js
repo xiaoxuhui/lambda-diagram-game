@@ -1,8 +1,11 @@
 (function(root){
   'use strict';
   const C=root.LambdaCore||require('./core.js'),D=root.LambdaDecimal||require('./decimal.js');
+  const NaturalCompare=root.LambdaNaturalCompare||require('./natural-compare.js');
   const names={ADD:'小数加法',SUB:'小数减法',MUL:'小数乘法',DIV:'小数除法',NEG:'取负',ABS:'绝对值',POW:'自然数次幂',SHL:'左移一位',SHR:'右移一位',SQRT:'平方根',SIN:'正弦',COS:'余弦',TAN:'正切',SINH:'双曲正弦',COSH:'双曲余弦',TANH:'双曲正切'};
   const meanings={
+    node:'丘奇列表头插：c接收当前数位和尾表的折叠结果。',listempty:'判断丘奇列表是否为空。',listhead:'读取丘奇列表首项，空表返回0。',listtail:'右折叠保存相邻后缀，返回原丘奇列表去掉首项的结果。',listlength:'折叠数位列表，得到用于对齐的位数。',appenddigits:'拼接两张丘奇数位列表，保持书写顺序。',leftpad:'在高位端补指定数量的零。',trimdigits:'从高位开始跳过前导零；遇到首个非零位后保留全部后续数位。',maxplaces:'选择较大的小数位数或列表宽度。',
+    canonicaldigit:'对0至9的数位，用纯λ的十分支轮转选择对应标准丘奇表达式，先完成本位计算，避免复制未算完的加减式。',forcedigits:'先完成原丘奇数位列表的结构，再把同编码列表交给后续步骤；不创建旧工作记录。',zipdigits:'在高位补零对齐宽度，再逐项形成数位序对；元素和尾表始终使用丘奇列表。',adddigits:'从低位向高位右折叠数位序对，传递进位并保留最高位溢出。',subdigits:'右折叠传递借位，前提是左数不小于右数。',ledigits:'对齐总位宽后由高位的首个不同数位决定大小，数值相等时返回真。',digitproduct:'由当前0至9的数位决定重复加法的次数，每轮先完成结果数位表；不将整段数转成丘奇自然数。',folddigits:'将丘奇列表的右折叠接成连续函数，从高位到低位更新状态。',timesdigits:'按乘数高位到低位执行累计值乘10加当前部分积，每轮保留丘奇数位列表。',quotdigit:'单个商位最多减除数9次；不够减后标记结束，余下次数直接传递状态。',quotdigits:'从高位读取被除数，令新余数等于旧余数乘10加下一位，再得到一位商。',samesign:'两个正号标记相同返回真，供乘除法决定结果符号。',makedecimal:'直接构造正负标记、书写顺序的丘奇数位表、小数位数三个字段；零统一为正并补足小数点前的一位。',alignplaces:'直接读取两个三字段小数，在位数较少的数位表右侧补零，去掉冗余前导零，再把对齐字段交给后续运算。',flipdecimal:'直接翻转三字段小数的符号；零仍为正，数位与位数保持原样。',sumdecimal:'同号按位相加，异号比较绝对值后以大减小，结果保留绝对值较大者的符号。',productdecimal:'直接对数位表做乘法，小数位数相加，符号相同则结果为正。',
     t:'真。接收两个候选值并选择第一个。',f:'假。接收两个候选值并选择第二个。',i:'恒等函数。原样返回收到的参数，也作为小数记录的类型标记。',
     not:'布尔取反。把真假选择器收到的两个分支交换。',and:'逻辑与。第一个条件为真时取第二个条件，否则返回假。',or:'逻辑或。第一个条件为真时返回真，否则取第二个条件。',xor:'异或。两个符号不同时返回真，用来决定乘除法的负号。',
     pair:'有序对。保存两个值，等待选择器取出其中一个。',fst:'向有序对传入真，取出第一项。',snd:'向有序对传入假，取出第二项。',
@@ -57,7 +60,7 @@
   const definitions={
     I:['λx.x','恒等函数，原样返回输入。'],TRUE:['λa b.a','选择第一个分支。'],FALSE:['λa b.b','选择第二个分支。'],
     SUCC:['λn f x.f (n f x)','在丘奇数的函数体外增加一次 f。'],ADD:['λm n f x.m f (n f x)','先重复 n 次，再重复 m 次。'],MUL:['λm n f.m (n f)','把 n 次作用合成的一段工作重复 m 次。'],POW:['λb.λe.λf.λx.e b f x','让指数迭代底数，并保留结果的两个参数；零指数返回标准丘奇数1，零的正整数次幂返回0。'],
-    PRED:['λn f x.n (λg h.h (g f)) (λu.x) (λu.u)','通过延迟第一次作用形成前驱。'],SUB:['λm n.n PRED m','将 m 连续取 n 次前驱，结果截断在零。'],ISZERO:['λn.n (λx.FALSE) TRUE','零次迭代保留真，至少一次迭代返回假。'],LE:['λm n.ISZERO (SUB m n)','检查自然数截断减法是否为零。'],
+    PRED:['λn f x.n (λg h.h (g f)) (λu.x) (λu.u)','通过延迟第一次作用形成前驱。'],SUB:['λm n.n PRED m','将 m 连续取 n 次前驱，结果截断在零。'],ISZERO:['λn.n (λx.FALSE) TRUE','零次迭代保留真，至少一次迭代返回假。'],LE:[NaturalCompare.namedSource,'先用 SUB 计算截断差，再用 ISZERO 判断差是否为零，结果表示第一个数≤第二个数。'],
     PAIR:['λa b selector.selector a b','把两个值交给选择器。'],FIRST:['λp.p TRUE','读取有序对的第一项。'],SECOND:['λp.p FALSE','读取有序对的第二项。'],Y:['λf.(λx.f (x x)) (λx.f (x x))','满足 Y F → F (Y F)，为递归体提供自身。'],
     NIL:['λc n.n','丘奇空列表，直接返回折叠初值。'],CONS:['λhead tail c n.c head (tail c n)','丘奇列表头插，先折叠尾部再与首项组合。']
   };
@@ -139,6 +142,6 @@
       symbols:Object.entries(definitions).map(([name,[source,meaning]])=>({name,source,meaning})),steps:arithmeticSteps[example.name]??(polynomial?polynomialProcess(example):commonSteps),boundaries:polynomial?['编码器要求原函数是自然数系数多项式，利用 f(1) 是系数和的性质恢复系数。任意其他函数不满足这个前提。','积分后的系数使用有理数对保存，因此能表示 1/2 等分数。定积分端点需为自然数且下限不大于上限。']:[list?'空表不会调用组合函数，直接返回末尾初值。因此求和、乘积与首项选择需要分别指定合适的初值。':'丘奇自然数减法截断在零。需要负数或小数时，应使用对应的数据编码。','递归示例先判断终止条件。正规序可以先丢弃不用的分支，应用序可能展开不会结束的参数。'],
       exercise:list?'把输入列表换为空表、单元素表，再换一个包含零的表。根据组合函数的两个参数判断结果。':'修改末尾的一个输入，先按本篇的状态更新或替换规则手算一轮，再用单步按钮核对。'};
   }
-  const API={describe};root.LambdaGuideDetails=API;
+  const API={describe,syntax};root.LambdaGuideDetails=API;
   if(typeof module!=='undefined'&&module.exports)module.exports=API;
 })(typeof globalThis!=='undefined'?globalThis:window);

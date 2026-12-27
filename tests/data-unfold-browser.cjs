@@ -19,6 +19,7 @@ process.env.PORT='0';const server=require('../scripts/serve.cjs');
     await page.locator('#unfold-functions').check();assert.equal(await page.locator('#data-as-functions').isChecked(),false);
     await page.locator('#save-state').click();await page.reload();assert.ok(await page.locator('#data-functions-control').isVisible());assert.equal(await page.locator('#data-as-functions').isChecked(),false);
     await page.locator('#data-as-functions').check();const count=await page.locator('.function-item').count();
+    for(const expression of ['λa.λb.b','λf.λx.f x','λc.λn.c value n']){await source(expression);assert.equal(await page.locator('#current-expression').textContent(),C.format(C.parse(expression)));assert.equal(await page.locator('[data-unfold-hit]').count(),0);}
     await source('2');assert.equal(await page.locator('#current-expression').textContent(),'n2');
     await page.getByRole('button',{name:'点击函数 n2，展开一层',exact:true}).click();assert.equal(await page.locator('.diagram-wire-motion canvas').count(),1);
     assert.equal(C.churchNumber(C.parse(await page.locator('#current-expression').textContent())),2);
@@ -35,6 +36,11 @@ process.env.PORT='0';const server=require('../scripts/serve.cjs');
     await page.locator('#decimal-value').click();await page.waitForFunction(()=>!document.getElementById('normal-form').hidden);
     await source('λx.[x,1]');await page.locator('#fast-run').click();await page.waitForFunction(()=>document.getElementById('state-badge').textContent==='已到正规形');
     assert.ok(C.equal(C.parse(await page.locator('#current-expression').textContent()),C.parse('λx.[x,1]')));
+    const nthIndex=await page.evaluate(()=>LambdaPresets.examples.findIndex(example=>example.listOperation?.name==='nth'));await page.locator('#examples').selectOption(String(nthIndex));await page.locator('#example-add-library').click();
+    await source('nth [1,2,3]');assert.equal(await page.locator('#current-expression').textContent(),'nth list1');await page.getByRole('button',{name:'点击函数 nth，展开一层',exact:true}).click();assert.doesNotMatch(await page.locator('#current-expression').textContent(),/\bn0\b/);assert.equal(await page.getByRole('button',{name:'点击函数 n0，展开一层',exact:true}).count(),0);
+    await page.locator('#fast-run').click();await page.waitForFunction(()=>document.getElementById('state-badge').textContent==='等待参数');assert.equal(C.churchNumber(C.parse(await page.locator('#current-expression').textContent())),null);assert.equal(await page.locator('#expression').inputValue(),'nth [1,2,3]');
+    await source('nth [1,2,3] 2');await page.locator('#fast-run').click();await page.waitForFunction(()=>document.getElementById('state-badge').textContent==='已到正规形');assert.equal(C.churchNumber(C.parse(await page.locator('#current-expression').textContent())),2);
+    await page.locator('#unfold-functions').uncheck();await source('nth [4,7,2] 2');const ordinary=await page.locator('#current-expression').textContent();assert.doesNotMatch(ordinary,/λ(?:iszero|pred|true|false|id)\./);assert.equal(await page.locator('#step-count').textContent(),'0');await page.locator('#fast-run').click();await page.waitForFunction(()=>document.getElementById('state-badge').textContent==='已到正规形');assert.equal(C.churchNumber(C.parse(await page.locator('#current-expression').textContent())),7);
     assert.deepEqual(errors,[]);assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
     console.log(`PASS data functions: conditional toggle, enabled/disabled numerals and lists, saved choice, clicks, replay and lexical scope (${width}px)`);await context.close();
   }}finally{await browser.close();server.close();}

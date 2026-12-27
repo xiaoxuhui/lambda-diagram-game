@@ -58,7 +58,7 @@ const factorial=`(${Y}) (λr n.(${ZERO}) n 1 ((${MULT}) n (r ((${PRED}) n)))) 3`
         assert.equal(await p.locator('#expression').inputValue(),draft);
         assert.equal(await p.locator('#step-count').textContent(),'0');
         assert.equal(await p.evaluate(()=>JSON.parse(localStorage.getItem('lambda-lab-v2')).session.steps),steps);
-        await p.goto(`http://127.0.0.1:${server.address().port}/?recover=1`);
+        await p.goto(`http://127.0.0.1:${server.address().port}/?draft=1`);
         await p.waitForFunction(()=>document.getElementById('save-feedback').textContent.includes('已打开草稿'));
         assert.equal(await p.locator('#expression').inputValue(),draft);
         assert.equal(await p.locator('#diagram-mount svg').count(),0);

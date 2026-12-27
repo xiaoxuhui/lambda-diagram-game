@@ -6,7 +6,7 @@
     ADD:'add',add:'add',APPEND:'add',MUL:'mul',mul:'mul',compose:'mul',B:'mul',
     SUCC:'succ',succ:'succ',PRED:'pred',pred:'pred',SUB:'sub',sub:'sub',ISZERO:'iszero',zero:'iszero',
     PAIR:'pair',pair:'pair',FIRST:'first',fst:'first',SECOND:'second',snd:'second',Y:'fix',y:'fix',
-    POW:'pow',POWER:'power',LE:'leq',ATMOST:'atmost',
+    POW:'pow',POWER:'power',LE:'leq',
     CONS:'cons',cons:'node',HEAD:'pick',TAIL:'tail',EMPTY:'empty',LENGTH:'length',MAP:'map',REVERSE:'reverse',FILTER:'filter',
     not:'not',and:'and',or:'pick',xor:'xor',head:'head',tail:'rest',empty:'empty',lt:'lt',eq:'eq',
     trim:'trim',reverse:'rev',pad:'pad',cmp:'cmp',plus:'plus',minus:'minus',split:'split',timesdigit:'timesdigit',times:'times',
@@ -94,12 +94,12 @@
       const term=C.parse(source,Infinity,(value,suffix)=>{
         let name;do{name='讲解数值占位_'+(++index)+'_';}while(source.includes(name));
         literals.set(name,String(value)+(suffix===null?'':'_'+suffix));return C.V(name);
-      },{suffixes:true});
+      },{suffixes:true,literalMatcher:(root.LambdaDataEncoding||require('./data-encoding.js')).literalMatcher([])});
       const result=transform(term,literals);
       if(preserve){
         // Keep parentheses and spaces: adding an iterator before a preset must
         // still apply it to the same explicitly parenthesized function.
-        const tokens=/`([^`]+)`|-?[0-9]+(?:\.[0-9]+)?(?:_[^\sλ\\().\[\],`]+)?|[^\sλ\\().\[\],`]+/gu;
+        const tokens=/`([^`]+)`|[+-]?[0-9]+(?:\/[+-]?[0-9]+|\.[0-9]+)?(?:_[^\sλ\\().\[\],`]+)?|[^\sλ\\().\[\],`]+/gu;
         const leaves=[],pending=[[term,result]];
         while(pending.length){const [before,after]=pending.pop();
           if(before.type==='var')leaves.push([before.name,after.name]);
@@ -218,13 +218,14 @@
       if(doc.compact)result.compact=doc.compact.includes('[')&&!/[λ\\]/.test(doc.compact)?scan(doc.compact,ctx,true):code(doc.compact,ctx);
       result.steps=doc.steps.map(([title,explanation,expression,calculation])=>[scan(title,ctx),scan(explanation,ctx),expression===undefined?undefined:code(expression,ctx),calculation?mapValue(calculation):undefined]);
       result.walkthrough=code(doc.walkthrough,ctx);
-      result.namingNote='函数名使用能看懂的小写简写，不限制字数：S组合子写作s，add、mul表示加法、乘法，pair构造序对，succ、pred表示后继、前驱，fac、fib表示迭代阶乘、斐波那契。较复杂的辅助函数保留完整含义；同一 λ 结构共用一个名称。局部变量尽量用单个小写字母，并避开函数名冲突。';
+      result.namingNote='函数使用统一的小写名称：s表示S组合子，add、mul表示加法、乘法，pair构造序对，succ、pred表示后继、前驱，fac、fib表示迭代阶乘、斐波那契。优先用已有的简单函数写出关系，每个名称都列出完整定义；同一 λ 结构共用一个名称。局部变量尽量用单个小写字母，并避开函数名冲突。';
       result.displayTitle=scan(key,ctx);
       return result;
     }
     const sources=new Map();
-    function source(text,key){
-      if(sources.has(text))return sources.get(text);
+    function source(text,key,linkInitializers=false){
+      const cacheKey=key+'\0'+linkInitializers+'\0'+text;
+      if(sources.has(cacheKey))return sources.get(cacheKey);
       const ctx=contexts.get(key),lookup=name=>ctx?.resolve(name);
       const result=fragment(text,(term,literals)=>{
         const originalNames=new Set(),pending=[term];
@@ -243,13 +244,19 @@
             let rename=group?.aliases.has(param)?group.name:shortParameter(param,node.fn.body,new Map([...environment].map(([key,value])=>[key,value.name])),n=>lookup(n)?.name);
             if(rename!==param){const occupied=new Set([...environment.values()].map(binding=>binding.name));while(occupied.has(rename)||originalNames.has(rename))rename+="'";}
             const scope=new Map(environment);scope.set(param,{name:rename,id});
-            return C.A(C.L(rename,walk(node.fn.body,scope)),walk(node.arg,environment));
+            const body=walk(node.fn.body,scope),argument=walk(node.arg,environment);
+            // Only declarations explicitly supplied by this example's tutorial
+            // are linked. Ordinary calls, data parameters and user input keep
+            // their beta steps, even when their lambda shape happens to match.
+            const declaration=ctx&&(ctx.definitions.has(param)&&ctx.resolve(param)?.id===id||group?.aliases.has(param)&&!/^[a-z]$/.test(param)&&[...ctx.resolved.values()].some(entry=>entry.id===id));
+            if(linkInitializers&&declaration)return C.substitute(body,rename,argument);
+            return C.A(C.L(rename,body),argument);
           }
           return C.A(walk(node.fn,environment),walk(node.arg,environment));
         }
         return walk(term);
-      },true);
-      sources.set(text,result);return result;
+      },!linkInitializers);
+      sources.set(cacheKey,result);return result;
     }
     const programs=new Map();
     function program(text,key){
@@ -297,7 +304,7 @@
         });
         definitions.push({name:used.get(name),source,originalName:name});visiting.delete(name);
       }
-      let output='',call='',offset=0;const argumentFunctions=new Set();
+      let call='',offset=0;const argumentFunctions=new Set();
       for(const atom of atoms){
         const raw=original.slice(atom.start,atom.end),roots=new Set();
         const expression=raw.startsWith('[')?raw:fragment(raw,(term,literals)=>factorClosed(term,ctx,literals,null,(group,bound)=>{const name=choose(group,bound);if(name!==null)roots.add(group.name);return name;}));
@@ -307,11 +314,12 @@
         const need=name=>{if(required.has(name))return;required.add(name);for(const dep of C.freeVars(parse(byName.get(name).source)))if(byName.has(dep))need(dep);};
         roots.forEach(need);
         const local=definitions.filter(item=>required.has(item.originalName));
-        const linked=local.reduceRight((body,item)=>`(λ${item.name}.${body}) (${item.source})`,expression);
-        const gap=original.slice(offset,atom.start);output+=gap+(local.length?'('+linked+')':raw);call+=gap+(local.length?'('+expression+')':raw);offset=atom.end;
+        const gap=original.slice(offset,atom.start);call+=gap+(local.length?'('+expression+')':raw);offset=atom.end;
       }
-      output+=original.slice(offset);call+=original.slice(offset);
-      const result={source:C.explicitLambdas(output),call,definitions,argumentFunctions:[...argumentFunctions]};programs.set(cacheKey,result);return result;
+      call+=original.slice(offset);
+      // Names and definitions serve the guide and function-library UI. Loading
+      // a program must retain its actual Lambda term, without new helper setup.
+      const result={source:source(text,key,true),call,definitions,argumentFunctions:[...argumentFunctions]};programs.set(cacheKey,result);return result;
     }
     return {normalize,source,program,text:(text,key)=>scan(text,contexts.get(key)??{resolve:()=>undefined}),canonicalTerm:(term,key)=>renamed(term,contexts.get(key)),entries:()=>[...groups.values()].map(group=>({name:group.name,source:group.source,aliases:[...group.aliases]}))};
   }

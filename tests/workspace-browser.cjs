@@ -1,3 +1,4 @@
+const restoreCheckpoint=require('./restore-checkpoint.cjs');
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const {pathToFileURL}=require('node:url');
 let playwright;try{playwright=require('playwright');}catch{playwright=require(path.resolve(path.dirname(process.execPath),'../node_modules/playwright'));}
@@ -55,7 +56,7 @@ const artifacts=path.join(__dirname,'artifacts');fs.mkdirSync(artifacts,{recursi
       await page.locator('#save-state').click();saveFile={current:await page.locator('#current-expression').textContent(),zoom:await page.locator('#zoom-label').textContent()};
       assert.match(await page.locator('#save-feedback').textContent(),/已保存/);assert.ok(await page.locator('#restore-state').isEnabled());
       await page.locator('#step').click();await source('λz.z');await row('TWO').getByRole('button',{name:'删除函数 TWO'}).click();
-      await page.locator('#restore-state').click();assert.equal(await page.locator('#step-count').textContent(),'2');assert.equal(await page.locator('#current-expression').textContent(),saveFile.current);
+      await restoreCheckpoint(page);assert.equal(await page.locator('#step-count').textContent(),'2');assert.equal(await page.locator('#current-expression').textContent(),saveFile.current);
       assert.equal(await page.locator('#zoom-label').textContent(),saveFile.zoom);assert.equal(await page.locator('#speed').inputValue(),'1200');assert.equal(await row('TWO').count(),1);assert.ok(await page.locator('#history-details').evaluate(e=>e.open));
     });
     await check('automatic save survives reload at exact frame with undo history',async()=>{
@@ -64,16 +65,16 @@ const artifacts=path.join(__dirname,'artifacts');fs.mkdirSync(artifacts,{recursi
       assert.equal(await page.locator('#history-list li').count(),4);await page.locator('#back').click();assert.equal(await page.locator('#step-count').textContent(),'2');
     });
     await check('restoring saved running scene always pauses and can resume',async()=>{
-      await page.locator('#run').click();await page.locator('#save-state').click();const count=await page.locator('#step-count').textContent();await page.locator('#restore-state').click();
+      await page.locator('#run').click();await page.locator('#save-state').click();const count=await page.locator('#step-count').textContent();await restoreCheckpoint(page);
       assert.equal(await page.locator('#run-label').textContent(),'运行');await page.waitForTimeout(1300);assert.equal(await page.locator('#step-count').textContent(),count);
       await page.locator('#step').click();assert.equal(Number(await page.locator('#step-count').textContent()),Number(count)+1);
     });
     await check('unfinished function draft is saved and restored',async()=>{
       await page.locator('#function-name').fill('NEXT');await page.locator('#function-source').fill('λx.');await page.locator('#save-state').click();
-      await page.locator('#function-name').fill('OTHER');await page.locator('#restore-state').click();assert.equal(await page.locator('#function-name').inputValue(),'NEXT');assert.equal(await page.locator('#function-source').inputValue(),'λx.');
+      await page.locator('#function-name').fill('OTHER');await restoreCheckpoint(page);assert.equal(await page.locator('#function-name').inputValue(),'NEXT');assert.equal(await page.locator('#function-source').inputValue(),'λx.');
     });
     await check('export and import restore functions, progress, input, and frame',async()=>{
-      await page.locator('#mode-challenge').click();await page.locator('#step').click();await page.locator('#check-answer').click();
+      await page.locator('#mode-challenge').click();await source('(λx.x) (λy.y)');await page.locator('#step').click();await page.locator('#check-answer').click();
       await source(P.examples.find(e=>e.name==='加法 · 2 + 3').term);await page.locator('#step').click();await page.locator('#step').click();
       const current=await page.locator('#current-expression').textContent(),progress=await page.locator('#progress-text').textContent();
       const wait=page.waitForEvent('download');await page.locator('#export-state').click();const download=await wait;const file=path.join(artifacts,'workspace-save.json');await download.saveAs(file);exported=fs.readFileSync(file,'utf8');
@@ -82,7 +83,7 @@ const artifacts=path.join(__dirname,'artifacts');fs.mkdirSync(artifacts,{recursi
       assert.equal(await page.locator('#step-count').textContent(),'2');assert.equal(await page.locator('#current-expression').textContent(),current);assert.equal(await page.locator('#progress-text').textContent(),progress);assert.equal(await row('COPY').count(),1);
     });
     await check('edited unconverted draft and old frame restore together',async()=>{
-      await page.locator('#expression').fill('λz.');await page.locator('#save-state').click();await source('λq.q');await page.locator('#restore-state').click();
+      await page.locator('#expression').fill('λz.');await page.locator('#save-state').click();await source('λq.q');await restoreCheckpoint(page);
       assert.equal(await page.locator('#expression').inputValue(),'λz.');assert.equal(await page.locator('#step-count').textContent(),'2');assert.equal(await page.locator('#state-badge').textContent(),'已编辑 · 请转换');assert.ok(await page.locator('#step').isDisabled());
     });
     await check('invalid JSON import leaves current scene intact',async()=>{
@@ -128,7 +129,7 @@ const artifacts=path.join(__dirname,'artifacts');fs.mkdirSync(artifacts,{recursi
       await page.locator('#save-state').click();await page.reload();assert.equal(await page.locator('.function-item').count(),41);
       const stored=await page.evaluate(()=>localStorage.getItem('lambda-lab-v2'));
       await row('COUNT39').getByRole('button',{name:'删除函数 COUNT39'}).click();assert.equal(await page.locator('.function-item').count(),40);
-      await page.locator('#restore-state').click();assert.equal(await page.locator('.function-item').count(),41);
+      await restoreCheckpoint(page);assert.equal(await page.locator('.function-item').count(),41);
       await row('COUNT39').getByRole('button',{name:'删除函数 COUNT39'}).click();await upload(stored);
       await page.waitForFunction(()=>document.getElementById('save-feedback').textContent.includes('存档已导入'));
       assert.equal(await page.locator('.function-item').count(),41);assert.equal(await page.locator('#function-count').textContent(),'41 个函数');

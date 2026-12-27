@@ -1,6 +1,7 @@
 (function(root) {
   'use strict';
   const C=root.LambdaCore||require('./core.js');
+  const NaturalCompare=root.LambdaNaturalCompare||require('./natural-compare.js');
   const M=root.LambdaPolynomial||require('./polynomial.js'),D=root.LambdaDecimal||require('./decimal.js'),Meta=root.LambdaMeta||require('./meta-lambda.js');
   const I='λx.x', TRUE='λx.λy.x', FALSE='λx.λy.y';
   const TWO='λf.λx.f (f x)', THREE='λf.λx.f (f (f x))', FIVE='λf.λx.f (f (f (f (f x))))';
@@ -21,14 +22,12 @@
   const POWER=POW;
   const TETRATION=`λb h.h ((${POWER}) b) 1`;
   const PENTATION=`λb h.h ((${TETRATION}) b) 1`;
-  // The Scott list supplies one unit of fuel per successor. The continuation
-  // can return as soon as fuel runs out, even if the Church output is huge.
-  const AT_MOST=`λm n.m (λlater fuel.fuel (λrest.later rest) (${FALSE})) (λfuel.(${TRUE}))
-    (n (λrest next done.next rest) (λnext done.done))`;
+  // All natural comparisons use subtraction followed by a zero test.
+  const LEQ=NaturalCompare.closedSource;
   const FLOOR_INVERSE=`λop target start.
     ((${Y}) (λsearch candidate previous.
-      (λvalue.(${AT_MOST}) value target
-        ((${AT_MOST}) target value candidate (search ((${SUCC}) candidate) candidate))
+      (λvalue.(${LEQ}) value target
+        ((${LEQ}) target value candidate (search ((${SUCC}) candidate) candidate))
         previous)
       (op candidate))) start 0`;
   const QUOTIENT=`λn divisor.(${ZERO}) divisor (λk.k (λa b c.a) 0)
@@ -43,9 +42,9 @@
     {name:'PRED',source:PRED,meaning:'丘奇自然数前驱，零的前驱仍为零。'},
     {name:'SUB',source:'λm.λn.n PRED m',meaning:'重复取前驱，计算截断在零的自然数减法。'},
     {name:'ISZERO',source:'λn.n (λx.FALSE) TRUE',meaning:'零返回真，正自然数返回假；先检查除数。'},
-    {name:'ATMOST',source:'λm n.m (λlater fuel.fuel (λrest.later rest) FALSE) (λfuel.TRUE) (n (λrest next done.next rest) (λnext done.done))',meaning:'判断第一个丘奇自然数是否不大于第二个；用有限 Scott 标记链比较。'},
+    {name:'LE',source:NaturalCompare.namedSource,meaning:'判断第一个丘奇自然数是否不大于第二个；先做截断减法，再判断差是否为零。'},
     {name:'divzero',source:'λk.k (λa b c.a) 0',meaning:'除数为零时的错误记录，不进入状态迭代。'},
-    {name:'quotstep',source:'λn.λp.p (λr.λq.ATMOST n r (PAIR (SUB r n) (SUCC q)) (PAIR r q))',meaning:'先接收除数，再接收旧序对。给序对传入读取函数，一次读出剩余量和商；够减时调用减法、后继和序对构造器，不够减保留两个旧值。'},
+    {name:'quotstep',source:'λn.λp.p (λr.λq.LE n r (PAIR (SUB r n) (SUCC q)) (PAIR r q))',meaning:'先接收除数，再接收旧序对。给序对传入读取函数，一次读出剩余量和商；够减时调用减法、后继和序对构造器，不够减保留两个旧值。'},
     {name:'divstate',source:'λm.λn.m (quotstep n) (PAIR m 0)',meaning:'从（被除数，零商）开始，把整轮序对更新重复 m 次，返回最终二字段序对。'},
     {name:'divresult',source:'λp.p (λr.λq.λk.k TRUE r q)',meaning:'一次读取最终序对的余数和商，加上页面识别标记，避免分别读取两项而重复求值整个除法；中间状态始终是二字段序对。'},
     {name:'pairdiv',source:'λm.λn.ISZERO n divzero (divresult (divstate m n))',meaning:'序对除法入口：先检查除数，再调用状态迭代和结果封装函数。参数依次是被除数、除数。'}
@@ -55,7 +54,7 @@
   const PAIR_DIVISION=pairDivisionDefinitions.reduceRight((body,definition)=>`(λ${definition.name}.${body}) (${definition.source})`,'pairdiv');
   const rootOf=operator=>`λn degree.(${ZERO}) degree (${I})
     ((${FLOOR_INVERSE}) (λbase.(${operator}) base degree) n 1)`;
-  const logOf=operator=>`λbase n.(${AT_MOST}) base 1 (${I})
+  const logOf=operator=>`λbase n.(${LEQ}) base 1 (${I})
     ((${ZERO}) n (${I}) ((${FLOOR_INVERSE}) ((${operator}) base) n 0))`;
   const SQRT=rootOf(POWER);
   const LOG=logOf(POWER), SUPER_ROOT=rootOf(TETRATION), SUPER_LOG=logOf(TETRATION);
@@ -81,6 +80,7 @@
     { name:'Church 数字 2', term:TWO },
     { name:'S K K → I', term:SKK },
     { name:'加法 · 2 + 3', term:`(${ADD}) (${TWO}) (${THREE})` },
+    { name:'序对更新 · (3, 5) → (5, 8)', category:'基础数学',pairUpdate:true,term:`(λp.(${PAIR}) (p (${FALSE})) ((${ADD}) (p (${TRUE})) (p (${FALSE})))) ((${PAIR}) 3 5)`,expected:'λk.k 5 8',description:'在学过序对和加法之后，将旧状态(a,b)更新为(b,a+b)。构造与读取由序对负责，数值相加由加法负责。' },
     { name:'Ω · 无限循环', term:'(λx.x x) (λx.x x)' },
     { name:'防止变量捕获', term:'(λx.λy.x) y' },
     { name:'组合子 B · 连续加一 → 5', category:'组合子', term:`(λf g x.f (g x)) (${SUCC}) (${SUCC}) 3`, expected:'5', description:'B 把两个函数串起来：先执行 g，再执行 f。把两个加一组合起来，3 变成 5。' },
@@ -91,7 +91,7 @@
     { name:'前驱 · 3 − 1 → 2', category:'基础数学', term:`(${PRED}) 3`, expected:'2', description:'前驱函数去掉一次函数作用；0 的前驱仍然是 0。' },
     { name:'减法 · 5 − 2 → 3', category:'基础数学', term:`(${SUB}) 5 2`, expected:'3', description:'对 5 连续取两次前驱，得到 3。这是自然数减法，小于 0 时停在 0。' },
     { name:'零判断 · 0 = 0 → TRUE', category:'基础数学', term:`(${ZERO}) 0`, expected:TRUE, description:'把数字变成布尔选择器：输入 0 返回 TRUE，其他自然数返回 FALSE。' },
-    { name:'比较 · 2 ≤ 3 → TRUE', category:'基础数学', term:`(λm n.(${ZERO}) ((${SUB}) m n)) 2 3`, expected:TRUE, description:'自然数减法 2 − 3 截断为 0，因此零判断为真，表示 2 ≤ 3。' },
+    { name:'比较 · 2 ≤ 3 → TRUE', category:'基础数学', term:`(${LEQ}) 2 3`, expected:TRUE, description:'先做截断自然数减法2−3，得到0；再判断差是否为0，返回真，表示2≤3。与除法、逆搜索和数列共用 leq = λm.λn.iszero (sub m n)。' },
     { name:'有序对 · 读取 (3, 5) 的第二项 → 5', category:'数据结构', term:`(${PAIR}) 3 5 (${FALSE})`, expected:'5', description:'有序对也是函数：保存两个值，再用 TRUE 或 FALSE 选择第一项或第二项。这里取出 5。' },
     { name:'阶乘 · 迭代计算 3! → 6', category:'阶乘与递归', term:`(${FACTORIAL}) 3`, expected:'6', description:'用 Church 数重复更新「当前数字、累计乘积」有序对，计算 1 × 2 × 3 = 6；不需要递归。' },
     { name:'阶乘 · Y 递归计算 3! → 6', category:'阶乘与递归', term:`(${RECURSIVE_FACTORIAL}) 3`, expected:'6', description:`递归规则：0! = 1，n! = n × (n − 1)!。${recursiveHint}` },
@@ -104,15 +104,15 @@
     { name:'等比求和 · 1 + 2 + 4 + 8 → 15', category:'高等数学', term:`(${GEOMETRIC_SUM}) 2 4`, expected:'15', description:'参数 2 是公比，4 是项数。从首项 1 开始，一边乘公比一边累加，得到 15；项数为 0 时结果为 0。' },
     { name:'二项式系数和 · C(3,0) + … + C(3,3) → 8', category:'高等数学', term:`(${BINOMIAL}) 1 1 3`, expected:'8', description:`把二项式展开中的 a、b 都设为 1，实际计算第 3 行系数和 1 + 3 + 3 + 1 = 8。${recursiveHint}` },
     { name:'二项式展开 · (1 + 2)³ → 27', category:'高等数学', term:`(${BINOMIAL}) 1 2 3`, expected:'27', description:`逐项计算 Σ C(n,k) a^(n−k) b^k。这里 a=1、b=2、n=3，四项为 1、6、12、8，总和 27。${recursiveHint}` },
-    { name:'多项式 · 2x² + 3x + 1，x=2 → 15', category:'高等数学',term:M.churchExpression('EVAL',M.churchFunction([1,3,2]),'2'),expected:'15',expectedType:'rational',parameters:['输入丘奇函数 f(x)=2x² + 3x + 1','代入值 2'],description:'把待求值的函数作为第一个参数传入，程序内部完成丘奇多项式编码和求值。可以将末尾的 λx.… 换成已保存的多项式函数名。' },
+    { name:'多项式 · 2x² + 3x + 1，x=2 → 15', category:'高等数学',term:M.churchExpression('EVAL',M.churchFunction([1,3,2]),'2'),expected:'15',parameters:['输入丘奇函数 f(x)=2x² + 3x + 1','代入值 2'],description:'将输入值直接应用到原多项式函数，返回它本来的计算结果。示例返回丘奇数15；可以将输入函数换成已保存的函数名，不提取系数列表。' },
     { name:'符号求导并求值 · (x² + 3x)′，x=2 → 7', category:'高等数学',term:M.churchExpression('DERIVATIVE',M.churchFunction([0,3,1]),'2'),expected:'7',expectedType:'rational',parameters:['输入丘奇函数 f(x)=x² + 3x','代入值 2'],description:'原式：x² + 3x。程序直接接收普通丘奇多项式函数，在内部编码、生成导函数，再代入求值。参数中的数字按丘奇自然数解释。' },
     { name:'定积分 · ∫₀³ 2x dx → 9', category:'高等数学',term:M.churchExpression('DEFINITE',M.churchFunction([0,2]),'0','3'),expected:'9',expectedType:'rational',parameters:['输入丘奇函数 f(x)=2x','积分下限 0','积分上限 3'],description:'被积函数 f(x)=2x。积分程序内部先编码输入函数，再生成原函数 F(x)=x²，最后计算 F(上限)−F(下限)。输入函数需为自然数系数多项式，端点需为自然数且下限≤上限。' },
     { name:'生成导函数 · x² + 3x → 2x + 3', category:'高等数学',term:M.churchExpression('DIFF',M.churchFunction([0,3,1])),expected:'2x + 3',expectedType:'polynomial',parameters:['输入丘奇函数 f(x)=x² + 3x'],description:'原式：x² + 3x。把普通丘奇函数 λx.… 作为末尾参数传入，求导函数内部完成编码和求导，生成导函数 2x + 3。输入函数需为自然数系数多项式。' },
     { name:'生成原函数 · 2x → x²（C=0）', category:'高等数学',term:M.churchExpression('INTEGRATE',M.churchFunction([0,2])),expected:'x²',expectedType:'polynomial',parameters:['输入丘奇函数 f(x)=2x'],description:'输入被积函数 f(x)=2x，把它的丘奇 λ 函数放到末尾。程序内部编码并积分，返回表示原函数 F(x)=x² 的系数表，积分常数取 0。输入函数需为自然数系数多项式。' },
-    { name:'列表小数加法 · 0.1 + 0.2 → 0.3', category:'列表小数四则', encoding:'decimal',term:D.expression('ADD',["0.1","0.2"]),decimalOperation:'ADD',operands:["0.1","0.2"],expected:'0.3',expectedType:'decimal',description:'组合子 B 把「取较大的小数位数」和「补零对齐」接起来。例如 1.2 和 0.03 对齐为 1.20 和 0.03。对齐后同号逐位加，异号用大绝对值减小绝对值。结果保留全部有效位数。' },
-    { name:'列表小数减法 · 1 − 2 → −1', category:'列表小数四则', encoding:'decimal',term:D.expression('SUB',["1","2"]),decimalOperation:'SUB',operands:["1","2"],expected:'-1',expectedType:'decimal',description:'默认整数也采用列表编码。先比较绝对值，再逐位借位并确定符号，结果为负数−1。' },
-    { name:'列表小数乘法 · 0.2 × 0.3 → 0.06', category:'列表小数四则', encoding:'decimal',term:D.expression('MUL',["0.2","0.3"]),decimalOperation:'MUL',operands:["0.2","0.3"],expected:'0.06',expectedType:'decimal',description:'逐位竖式相乘，小数位数相加，结果为精确0.06。' },
-    { name:'列表小数除法 · 1 ÷ 8 → 0.125', category:'列表小数四则', encoding:'decimal',term:D.expression('DIV',["1","8"]),decimalOperation:'DIV',operands:["1","8"],expected:'0.125',expectedType:'decimal',description:'用十进制长除法生成小数数字。精度至少3位时结果精确为0.125；输出按所给位数截断，近似标记只在内部使用。选择快速运行可保留全部归约步骤。' }
+    { name:'列表小数加法 · 0.1 + 0.2 → 0.3', category:'列表小数四则', encoding:'decimal',term:D.expression('ADD',["0.1","0.2"]),decimalOperation:'ADD',operands:["0.1","0.2"],expected:'0.3',expectedType:'decimal',description:'直接读取三字段小数，对齐小数位数，在原丘奇数位列表上逐位进位；异号时比较绝对值并借位相减。结果仍是三字段小数，保留全部有效数位。' },
+    { name:'列表小数减法 · 1 − 2 → −1', category:'列表小数四则', encoding:'decimal',term:D.expression('SUB',["1","2"]),decimalOperation:'SUB',operands:["1","2"],expected:'-1',expectedType:'decimal',description:'直接翻转第二个三字段小数的符号，再在原丘奇数位列表上执行加减与借位；1−2得到负数−1。' },
+    { name:'列表小数乘法 · 0.2 × 0.3 → 0.06', category:'列表小数四则', encoding:'decimal',term:D.expression('MUL',["0.2","0.3"]),decimalOperation:'MUL',operands:["0.2","0.3"],expected:'0.06',expectedType:'decimal',description:'直接对原丘奇数位列表计算部分积，按位权累计，小数位数相加；全程保留三字段编码，0.2×0.3精确得到0.06。' },
+    { name:'列表小数除法 · 1 ÷ 8 → 0.125', category:'列表小数四则', encoding:'decimal',term:D.expression('DIV',["1","8"]),decimalOperation:'DIV',operands:["1","8"],expected:'0.125',expectedType:'decimal',description:'直接对三字段小数的丘奇数位列表做长除，从高位逐位带入余数。首个参数指定输出位数，精度3位得到0.125，2位得到0.12；除数零报告错误。' }
   ];
   const list123=churchList([1,2,3]);
   examples.push(
@@ -173,57 +173,36 @@
     advancedDecimal('双曲余弦 · cosh(0.5)','COSH',['0.5'],'1.127625',hyperbolicNote),
     advancedDecimal('双曲正切 · tanh(0.5)','TANH',['0.5'],'0.462117',hyperbolicNote)
   );
-  examples.push({name:'λ解释器 · 编码 → 解释 → 还原表达式',category:'高等数学',encoding:'church',metaInterpreter:true,metaInput:'(λx.λy.x) y',term:Meta.compile('(λx.λy.x) y'),expected:'λz.y',description:'先把输入表达式编码成语法数据，再用λ主函数解释，最后由λ解码器还原为普通表达式。本例得到 λz.y，自由变量y保持自由。'});
+  examples.push({name:'λ解释器 · 编码 → 解释 → 还原表达式',category:'高等数学',encoding:'church',metaInterpreter:true,metaInput:'(λx.λfreevar.x) freevar',term:Meta.compile('(λx.λfreevar.x) freevar'),expected:'λz.freevar',description:'先把输入表达式编码成语法数据，再用λ主函数解释，最后由λ解码器还原为普通表达式。本例得到 λz.freevar，自由变量 freevar 保持自由。'});
   examples.push({name:'后继 · 3 + 1 → 4',category:'基础数学',encoding:'church',successor:true,term:`(${SUCC}) 3`,expected:'4',parameters:['丘奇自然数 n = 3'],description:'丘奇后继函数 succ 把数字的迭代次数增加一次。3 次函数作用变成 4 次；可把末尾参数改为 0、1 或其他丘奇自然数。'});
-  const capsuleHelpers=[
-    ['S','λf g x.f x (g x)'],['B','λf g x.f (g x)'],['C','λf x y.f y x'],['W','λf x.f x x'],
-    ['TRUE',TRUE],['FALSE',FALSE],['SUCC',SUCC],['ADD',ADD],['MUL',MULT],['PAIR',PAIR],
-    ['SECOND','λp.p FALSE'],['HEAD',HEAD],['MAP',MAP],['BINOM',BINOMIAL]
-  ].map(([name,source])=>({name,source,meaning:'封装函数内部使用的辅助定义。'}));
-  function capsule(prefix,name,parameters,body,description){
-    const example=examples.find(item=>item.name.startsWith(prefix));if(!example)throw new Error('缺少封装示例：'+prefix);
-    const source=parameters.reduceRight((text,param)=>`λ${param.name}.${text}`,body),registry=new Map(capsuleHelpers.map(entry=>[entry.name,entry])),symbols=[],seen=new Set();
-    function dependency(key){if(seen.has(key)||!registry.has(key))return;seen.add(key);const entry=registry.get(key);for(const child of C.freeVars(C.parse(entry.source)))dependency(child);symbols.push(entry);}
-    let term=C.parse(source);for(const key of C.freeVars(term))dependency(key);
-    for(const entry of [...symbols].reverse())term=C.substitute(term,entry.name,C.parse(entry.source));
-    const args=parameters.filter(param=>param.value!==undefined).map(param=>param.value);
-    example.term=`(${C.format(term)})${args.length?' '+args.map(arg=>'('+arg+')').join(' '):''}`;
-    example.description=description;
-    example.parameters=parameters.filter(param=>param.value!==undefined).map(param=>param.role+' '+param.value);
-    example.capsule={name,source,symbols:[...symbols,{name,source,meaning:description}],compact:name+(args.length?' '+args.join(' '):''),inputs:parameters.filter(param=>param.value!==undefined).map(param=>({name:param.name,value:param.value,encoding:param.encoding??'丘奇自然数',role:param.role}))};
-  }
-  capsule('S K K','skkid',[{name:'x',role:'实际数据'}],'S TRUE TRUE x','skkid 把 S、K、K 的组合固定在函数内部；它本身就是恒等函数，可以直接接收一个实际数据。');
-  capsule('组合子 B','twostep',[{name:'n',value:'3',role:'原自然数'}],'B SUCC SUCC n','twostep 在内部固定两个后继函数，用 B 组合起来；外面只传数字，把3变成5。');
-  capsule('组合子 C','swappick',[{name:'a',value:'2',role:'第一项'},{name:'b',value:'3',role:'第二项'}],'C TRUE a b','swappick 在内部固定选择器并调用 C 交换参数，外面只传两个实际数据；本例选出3。');
-  capsule('组合子 W','square',[{name:'n',value:'3',role:'原自然数'}],'W MUL n','square 在内部固定丘奇乘法并调用 W 复制输入；外面只传数字，3得到9。');
-  capsule('有序对','picksecond',[{name:'a',value:'3',role:'第一项'},{name:'b',value:'5',role:'第二项'}],'SECOND (PAIR a b)','picksecond 在内部构造序对并选择第二项，外面只传两个数据，不用再传选择器。');
-  capsule('丘奇列表 · 首项','headzero',[{name:'l',value:'[1,2,3]',encoding:'丘奇列表',role:'原列表'}],'HEAD l 0','headzero 在内部固定空表默认值0，只传一张列表即可取首项；空表返回0。');
-  capsule('丘奇列表 · 映射','incmap',[{name:'l',value:'[1,2,3]',encoding:'丘奇列表',role:'原列表'}],'MAP SUCC l','incmap 在内部固定后继函数并调用映射，外面只传列表，每个丘奇数都增加一。');
-  capsule('丘奇列表 · 折叠求和','sumlist',[{name:'l',value:'[1,2,3]',encoding:'丘奇列表',role:'原列表'}],'l ADD 0','sumlist 在内部固定加法和初值0，只传列表即可求和；空表返回0。');
-  capsule('丘奇列表 · 折叠乘积','prodlist',[{name:'l',value:'[1,2,3]',encoding:'丘奇列表',role:'原列表'}],'l MUL 1','prodlist 在内部固定乘法和初值1，只传列表即可求乘积；空表返回1。');
-  capsule('二项式系数和','binomsum',[{name:'n',value:'3',role:'二项式展开次数'}],'BINOM 1 1 n','binomsum 在内部把两个底数固定为1，只传展开次数，即可求这一行二项式系数之和。');
-  const reciprocal=examples.find(example=>example.name.startsWith('倒数 ·'));
-  reciprocal.fixedNumerator=true;
-  reciprocal.description='reciprocal 在内部固定分子为列表小数1，外部只传输出小数位数与要求倒数的数。';
   const Sequences=root.LambdaSequences||require('./sequences.js');
   examples.push(...Sequences.builtins.map(Sequences.example));
   const BooleanCircuits=root.LambdaBooleanCircuits||require('./boolean-circuits.js');
   examples.push(...BooleanCircuits.examples);
   const ListOperations=root.LambdaListOperations||require('./list-operations.js');
   examples.push(...ListOperations.examples);
+  const Numeric=root.LambdaNumeric||require('./numeric.js');
+  examples.push(...Numeric.examples);
+  const Recurrences=root.LambdaRecursiveSequences||require('./recursive-sequences.js');
+  examples.push(...Recurrences.examples);
   // Both menus use this curriculum. Keep prerequisites before the programs
   // that use them, rather than leaving newer examples at the end.
   const curriculum=[
     ['入门',['恒等函数','TRUE','FALSE','Church 数字','防止变量捕获']],
     ['数据结构',['有序对']],
-    ['布尔逻辑与电路',BooleanCircuits.examples.map(example=>example.name)],
-    ['基础数学',['后继','加法','乘法','乘方','零判断','前驱','减法','比较','序对除法','整数除法']],
+    ['基础数学',['后继','加法','序对更新','乘法','乘方','零判断','前驱','减法','比较','序对除法','整数除法']],
+    ['整数运算',Numeric.examples.filter(example=>example.category==='整数运算').map(example=>example.name)],
+    ['有理数运算',Numeric.examples.filter(example=>example.category==='有理数运算').map(example=>example.name)],
     ['组合子',['组合子 B','组合子 C','组合子 W','S K K']],
     ['丘奇列表',['丘奇列表 · 空表','丘奇列表 · 头部插入','丘奇列表 · 判空 []','丘奇列表 · 判空 [1','丘奇列表 · 首项','丘奇列表 · 长度',...ListOperations.examples.filter(example=>example.category==='丘奇列表').map(example=>example.name),'丘奇列表 · 折叠求和','丘奇列表 · 折叠乘积','丘奇列表 · 映射','丘奇列表 · 拼接','丘奇列表 · 尾部','丘奇列表 · 反转','丘奇列表 · 过滤']],
+    ['布尔逻辑与电路',BooleanCircuits.examples.map(example=>example.name)],
     ['二进制列表',ListOperations.examples.filter(example=>example.category==='二进制列表').map(example=>example.name)],
+    ['数位编码',Recurrences.examples.filter(example=>example.category==='数位编码').map(example=>example.name)],
     ['归约与终止',['Ω']],
     ['阶乘与递归',['阶乘 · 迭代','阶乘 · Y','斐波那契']],
     ['列表小数四则',['列表小数加法','列表小数减法','列表小数乘法','列表小数除法']],
+    ['小数进阶',Numeric.examples.filter(example=>example.category==='小数进阶').map(example=>example.name)],
+    ['递推数列',Recurrences.examples.filter(example=>example.category==='递推数列').map(example=>example.name)],
     ['无限列表',['A000004','A000012','A001477','A000027','A005843','A000290','A000578','A000079','A000217','A000142','A000045','A000040']],
     ['高等数学',['自然数求和','平方和','立方和','等比求和','排列数','组合数','二项式系数和','二项式展开','开根号','对数','多项式','符号求导','生成导函数','生成原函数','定积分','超幂','超对数','超根号','超超幂','超超对数','超超根号','λ解释器']],
     ['高等小数',['取负','绝对值','小数二进制左移','小数二进制右移','带符号除法','倒数','幂函数','开根号','正弦','余弦','正切','双曲正弦','双曲余弦','双曲正切']]
@@ -244,44 +223,40 @@
     return ar[0]-br[0]||ar[1]-br[1];
   });
   const levels = [
-    { id:1, name:'原样返回', topic:'恒等函数', description:'让恒等函数接收一个函数，看看它如何把输入原样返回。', start:'(λx.x) (λy.y)', target:I, targetLabel:'I · 恒等函数', hint:'λx.x 会把参数直接返回。点击「单步」，观察 x 被整个参数替换。' },
-    { id:2, name:'选择第一个', topic:'布尔值', description:'两个函数交给 TRUE；归约后应只留下第一个。', start:`(${TRUE}) (${I}) (${TRUE})`, target:I, targetLabel:'I · 恒等函数', hint:'λx.λy.x 接收两个参数，只保留第一个。第二个参数可以是任意式。' },
+    { id:1, name:'原样返回', topic:'恒等函数', description:'编写一个只接收一个参数、并把这个参数原样返回的函数。绑定变量的名称可以自己选择。', start:'(λx.x) (λy.y)', target:I, targetLabel:'I · 恒等函数', hint:'先想清楚需要绑定几个参数，再检查函数体使用的是哪个变量。可以自行构造应用，观察替换前后的行为。' },
+    { id:2, name:'选择第一个', topic:'布尔值', description:'编写一个接收两个参数、返回第一个参数的选择器。验证的是选择器本身，不用额外给它传入测试参数。', start:`(${TRUE}) (${TRUE}) (${I})`, target:TRUE, targetLabel:'TRUE · 选择第一个', hint:'两个参数需要分别绑定。检查函数体保留的是前一个还是后一个参数；绑定变量叫什么名字不影响判定。' },
     { id:3, name:'翻转真假', topic:'函数组合', description:'将 TRUE 交给 NOT，观察取反后函数的行为。', start:`(λb.b (${FALSE}) (${TRUE})) (${TRUE})`, target:FALSE, targetLabel:'FALSE · 选择第二个', hint:'布尔值本身是一个选择器。NOT 把 FALSE 放在第一位，把 TRUE 放在第二位。' },
     { id:4, name:'再走一步', topic:'Church 数', description:'将 2 交给后继函数，归约到没有可归约项。', start:`(${SUCC}) (${TWO})`, target:THREE, targetLabel:'Church 数字 3', hint:'数字 n 表示重复 n 次。「加一」会在 n 次作用之外，再套上一层 f。' },
-    { id:5, name:'让函数相加', topic:'Church 加法', description:'不用宿主语言的数字运算，只靠函数计算 2 + 3。', start:`(${ADD}) (${TWO}) (${THREE})`, target:FIVE, targetLabel:'Church 数字 5', hint:'m f (n f x)：先把 f 作用 n 次，再继续作用 m 次。运行到正规形后验证答案。' },
+    { id:5, name:'让函数相加', topic:'Church 加法', description:'不用宿主语言的数字运算，只靠函数计算 2 + 3。', start:`(${ADD}) (${TWO}) (${THREE})`, target:FIVE, targetLabel:'Church 数字 5', hint:'追踪两个数字分别让同一个函数重复几次。外层参数替换完后，还要检查函数体。' },
     { id:6, name:'组合子的配合', topic:'S K K', description:'将两个 K 组合子交给 S，找出最终得到的函数。', start:SKK, target:I, targetLabel:'I · 恒等函数', hint:'先把两个 K 代入 S，追踪它们如何接收同一个参数。即使外层已经是 λ，也要继续归约函数体。' },
     { id:7, name:'交换参数', topic:'组合子 C', description:'交换 TRUE 的两个输入，从 2 和 3 中选出原来的第二项。', start:`(λf x y.f y x) (${TRUE}) 2 3`, target:'3', targetLabel:'Church 数字 3', hint:'先代入 f=TRUE，再跟踪两个输入在交换后的位置。暂时不要展开输入数字。' },
-    { id:8, name:'连续加一', topic:'组合子 B', description:'把两个加一函数串起来，将 1 作为最初输入。', start:`(λf g x.f (g x)) (${SUCC}) (${SUCC}) 1`, target:'3', targetLabel:'Church 数字 3', hint:'B f g x = f (g x)。先计算里面的加一，再计算外面的加一。' },
+    { id:8, name:'连续加一', topic:'组合子 B', description:'把两个加一函数串起来，将 1 作为最初输入。', start:`(λf g x.f (g x)) (${SUCC}) (${SUCC}) 1`, target:'3', targetLabel:'Church 数字 3', hint:'先追踪输入如何交给内层函数，再看它的输出怎样成为外层函数的输入。' },
     { id:9, name:'深入函数内部', topic:'λ 内部归约', description:'外层没有参数可接收，函数体里面仍然可以继续归约。', start:'λz.(λx.x) z', target:I, targetLabel:'I · 恒等函数', hint:'外层 λ 没有参数也能继续归约。先找到 λz 内部的应用，再用它的参数替换绑定变量。' },
     { id:10, name:'保护自由变量', topic:'避免变量捕获', description:'把自由变量 y 传入一个含有 λy 的函数，保留它的自由身份。', start:'(λx.λy.x) y', target:'λz.y', targetLabel:'返回自由变量 y', hint:'先把内部绑定的 y 改名，再替换 x。检查原本自由的 y 是否仍然自由，避免被内部 λ 捕获。' },
     { id:11, name:'两者都为真', topic:'布尔逻辑与', description:'计算 TRUE 与 FALSE 的逻辑与，观察两个选择器的配合。', start:`(λp q.p q p) (${TRUE}) (${FALSE})`, target:FALSE, targetLabel:'FALSE · 假', hint:'p 为真时选择 q；p 为假时保留 p。这里只有一个输入为真。' },
     { id:12, name:'有一个为真', topic:'布尔逻辑或', description:'计算 FALSE 与 TRUE 的逻辑或，观察第一个选择器选中了哪个分支。', start:`(λp q.p p q) (${FALSE}) (${TRUE})`, target:TRUE, targetLabel:'TRUE · 真', hint:'p 为假时选择 q。先确定被选择的分支，再继续归约该分支。' },
     { id:13, name:'布尔取反', topic:'布尔 NOT', description:'对 FALSE 取反，观察最终函数如何选择参数。', start:`(λb.b (${FALSE}) (${TRUE})) (${FALSE})`, target:TRUE, targetLabel:'TRUE · 真', hint:'取反函数把两个候选分支交换了位置。观察 FALSE 会选中哪个分支，再继续归约。' },
     { id:14, name:'取出第一项', topic:'有序对', description:'将 2 和 5 保存在函数里，再取出第一项。', start:`(${PAIR}) 2 5 (${TRUE})`, target:'2', targetLabel:'Church 数字 2', hint:'有序对把两个值交给选择器。TRUE 选择第一项。' },
-    { id:15, name:'取出第二项', topic:'有序对', description:'使用另一个选择器，从同一个有序对中取出第二项。', start:`(${PAIR}) 2 5 (${FALSE})`, target:'5', targetLabel:'Church 数字 5', hint:'FALSE 选择第二项。观察有序对如何展开为一次函数调用。' },
-    { id:16, name:'重复中的重复', topic:'Church 乘法', description:'将重复 3 次的操作再重复 2 次，计算 2 × 3。', start:`(${MULT}) 2 3`, target:'6', targetLabel:'Church 数字 6', hint:'乘法 λm n f.m (n f) 把 n 次操作看成一个整体，再重复 m 次。' },
-    { id:17, name:'让数字作用于数字', topic:'Church 乘方', description:'让指数 3 作用在底数 2 上，计算 2³。', start:`(${POW}) 2 3`, target:'8', targetLabel:'Church 数字 8', hint:'Church 乘方写成 λb.λe.λf.λx.e b f x，保留结果参数，指数为0也会得到标准丘奇数1。' },
+    { id:15, name:'取出第二项', topic:'有序对', description:'将 2 和 5 保存在有序对中，编写表达式读取它的第二项。', start:`(${PAIR}) 2 5 (${FALSE})`, target:'5', targetLabel:'Church 数字 5', hint:'FALSE 选择第二项。观察有序对如何展开为一次函数调用。' },
+    { id:16, name:'重复中的重复', topic:'Church 乘法', description:'将重复 3 次的操作再重复 2 次，计算 2 × 3。', start:`(${MULT}) 2 3`, target:'6', targetLabel:'Church 数字 6', hint:'把一组重复操作看成整体，再追踪外层数字把这组操作重复了几次。' },
+    { id:17, name:'让数字作用于数字', topic:'Church 乘方', description:'让指数 3 作用在底数 2 上，计算 2³。', start:`(${POW}) 2 3`, target:'8', targetLabel:'Church 数字 8', hint:'注意指数在应用中的位置：它重复使用的是底数这个函数。参数代入后继续检查内部的应用。' },
     { id:18, name:'向后一步', topic:'Church 前驱', description:'从数字 3 中去掉一次函数作用，观察前驱函数如何实现这一步。', start:`(${PRED}) 3`, target:'2', targetLabel:'Church 数字 2', hint:'前驱借助中间状态，让最终的函数作用少执行一次。' },
     { id:19, name:'连续后退', topic:'Church 减法', description:'对 5 连续取两次前驱，计算自然数减法 5 − 2。', start:`(${SUB}) 5 2`, target:'3', targetLabel:'Church 数字 3', hint:'把前驱函数重复 2 次。此阶段使用 Church 自然数，下阶段再进入负数与小数。' },
-    { id:20, name:'辨认零', topic:'零判断', description:'判断 Church 数字 0 是否为零，将结果归约成布尔选择器。', start:`(${ZERO}) 0`, target:TRUE, targetLabel:'TRUE · 真', hint:'看输入数字会让传入的操作执行几次，再观察初始选择器是否被替换。' },
+    { id:20, name:'辨认零', topic:'零判断', behavior:'iszero', description:'编写一个接收丘奇自然数的判零函数：零返回真，正数返回假。验证时会分别传入零和多个不同的正数。', start:`(${I}) (${ZERO})`, target:ZERO, targetLabel:'判零函数', hint:'考虑零次重复与至少一次重复有什么区别。不要只返回一个固定的布尔值，要让结果随输入改变。' },
     { id:21, name:'精确的小数加法', topic:'列表小数', encoding:'decimal', description:'用逐位进位计算 0.1 + 0.2，观察小数位如何对齐。长表达式可点击「快速运行」。', start:D.expression('ADD',["0.1","0.2"]),decimalOperation:'ADD',operands:["0.1","0.2"], target:'0.3', targetType:'decimal', targetLabel:'精确小数 0.3', hint:'小数点位置先对齐，再对数字列表逐位相加。快速运行仍保留全部归约步骤。' },
     { id:22, name:'跨过零', topic:'带符号减法', encoding:'decimal', description:'计算 1 − 2，让结果从自然数走到负数。', start:D.expression('SUB',["1","2"]),decimalOperation:'SUB',operands:["1","2"], target:'-1', targetType:'decimal', targetLabel:'精确小数 −1', hint:'比较两个绝对值，按较大值减较小值，然后确定负号。' },
     { id:23, name:'小数点往哪里走', topic:'列表乘法', encoding:'decimal', description:'计算 0.2 × 0.3，观察数字乘积与小数位数共同决定结果。', start:D.expression('MUL',["0.2","0.3"]),decimalOperation:'MUL',operands:["0.2","0.3"], target:'0.06', targetType:'decimal', targetLabel:'精确小数 0.06', hint:'先对数字列表做竖式乘法，再把两个输入的小数位数相加，确定结果的小数点位置。' },
     { id:24, name:'除到刚刚好', topic:'十进制长除法', encoding:'decimal', decimalPlaces:3, description:'计算 1 ÷ 8。本关预置3位小数，运行后必须得到精确结果。建议快速运行。', start:D.expression('DIV',["1","8"],3),decimalOperation:'DIV',operands:["1","8"], target:'0.125', targetType:'decimal', targetLabel:'精确小数 0.125', hint:'每一步把余数扩大十倍，再求下一位。观察余数何时归零；有近似标记的结果不能通过精确答案验证。' },
     { id:25, name:'正负相遇', topic:'带符号加法', encoding:'decimal', description:'计算 −1.2 + 0.5，保留正确符号和小数位置。', start:D.expression('ADD',["-1.2","0.5"]),decimalOperation:'ADD',operands:["-1.2","0.5"], target:'-0.7', targetType:'decimal', targetLabel:'精确小数 −0.7', hint:'符号不同的加法等价于绝对值相减；较大的绝对值来自负数。' },
-    { id:26, name:'从三个里选两个', topic:'组合数', strategy:'normal', direction:'left', description:'用帕斯卡递推计算 C(3,2)，不计选择顺序。本关预设从左到右正规序。', start:`(${CHOOSE}) 3 2`, target:'3', targetLabel:'Church 数字 3', hint:`C(n,0)=1，C(0,k)=0，其余拆成两个较小的组合数。${recursiveHint}` },
+    { id:26, name:'从三个里选两个', topic:'组合数', strategy:'normal', direction:'left', description:'用帕斯卡递推计算 C(3,2)，不计选择顺序。本关预设从左到右正规序。', start:`(${CHOOSE}) 3 2`, target:'3', targetLabel:'Church 数字 3', hint:`先检查递归终止分支，未终止时跟踪两个子问题的参数如何变小。${recursiveHint}` },
     { id:27, name:'三个数的连乘', topic:'迭代阶乘', description:'用有序对保存当前数字与累积乘积，真正算出 3!。', start:`(${FACTORIAL}) 3`, target:'6', targetLabel:'Church 数字 6', hint:'从 (0,1) 开始：当前数字加一，再让累计乘积乘以这个新数字。重复更新三次，最后取出乘积。' },
-    { id:28, name:'生成导函数', topic:'符号求导', description:'输入输入丘奇函数 x² + 3x，在求导程序内部编码并生成导函数。',start:M.churchExpression('DIFF',M.churchFunction([0,3,1])), target:'2x + 3', targetType:'polynomial', targetLabel:'导函数 2x + 3', hint:'输入函数是末尾的独立参数。编码得到降序系数 [1,3,0] 后，按原次数乘系数并去掉常数项。' },
-    { id:29, name:'生成原函数', topic:'符号积分', description:'输入输入丘奇函数 λx.x，在积分程序内部编码并生成原函数，积分常数取 0。',start:M.churchExpression('INTEGRATE','λx.x'), target:'1/2x²', targetType:'polynomial', targetLabel:'原函数 ½x²（C=0）', hint:'逐项让次数加一、系数除以新次数，最后追加积分常数 0。分数系数使用有理数编码。' },
-    { id:30, name:'最后一关：曲线下面积', topic:'定积分', description:'输入输入丘奇函数 2x 和积分上下限，程序内部编码、积分，再计算端点差。',start:M.churchExpression('DEFINITE',M.churchFunction([0,2]),'0','3'), target:'9', targetType:'rational', targetLabel:'有理数 9', hint:'三个末尾参数依次是被积函数、下限、上限。先生成原函数系数，再代入端点相减。' }
+    { id:28, name:'生成导函数', topic:'符号求导', description:'输入丘奇函数 x² + 3x，在求导程序内部编码并生成导函数。',start:M.churchExpression('DIFF',M.churchFunction([0,3,1])), target:'2x + 3', targetType:'polynomial', targetLabel:'导函数 2x + 3', hint:'先找到末尾的输入函数，追踪它如何被编码为系数。观察每项的次数和系数怎样变化，以及常数项如何处理。' },
+    { id:29, name:'生成原函数', topic:'符号积分', description:'输入丘奇函数 λx.x，在积分程序内部编码并生成原函数，积分常数取 0。',start:M.churchExpression('INTEGRATE','λx.x'), target:'1/2x²', targetType:'polynomial', targetLabel:'原函数 ½x²（C=0）', hint:'观察每项的新次数如何决定新系数。系数不一定是整数，留意程序怎样保存分数。' },
+    { id:30, name:'最后一关：曲线下面积', topic:'定积分', description:'编写表达式，计算丘奇函数 2x 从下限 0 到上限 3 的定积分；在程序内部编码、积分，再计算端点差。',start:M.churchExpression('DEFINITE',M.churchFunction([0,2]),'0','3'), target:'9', targetType:'rational', targetLabel:'有理数 9', hint:'先区分被积函数、下限和上限三个参数。追踪两个端点分别进入哪一次函数调用，注意相减顺序。' }
   ];
   const stages=['入门五关','函数与绑定','逻辑与数据','自然数进阶','列表小数','高等数学'].map((name,index)=>({id:index+1,name,levelIds:levels.slice(index*5,index*5+5).map(l=>l.id)}));
-  function reciprocalSource(item,precision){
-    const fn=C.L('p',C.L('a',C.A(C.A(C.A(D.genericProgram('DIV'),C.V('p')),D.encodeLiteral('1')),C.V('a'))));
-    return '('+C.format(fn)+') '+precision+'_church '+item.operands[1]+'_decimal';
-  }
-  function rawSourceFor(item,precision=item.decimalPlaces??6){if(item.fixedNumerator)return reciprocalSource(item,precision);return C.explicitLambdas(item.decimalOperation?D.expression(item.decimalOperation,item.operands.map((value,index)=>item.operandEncodings?.[index]==='church'?`${value}_church`:value),precision):item.term??item.start);}
-  function rawInputSourceFor(item,precision=item.decimalPlaces??6){if(item.fixedNumerator)return reciprocalSource(item,precision);if(item.booleanCircuit)return C.explicitLambdas(BooleanCircuits.inputSource(item));if(item.sequenceId)return Sequences.program(item.sequenceId,{start:item.sequenceStart,count:item.sequenceCount}).source;return C.explicitLambdas(item.decimalOperation?D.expression(item.decimalOperation,item.operands.map((value,index)=>`${value}_${item.operandEncodings?.[index]??'decimal'}`),precision):rawSourceFor(item,precision));}
+  function rawSourceFor(item,precision=item.decimalPlaces??6){return C.explicitLambdas(item.decimalOperation?D.expression(item.decimalOperation,item.operands.map((value,index)=>item.operandEncodings?.[index]==='church'?`${value}_church`:value),precision):item.term??item.start);}
+  function rawInputSourceFor(item,precision=item.decimalPlaces??6){if(item.booleanCircuit)return C.explicitLambdas(BooleanCircuits.inputSource(item));if(item.sequenceId)return Sequences.program(item.sequenceId,{start:item.sequenceStart,count:item.sequenceCount}).source;return C.explicitLambdas(item.decimalOperation?D.expression(item.decimalOperation,item.operands.map((value,index)=>`${value}_${item.operandEncodings?.[index]??'decimal'}`),precision):rawSourceFor(item,precision));}
   function callParts(item,precision=item.decimalPlaces??6){
     const source=rawInputSourceFor(item,precision),literals=new Map();let prefix='entryLiteral';while(source.includes(prefix))prefix+="'";
     if(/^[λ\\]/.test(source.trim()))return {head:source,args:[]};
@@ -300,7 +275,10 @@
   }
   function naming(){return root.LambdaGuideNames||(typeof require==='function'?require('./guide-names.js'):null);}
   function sourceFor(item,precision=item.decimalPlaces??6){const raw=rawSourceFor(item,precision);return naming()?.catalog().source(raw,item.name)??raw;}
-  function programFor(item,precision=item.decimalPlaces??6){const raw=rawInputSourceFor(item,precision),catalog=naming()?.catalog();return catalog?.program(raw,item.name)??{source:raw,call:raw,definitions:[]};}
+  function programFor(item,precision=item.decimalPlaces??6){const raw=rawInputSourceFor(item,precision),catalog=naming()?.catalog();const program=catalog?.program(raw,item.name)??{source:raw,call:raw,definitions:[]};
+    // Keep decimal algorithms as closed local bindings: eagerly substituting
+    // shared arithmetic helpers duplicates their bodies at every use site.
+    return item.decimalOperation&&catalog?{...program,source:catalog.source(raw,item.name)}:program;}
   function inputSourceFor(item,precision=item.decimalPlaces??6){return programFor(item,precision).source;}
   function prepare(term,functions=[]){
     const library=root.LambdaLibrary||(typeof require==='function'?require('./library.js'):null);
@@ -311,7 +289,6 @@
     return library?library.linkHelpersInPlace(term,[],{declaredOnly:true}):term;
   }
   function parametersFor(item,precision=item.decimalPlaces??6){
-    if(item.fixedNumerator)return ['输出小数位数 '+precision+'_church','要求倒数的小数 '+item.operands[1]+'_decimal'];
     if(item.sequenceId)return [`起始下标 ${item.sequenceStart}_church`,`读取项数 ${item.sequenceCount}_church`];
     if(item.parameters)return item.parameters;
     const labels={ADD:['第一个加数','第二个加数'],DIV:['被除数','除数'],POW:['底数','指数'],SQRT:['根号内的数'],SHL:['原小数'],SHR:['原小数']}[item.decimalOperation];

@@ -43,7 +43,7 @@ process.env.PORT='0';const server=require('../scripts/serve.cjs');
         await source('[3]','3_Box');assert.equal(await page.locator('#input-format-title').textContent(),'输入形式 · [3]');
       });
       await check(`${width}px formats survive backup, clear and import`,async()=>{
-        const pending=page.waitForEvent('download');await page.locator('#clear-all').click();const download=await pending,backup=fs.readFileSync(await download.path(),'utf8');
+        const pending=page.waitForEvent('download');await page.locator('#clear-all').click();await page.waitForFunction(()=>!document.getElementById('clear-all').disabled);const download=await pending,backup=fs.readFileSync(await download.path(),'utf8');
         assert.equal(await page.locator('#input-format').inputValue(),'{n}_church');
         await page.locator('#import-file').setInputFiles({name:'input-formats.json',mimeType:'application/json',buffer:Buffer.from(backup)});
         await page.waitForFunction(()=>document.getElementById('number-encoding').value==='custom:Box');await source('[3]','3_Box');

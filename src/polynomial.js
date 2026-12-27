@@ -64,7 +64,7 @@
  }
  const churchPrograms={
   ENCODE:compile('λfunction.encodepoly function'),
-  EVAL:compile('λfunction x.evalpoly (encodepoly function) x'),
+  EVAL:'λfunction.λx.function x',
   DIFF:compile('λfunction.diff (encodepoly function)'),
   INTEGRATE:compile('λfunction.integ (encodepoly function)'),
   DERIVATIVE:compile('λfunction x.evalpoly (diff (encodepoly function)) x'),
