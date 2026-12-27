@@ -100,9 +100,9 @@
       if(checkpointText!==undefined)targets.push([CHECKPOINT,checkpointText,localStorage.getItem(CHECKPOINT)]);
       if(removeLegacy)targets.push([LEGACY,null,localStorage.getItem(LEGACY)]);
       if(removeRecovery)for(const key of [PREVIOUS,CHECKPOINT_PREVIOUS])targets.push([key,null,localStorage.getItem(key)]);
-      if(!removeRecovery&&current!==null&&current!==encoded)localStorage.setItem(PREVIOUS,current);
+      if(!removeRecovery&&current!==null&&current!==encoded)targets.unshift([PREVIOUS,current,localStorage.getItem(PREVIOUS)]);
       const oldCheckpoint=targets.find(([key])=>key===CHECKPOINT);
-      if(!removeRecovery&&oldCheckpoint&&oldCheckpoint[2]!==null&&oldCheckpoint[1]!==oldCheckpoint[2])localStorage.setItem(CHECKPOINT_PREVIOUS,oldCheckpoint[2]);
+      if(!removeRecovery&&oldCheckpoint&&oldCheckpoint[2]!==null&&oldCheckpoint[1]!==oldCheckpoint[2])targets.unshift([CHECKPOINT_PREVIOUS,oldCheckpoint[2],localStorage.getItem(CHECKPOINT_PREVIOUS)]);
       const changed=[];
       const rollback=()=>{
         let failed=false;
@@ -134,7 +134,7 @@
     function persist(force=false) {
       if(readOnly)return true;
       rememberFunctionDraft();
-      clearTimeout(saveTimer);if(replacing||restoring||replayController||storageLocked)return false;
+      clearTimeout(saveTimer);saveTimer=null;if(replacing||restoring||replayController||storageLocked)return false;
       try{
         const snapshot=captured();
         if(!force&&signature(snapshot)===lastCaptured)return true;
@@ -267,43 +267,76 @@
     });
     $('restore-state').addEventListener('click',async()=>{
       if(!checkpoint)return;
-      api.pauseForRestore();
-      try{const snapshot=await replaySave(checkpoint);storeSnapshot(snapshot,{allowProtected:true});apply(snapshot);lastCaptured=signature(captured());feedback('已恢复保存时的状态。自动运行保持暂停，可单步或继续运行。');api.toast('已恢复当前状态');}
+      try{await restoreWorkspace(()=>checkpoint);feedback('已恢复保存时的状态。自动运行保持暂停，可单步或继续运行。');api.toast('已恢复当前状态');}
       catch(e){if(e.name!=='AbortError')storageStatus(false);feedback(e.name==='AbortError'?'已取消重放，当前状态保留。':`恢复失败：${e.message}`,e.name!=='AbortError');}
     });
     $('export-state').addEventListener('click',async()=>{
       try{const text=JSON.stringify(await timelineArchive());root.LambdaDownload.save(`lambda-lab-save-${new Date().toISOString().replace(/[-:]/g,'').slice(0,15)}.json`,text,'application/json');feedback('完整存档及已记录的全部时间线已导出。可以在另一台设备导入继续。');}
       catch(e){feedback(e.message,true);}
     });
-    async function replaceWorkspace(snapshot){
-      if(replacing)throw new C.LambdaError('正在替换存档，请稍后重试。');
-      writableCurrent();clearTimeout(saveTimer);replacing=true;
-      const oldInert=document.body.inert;
-      document.body.inert=true;
-      let staged;
-      try{
-        await timelineReady;
-        try{
-          await timeline.clear(()=>{
-            staged=stageSnapshot(snapshot,{checkpointText:null,removeLegacy:true,removeRecovery:true});
-          });
-        }catch(error){
-          if(staged&&!staged.rollback()){
-            storageLocked=true;storageStatus(false);
-            throw new C.LambdaError('存档回滚未完成，请立即导出本页现场。');
-          }
-          throw error;
-        }
-        lastAuto=staged.encoded;
-        storageStatus(true);
-        finishReplacement(snapshot);
+    let pendingOperation=false;
+    async function exclusive(run){
+      if(pendingOperation||replacing||replayController)
+        throw new C.LambdaError('正在备份或替换存档，请稍后重试。');
+      pendingOperation=true;
+      try{return await run();}finally{pendingOperation=false;}
+    }
+    async function frozen(run){
+      api.pauseForRestore();
+      abortFunctionCompile();renderEditMode();
+      const oldInert=document.body.inert,pending=saveTimer!==null;
+      clearTimeout(saveTimer);saveTimer=null;
+      replacing=true;document.body.inert=true;
+      try{return await run();}
+      catch(error){
+        if(pending&&!storageLocked)queueSave();
+        throw error;
       }finally{replacing=false;document.body.inert=oldInert;}
     }
-    let backupPending=false;
-    async function replaceWithBackup(snapshot,prefix='lambda-lab-backup'){
-      if(backupPending||replacing)throw new C.LambdaError('正在备份或替换存档，请稍后重试。');
-      backupPending=true;
+    async function commitWorkspace(snapshot,{reset=false}={}){
+      await timelineReady;
+      let staged;
+      const stage=()=>{
+        staged=stageSnapshot(snapshot,reset
+          ?{checkpointText:null,removeLegacy:true,removeRecovery:true}
+          :{checkpointText:snapshot.checkpointText,allowProtected:true});
+      };
       try{
+        if(reset)await timeline.clear(stage);
+        else if(snapshot.recordingTimeline)await timeline.importTimeline(snapshot.recordingTimeline,stage);
+        else stage();
+      }catch(error){
+        if(staged&&!staged.rollback()){
+          storageLocked=true;storageStatus(false);
+          throw new C.LambdaError('存档回滚未完成，请立即导出本页现场。');
+        }
+        throw error;
+      }
+      lastAuto=staged.encoded;
+      storageLocked=false;storageStatus(true);
+      if(reset)finishReplacement(snapshot);
+      else{
+        if(snapshot.checkpointText!==undefined){
+          checkpoint=snapshot.checkpointText;$('restore-state').disabled=checkpoint===null;
+        }
+        apply(snapshot);lastCaptured=signature(captured());
+      }
+    }
+    function replaceWorkspace(snapshot){
+      writableCurrent();
+      return frozen(()=>commitWorkspace(snapshot,{reset:true}));
+    }
+    function restoreWorkspace(read){
+      return exclusive(async()=>{
+        await frozen(async()=>{
+          const snapshot=await replaySave(await read());
+          await commitWorkspace(snapshot);
+        });
+        recordTimeline();
+      });
+    }
+    async function replaceWithBackup(snapshot,prefix='lambda-lab-backup'){
+      return exclusive(async()=>{
         api.pauseForRestore();
         writableCurrent();
         // Keep autosave active while reading the timeline. Compare live state too:
@@ -315,7 +348,7 @@
           throw new C.LambdaError('备份期间内容已变化，已取消替换，请重新操作。');
         const result=root.LambdaDownload.saveBackup(`${prefix}-${new Date().toISOString().replace(/[:.]/g,'-')}.json`,JSON.stringify(archive));
         await replaceWorkspace(snapshot);return result;
-      }finally{backupPending=false;}
+      });
     }
     function finishReplacement(snapshot){clearTimeout(saveTimer);apply(snapshot);clearEditor();checkpoint=null;$('restore-state').disabled=true;lastCaptured=signature(captured());}
     function emptySnapshot(){return decode(S.encode({version:2,draft:'',functions:[],functionDraft:{name:'',source:''},completed:[],mode:'free',level:0,
@@ -335,7 +368,7 @@
     $('delete-cancel').addEventListener('click',()=>deleteDialog.close());
     $('delete-confirm-button').addEventListener('click',async()=>{
       try{
-        api.pauseForRestore();await replaceWorkspace(emptySnapshot());
+        await exclusive(()=>replaceWorkspace(emptySnapshot()));
         deleteDialog.close();feedback('当前表达式、函数库、数据编码、运行记录、关卡进度和保存点已删除。');api.toast('已删除全部数据');
       }catch(error){$('delete-confirm-error').textContent=`删除未完成：${error.message}。当前现场保留。`;$('delete-confirm-error').hidden=false;}
     });
@@ -350,14 +383,7 @@
     $('import-state').addEventListener('click',()=>$('import-file').click());
     $('import-file').addEventListener('change',async()=>{
       const file=$('import-file').files[0];$('import-file').value='';if(!file)return;
-      api.pauseForRestore();
-      try{const snapshot=await replaySave(await file.text());
-        storeSnapshot(snapshot,{checkpointText:snapshot.checkpointText,allowProtected:true});
-        if(Object.prototype.hasOwnProperty.call(snapshot,'checkpointText')) {
-          checkpoint=snapshot.checkpointText;$('restore-state').disabled=checkpoint===null;
-        }
-        await timelineReady;if(snapshot.recordingTimeline)await timeline.importTimeline(snapshot.recordingTimeline);
-        apply(snapshot);lastCaptured=signature(captured());recordTimeline();feedback('存档已导入，函数库、计算状态、进度与所含时间线均已恢复。');api.toast('存档导入成功');}
+      try{await restoreWorkspace(()=>file.text());feedback('存档已导入，函数库、计算状态、进度与所含时间线均已恢复。');api.toast('存档导入成功');}
       catch(e){if(e.name==='AbortError')feedback('已取消重放，当前状态保留。');else{storageStatus(false);feedback(`导入失败：${e.message}。当前现场未改变。`,true);}}
     });
     window.addEventListener('pagehide',()=>persist());

@@ -19,6 +19,11 @@ async function openPage(browser) {
         const create = api.create;
         api.create = options => {
           const journal = create(options);
+          const importTimeline = journal.importTimeline;
+          journal.importTimeline = async (...args) => {
+            if (window.holdImport) await new Promise(resolve => { window.finishImport = resolve; });
+            return importTimeline(...args);
+          };
           const list = journal.list;
           journal.list = async () => {
             const data = await list();
@@ -35,8 +40,9 @@ async function openPage(browser) {
       }
     });
     window.backups = [];
+    window.exported = [];
     window.LambdaAndroid = {
-      saveFile() {},
+      saveFile(name, content) { window.exported.push(content); },
       saveFileConfirmed(name, text) { window.backups.push(JSON.parse(text)); return true; }
     };
   });
@@ -54,6 +60,38 @@ async function startBackup(page, button) {
   await page.evaluate(() => { window.holdRead = true; });
   await page.click(button);
   await page.waitForFunction(() => !!window.finishRead);
+}
+
+async function archiveFor(page) {
+  await edit(page, 'importedDraft');
+  await page.click('#export-state');
+  await page.waitForFunction(() => window.exported.length);
+  const buffer = Buffer.from(await page.evaluate(() => window.exported[0]));
+  assert.ok(JSON.parse(buffer).recordingTimeline.entries.length);
+  await edit(page, 'beforeImport');
+  await page.click('#save-state');
+  return {name:'timeline.json', mimeType:'application/json', buffer};
+}
+
+async function verifyImport(browser) {
+  const page = await openPage(browser);
+  try {
+    const file = await archiveFor(page);
+    await page.evaluate(() => { window.holdImport = true; });
+    await page.locator('#import-file').setInputFiles(file);
+    await page.waitForFunction(() => !!window.finishImport);
+    assert.equal(await page.evaluate(() => document.body.inert), true);
+    await page.locator('#expression').evaluate(editor => editor.focus());
+    await page.keyboard.type('duringImport');
+    assert.equal(await page.inputValue('#expression'), 'beforeImport');
+    assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('lambda-lab-v2')).draft), 'beforeImport');
+    await page.evaluate(() => window.finishImport());
+    await page.waitForFunction(() => !document.body.inert && document.querySelector('#save-feedback').textContent.includes('存档已导入'));
+    assert.equal(await page.inputValue('#expression'), 'importedDraft');
+    await page.reload();
+    await page.waitForFunction(() => document.querySelector('#expression').value === 'importedDraft');
+    console.log('PASS slow timeline import blocks editing until the new state is committed');
+  } finally { await page.close(); }
 }
 
 async function verifyConflict(browser, button) {
@@ -123,6 +161,7 @@ async function verifyRetry(browser) {
 (async () => {
   const browser = await pw.chromium.launch();
   try {
+    await verifyImport(browser);
     await verifyConflict(browser, '#clear-all');
     await verifyConflict(browser, '#load-default-state');
     await verifyPendingEdit(browser);
