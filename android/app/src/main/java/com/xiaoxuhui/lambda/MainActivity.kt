@@ -73,6 +73,7 @@ class MainActivity : ComponentActivity() {
             setSupportZoom(false); builtInZoomControls = false; displayZoomControls = false
             mediaPlaybackRequiresUserGesture = true; cacheMode = WebSettings.LOAD_DEFAULT; textZoom = 100
         }
+        val navigation = AssetNavigation(ASSET_DOMAIN, ASSET_FILE, assets.list("versions")?.toList().orEmpty())
         val loader = WebViewAssetLoader.Builder().setDomain(ASSET_DOMAIN)
             .addPathHandler("/assets/", WebViewAssetLoader.AssetsPathHandler(this)).build()
         view.webViewClient = object : WebViewClient() {
@@ -82,7 +83,8 @@ class MainActivity : ComponentActivity() {
             }
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
                 val url = request.url
-                if (url.scheme == "https" && url.host == ASSET_DOMAIN && url.path == "/assets/$ASSET_FILE") return false
+                if (navigation.accepts(url.scheme, url.encodedAuthority, url.encodedPath)) return false
+                if (url.host == ASSET_DOMAIN) return true
                 if (url.scheme == "https" || url.scheme == "http") runCatching { startActivity(Intent(Intent.ACTION_VIEW, url)) }
                 return true
             }
